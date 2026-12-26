@@ -12,15 +12,15 @@
         }
       } catch (e) {}
     </script>
-    <title>BlueHearts WorkShop — UI Components &amp; Engineering Notes</title>
+    <title>BlueHearts WorkShop — Frontend Open Source &amp; Tech Blog</title>
     <meta
       name="description"
-      content="An independent frontend workshop building framework-agnostic UI components, local-first developer tools, and writing notes on real-world edge cases."
+      content="Open-source UI components for React, Vue, Svelte, and Web Components, plus local-first developer tools and engineering notes."
     />
     <meta property="og:title" content="BlueHearts WorkShop" />
     <meta
       property="og:description"
-      content="Independent frontend UI workshop — framework-agnostic cores, IME/RTL craft, local-first tools."
+      content="Frontend open-source UI components, local-first developer tools, and tech blog."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://blueheartsworkshop.github.io/" />
@@ -729,47 +729,42 @@
       <section class="hero" aria-label="Workshop overview">
         <div class="hero-main">
           <p class="kicker">
-            <span class="ko">독립 프론트엔드 · 로컬 우선 도구 공방</span>
-            <span class="en">Independent Frontend &amp; Local-First Workshop</span>
+            <span class="ko">프론트엔드 오픈소스와 기술 블로그</span>
+            <span class="en">Frontend Open Source &amp; Tech Blog</span>
           </p>
-          <h1>
-            <span class="ko">실무의 모서리를 깎아<br /><em>도구</em>로 남깁니다.</span>
-            <span class="en">Small, sharp tools for<br />the <em>edges</em> of the web.</span>
-          </h1>
+          <h1>BlueHearts<br /><em>WorkShop</em></h1>
           <p class="hero-copy">
             <span class="ko">
-              한글 IME 조합이 깨지는 캔버스, 겹치는 예약을 찌그러뜨리는 타임테이블, 접근성을 놓치기 쉬운 피커들.
-              현업에서 직접 부딪힌 문제를 프레임워크에 묶이지 않는 TypeScript 코어로 정리해 공개하고,
-              그 과정에서 겪은 시행착오를 노트로 기록합니다.
+              React, Vue, Svelte, Web Components용 UI 컴포넌트와 로컬 우선 개발 도구를 만듭니다.
+              오픈소스를 만들고 운영하며 정리한 설계와 사례를 이곳에 기록합니다.
             </span>
             <span class="en">
-              A canvas editor that breaks during Korean IME composition, a timetable that crushes overlapping rows,
-              a date picker that fails keyboard navigation. We turn the exact rough edges we hit in production into
-              framework-agnostic TypeScript libraries — and write down how we solved them.
+              Open-source UI components for React, Vue, Svelte, and Web Components, plus local-first developer tools.
+              We share architecture notes and real-world case studies here.
             </span>
           </p>
           <nav class="hero-links" aria-label="Primary links">
-            <a href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">GitHub Org ↗</a>
-            <a href="https://www.npmjs.com/org/blueheartsworkshop" target="_blank" rel="noreferrer">npm Org ↗</a>
+            <a href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">GitHub ↗</a>
+            <a href="https://www.npmjs.com/org/blueheartsworkshop" target="_blank" rel="noreferrer">npm ↗</a>
             <a href="https://github.com/BlueHeartsWorkShop/.github/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">
               <span class="ko">기여 가이드 ↗</span>
               <span class="en">Contributing ↗</span>
             </a>
-            <a href="#notes">
-              <span class="ko">필드 노트 ↓</span>
-              <span class="en">Field Notes ↓</span>
+            <a href="#blog">
+              <span class="ko">기술 블로그 ↓</span>
+              <span class="en">Tech Blog ↓</span>
             </a>
           </nav>
         </div>
 
         <aside class="hero-spec" aria-label="Workshop specifications">
           <dl class="spec-list">
-            <dt>Public Repos</dt>
-            <dd>06</dd>
-            <dt>Published npm</dt>
-            <dd>04</dd>
+            <dt>GitHub</dt>
+            <dd>BlueHeartsWorkShop</dd>
             <dt>npm Scope</dt>
             <dd>@blueheartsworkshop</dd>
+            <dt>Public Repos</dt>
+            <dd>06</dd>
             <dt>License</dt>
             <dd>MIT</dd>
             <dt>Maintainer</dt>
@@ -785,16 +780,16 @@
       <section class="section" id="projects" aria-labelledby="projects-heading">
         <div class="section-head">
           <h2 id="projects-heading">
-            <span class="ko">프로젝트 인덱스</span>
-            <span class="en">Project Index</span>
+            <span class="ko">오픈소스 프로젝트</span>
+            <span class="en">Open-Source Projects</span>
           </h2>
-          <span class="section-index">01 — 06 / EXPANDABLE</span>
+          <span class="section-index">01 — 06 / INDEX</span>
         </div>
 
         <div class="index-header" aria-hidden="true">
           <span>No.</span>
           <span>Repository</span>
-          <span>Problem Solved</span>
+          <span>Description</span>
           <span>Stack</span>
           <span style="text-align: end">Details</span>
         </div>
@@ -980,11 +975,11 @@
                 <p class="detail-note">
                   <span class="ko">
                     이미지/카드 높이 변화에도 읽기 위치를 잃지 않도록 스크롤 앵커링을 유지하고, DOM 가상화와
-                    프레임워크 무관 배치 코어를 함께 제공합니다. (npm 배포 준비 중)
+                    프레임워크 무관 배치 코어를 함께 제공합니다. (@blueheartsworkshop/svelte-masonry 배포 준비 중)
                   </span>
                   <span class="en">
                     Preserves scroll position across dynamic reflows, supports DOM virtualization, and enhances progressively
-                    when native CSS masonry is available. (npm release upcoming)
+                    when native CSS masonry is available. (@blueheartsworkshop/svelte-masonry release upcoming)
                   </span>
                 </p>
                 <div class="detail-links">
@@ -1029,14 +1024,14 @@
                 </p>
                 <div class="detail-links">
                   <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">Source ↗</a>
-                  <a href="https://www.npmjs.com/package/@blueheart0/vault-mem" target="_blank" rel="noreferrer">npm (v0.1.2) ↗</a>
-                  <a href="https://www.npmjs.com/package/@blueheart0/vault-mem-monitor" target="_blank" rel="noreferrer">Monitor ↗</a>
+                  <a href="https://www.npmjs.com/package/@blueheartsworkshop/vault-mem" target="_blank" rel="noreferrer">npm (v0.1.4) ↗</a>
+                  <a href="https://www.npmjs.com/package/@blueheartsworkshop/vault-mem-monitor" target="_blank" rel="noreferrer">Monitor ↗</a>
                 </div>
               </div>
               <div>
                 <div class="snippet-box">
-                  <code>pnpm add @blueheart0/vault-mem</code>
-                  <button class="copy-btn" type="button" data-copy="pnpm add @blueheart0/vault-mem">Copy</button>
+                  <code>pnpm add @blueheartsworkshop/vault-mem</code>
+                  <button class="copy-btn" type="button" data-copy="pnpm add @blueheartsworkshop/vault-mem">Copy</button>
                 </div>
               </div>
             </div>
@@ -1044,45 +1039,45 @@
         </div>
       </section>
 
-      <section class="section" id="notes" aria-labelledby="notes-heading">
+      <section class="section" id="blog" aria-labelledby="blog-heading">
         <div class="section-head">
-          <h2 id="notes-heading">
-            <span class="ko">필드 노트</span>
-            <span class="en">Field Notes</span>
+          <h2 id="blog-heading">
+            <span class="ko">기술 블로그</span>
+            <span class="en">Tech Blog</span>
           </h2>
-          <span class="section-index">WRITING / UPCOMING</span>
+          <span class="section-index">UPCOMING</span>
         </div>
 
         <ol class="notes-list">
           <li>
-            <span class="note-id">NOTE 001</span>
+            <span class="note-id">01</span>
             <span class="note-title">
-              <span class="ko">Canvas 위 한글 IME 조합이 깨지는 이유와 DOM 오버레이 좌표 동기화 기록</span>
-              <span class="en">Why CJK IME composition breaks on Canvas — syncing a DOM overlay with Konva</span>
+              <span class="ko">Canvas에서 한글 IME 조합을 깨뜨리지 않고 인라인 텍스트 편집 구현하기</span>
+              <span class="en">Inline text editing on Canvas without breaking CJK IME composition</span>
             </span>
             <span class="note-status">DRAFTING</span>
           </li>
           <li>
-            <span class="note-id">NOTE 002</span>
+            <span class="note-id">02</span>
             <span class="note-title">
-              <span class="ko">겹치는 일정을 찌그러뜨리지 않기: 탄력적 타임테이블 행 배치 알고리즘 M1–M4</span>
-              <span class="en">Refusing to squeeze overlapping bookings: the elastic timetable row model</span>
+              <span class="ko">겹치는 일정을 찌그러뜨리지 않는 타임테이블 행 배치 방식</span>
+              <span class="en">Elastic row layout for timetables with overlapping bookings</span>
             </span>
             <span class="note-status">DRAFTING</span>
           </li>
           <li>
-            <span class="note-id">NOTE 003</span>
+            <span class="note-id">03</span>
             <span class="note-title">
-              <span class="ko">하나의 TypeScript 코어로 React · Vue 3 · Svelte 5 · Web Components 동시 지원하기</span>
-              <span class="en">One TypeScript core, four adapters: React, Vue 3, Svelte 5 &amp; Web Components</span>
+              <span class="ko">TypeScript 코어 하나로 React · Vue 3 · Svelte 5 · Web Components 지원하기</span>
+              <span class="en">Supporting React, Vue 3, Svelte 5 &amp; Web Components from one TypeScript core</span>
             </span>
             <span class="note-status">PLANNED</span>
           </li>
           <li>
-            <span class="note-id">NOTE 004</span>
+            <span class="note-id">04</span>
             <span class="note-title">
-              <span class="ko">클라우드 DB 없이 Markdown + SQLite FTS5/벡터로 로컬 우선 에이전트 메모리 만들기</span>
-              <span class="en">Building local-first agent memory with Markdown, SQLite FTS5/vector &amp; MCP</span>
+              <span class="ko">Markdown + SQLite FTS5/벡터로 로컬 우선 LLM 메모리 만들기</span>
+              <span class="en">Local-first LLM memory with Markdown, SQLite FTS5/vector &amp; MCP</span>
             </span>
             <span class="note-status">PLANNED</span>
           </li>
