@@ -3,543 +3,1202 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BlueHearts WorkShop — Tech Blog &amp; Open-Source Showcase</title>
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>BlueHearts WorkShop — UI Components &amp; Engineering Notes</title>
     <meta
       name="description"
-      content="Practical frontend UI components and local-first developer tools by BlueHearts WorkShop."
+      content="An independent frontend workshop building framework-agnostic UI components, local-first developer tools, and writing notes on real-world edge cases."
     />
     <meta property="og:title" content="BlueHearts WorkShop" />
     <meta
       property="og:description"
-      content="Practical frontend UI components & local-first developer tools — Tech Blog & Open-Source Showcase."
+      content="Independent frontend UI workshop — framework-agnostic cores, IME/RTL craft, local-first tools."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://blueheartsworkshop.github.io/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
     <style>
       :root {
-        --bg: #f8fafc;
-        --bg-elevated: #ffffff;
-        --bg-subtle: #f1f5f9;
-        --border: #e2e8f0;
-        --text: #0f172a;
-        --text-muted: #475569;
-        --accent: #0284c7;
-        --accent-soft: rgba(2, 132, 199, 0.1);
-        --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#f6f4ef, #111110);
+        --bg-panel: light-dark(#efece4, #181816);
+        --bg-hover: light-dark(#ebe7dd, #1e1e1b);
+        --ink: light-dark(#141413, #eceae4);
+        --ink-muted: light-dark(#52504a, #9e9b93);
+        --rule: light-dark(#cfc9bc, #2f2e2a);
+        --rule-strong: light-dark(#8c8679, #57544d);
+        --accent: light-dark(#1d4ed8, #60a5fa);
+        --accent-ink: light-dark(#ffffff, #0e1726);
+        --status-bg: light-dark(#e7e3d9, #22221e);
+
+        --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+        --font-sans: "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 76rem;
       }
 
-      @media (prefers-color-scheme: dark) {
-        :root:not([data-theme="light"]) {
-          --bg: #0f172a;
-          --bg-elevated: #111c33;
-          --bg-subtle: #1e293b;
-          --border: #1e293b;
-          --text: #f1f5f9;
-          --text-muted: #94a3b8;
-          --accent: #38bdf8;
-          --accent-soft: rgba(56, 189, 248, 0.14);
-          --shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-panel: Canvas;
+          --bg-hover: Canvas;
+          --ink: CanvasText;
+          --ink-muted: GrayText;
+          --rule: CanvasText;
+          --rule-strong: CanvasText;
+          --accent: LinkText;
+          --accent-ink: Canvas;
+          --status-bg: Canvas;
         }
       }
 
-      :root[data-theme="dark"] {
-        --bg: #0f172a;
-        --bg-elevated: #111c33;
-        --bg-subtle: #1e293b;
-        --border: #1e293b;
-        --text: #f1f5f9;
-        --text-muted: #94a3b8;
-        --accent: #38bdf8;
-        --accent-soft: rgba(56, 189, 248, 0.14);
-        --shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
-      }
-
-      * {
+      *,
+      *::before,
+      *::after {
         box-sizing: border-box;
       }
 
-      html,
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
       body {
         margin: 0;
-        padding: 0;
         background: var(--bg);
-        color: var(--text);
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard,
-          "Noto Sans KR", Helvetica, Arial, sans-serif;
-        line-height: 1.6;
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 1rem;
+        line-height: 1.65;
+        text-align: start;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
       }
 
       a {
-        color: var(--accent);
-        text-decoration: none;
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+        text-decoration-color: var(--rule-strong);
+        transition: color 0.12s ease, text-decoration-color 0.12s ease;
       }
 
       a:hover {
-        text-decoration: underline;
+        color: var(--accent);
+        text-decoration-color: var(--accent);
       }
 
-      .wrap {
-        max-width: 1080px;
-        margin: 0 auto;
-        padding: 28px 20px 64px;
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
       }
 
-      header {
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+      }
+
+      /* Masthead */
+      .masthead {
+        border-bottom: 1px solid var(--rule);
+        padding-block: 0.875rem;
+      }
+
+      .masthead-inner {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
-        padding-bottom: 24px;
-        border-bottom: 1px solid var(--border);
+        gap: 0.75rem 1.5rem;
       }
 
-      .brand {
+      .masthead-brand {
         display: flex;
         align-items: center;
-        gap: 12px;
-        font-weight: 700;
-        font-size: 1.05rem;
-        color: var(--text);
+        gap: 0.65rem;
+        text-decoration: none;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-weight: 500;
       }
 
-      .brand svg {
-        width: 28px;
-        height: 28px;
+      .brand-mark {
+        width: 1.15rem;
+        height: 1.15rem;
+        color: var(--accent);
         flex-shrink: 0;
+      }
+
+      .masthead-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--ink-muted);
       }
 
       .controls {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 0.5rem;
       }
 
-      button.pill {
+      .ctrl-btn {
         appearance: none;
-        border: 1px solid var(--border);
-        background: var(--bg-elevated);
-        color: var(--text);
-        border-radius: 999px;
-        padding: 6px 12px;
-        font-size: 0.85rem;
-        font-weight: 600;
+        border: 1px solid var(--rule-strong);
+        background: transparent;
+        color: var(--ink);
+        border-radius: 2px;
+        padding: 0.28rem 0.6rem;
+        min-block-size: 2rem;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
         cursor: pointer;
-        transition: border-color 0.15s ease, color 0.15s ease;
+        transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
       }
 
-      button.pill:hover {
+      .ctrl-btn:hover {
         border-color: var(--accent);
         color: var(--accent);
       }
 
-      .hero {
-        padding: 56px 0 40px;
-        position: relative;
+      .ctrl-btn[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
       }
 
-      .eyebrow {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.78rem;
-        letter-spacing: 0.22em;
+      /* Theme label branching without JS mismatch */
+      .theme-label-dark,
+      .theme-label-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-label-light {
+          display: inline;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-label-dark {
+          display: inline;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-label-light {
+        display: inline;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-label-dark {
+        display: inline;
+      }
+
+      /* Language toggle */
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      /* Asymmetric 12-column hero */
+      .hero {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 2rem;
+        padding-block: clamp(2.75rem, 1.5rem + 5vw, 5.25rem);
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .hero-main {
+        grid-column: span 12;
+      }
+
+      .hero-spec {
+        grid-column: span 12;
+        border-top: 1px solid var(--rule);
+        padding-top: 1.25rem;
+      }
+
+      @media (min-width: 56rem) {
+        .hero-main {
+          grid-column: span 8;
+          padding-right: 2rem;
+        }
+        .hero-spec {
+          grid-column: span 4;
+          border-top: 0;
+          border-left: 1px solid var(--rule);
+          padding-top: 0.25rem;
+          padding-left: 1.75rem;
+          align-self: end;
+        }
+      }
+
+      .kicker {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.1em;
         color: var(--accent);
         text-transform: uppercase;
-        margin-bottom: 12px;
+        margin: 0 0 1rem;
       }
 
       h1 {
-        margin: 0 0 14px;
-        font-size: clamp(2.1rem, 5vw, 3.25rem);
-        letter-spacing: -0.03em;
-        line-height: 1.15;
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(2.4rem, 1.2rem + 4.4vw, 5rem);
+        line-height: 0.98;
+        letter-spacing: -0.02em;
+        margin: 0 0 1.5rem;
+        text-wrap: balance;
       }
 
-      .lead {
-        max-width: 720px;
-        color: var(--text-muted);
-        font-size: 1.08rem;
-        margin: 0 0 24px;
+      h1 em {
+        font-style: italic;
+        color: var(--accent);
       }
 
-      .cta-row {
+      .hero-copy {
+        max-width: 60ch;
+        font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+        color: var(--ink-muted);
+        margin: 0 0 1.75rem;
+        text-wrap: pretty;
+      }
+
+      .hero-links {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 0.75rem 1.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
       }
 
-      .btn {
+      .hero-links a {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 10px 16px;
-        border-radius: 10px;
-        border: 1px solid var(--border);
-        background: var(--bg-elevated);
-        color: var(--text);
-        font-weight: 600;
-        font-size: 0.92rem;
+        gap: 0.25rem;
+        color: var(--ink);
+        text-decoration-color: var(--accent);
       }
 
-      .btn.primary {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: #0f172a;
-      }
-
-      .btn:hover {
-        text-decoration: none;
-        border-color: var(--accent);
-      }
-
-      section {
-        margin-top: 48px;
-      }
-
-      h2 {
-        font-size: 1.35rem;
-        margin: 0 0 6px;
-        letter-spacing: -0.01em;
-      }
-
-      .section-sub {
-        color: var(--text-muted);
-        margin: 0 0 22px;
-        font-size: 0.95rem;
-      }
-
-      .grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 16px;
-      }
-
-      .card {
-        background: var(--bg-elevated);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 20px;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        gap: 14px;
-        box-shadow: var(--shadow);
-        transition: transform 0.15s ease, border-color 0.15s ease;
-      }
-
-      .card:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent);
-      }
-
-      .card-title {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        font-size: 1.05rem;
-        font-weight: 700;
-        margin: 0 0 8px;
-      }
-
-      .tag {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        font-size: 0.72rem;
-        padding: 3px 8px;
-        border-radius: 999px;
-        background: var(--accent-soft);
+      .hero-links a:hover {
         color: var(--accent);
-        font-weight: 600;
+      }
+
+      .spec-list {
+        margin: 0;
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.5rem 1.25rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+      }
+
+      .spec-list dt {
+        color: var(--ink-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .spec-list dd {
+        margin: 0;
+        text-align: end;
+      }
+
+      .coords {
+        display: none;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .coords {
+          display: contents;
+        }
+      }
+
+      /* Section chrome */
+      .section {
+        padding-block: clamp(2.5rem, 1.75rem + 3vw, 4rem);
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .section-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .section-head h2 {
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+        letter-spacing: -0.015em;
+        line-height: 1.1;
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      .section-index {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        color: var(--ink-muted);
+        text-transform: uppercase;
+      }
+
+      /* Hairline expandable project index */
+      .index-header {
+        display: none;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink-muted);
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--ink);
+      }
+
+      @media (min-width: 56rem) {
+        .index-header {
+          display: grid;
+          grid-template-columns: 3.25rem minmax(11rem, 1.1fr) minmax(14rem, 1.9fr) 9.5rem 9rem;
+          gap: 1rem;
+          padding-inline: 0.5rem;
+        }
+      }
+
+      .project-index {
+        border-top: 1px solid var(--ink);
+      }
+
+      @media (min-width: 56rem) {
+        .project-index {
+          border-top: 0;
+        }
+      }
+
+      .project-row {
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .project-row > summary {
+        list-style: none;
+        display: grid;
+        grid-template-columns: 2.5rem 1fr auto;
+        gap: 0.4rem 0.75rem;
+        align-items: baseline;
+        padding: 1.05rem 0.5rem;
+        cursor: pointer;
+        transition: background-color 0.12s ease;
+      }
+
+      .project-row > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .project-row > summary:hover {
+        background: var(--bg-hover);
+      }
+
+      @media (min-width: 56rem) {
+        .project-row > summary {
+          grid-template-columns: 3.25rem minmax(11rem, 1.1fr) minmax(14rem, 1.9fr) 9.5rem 9rem;
+          gap: 1rem;
+        }
+      }
+
+      .row-num {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .row-num::before {
+        content: "+";
+        color: var(--accent);
+        font-weight: 500;
+        display: inline-block;
+        width: 0.8em;
+        transition: transform 0.18s ease;
+      }
+
+      .project-row[open] > summary .row-num::before {
+        content: "−";
+      }
+
+      .row-name {
+        font-family: var(--font-mono);
+        font-weight: 500;
+        font-size: 0.96rem;
+        color: var(--ink);
+      }
+
+      .row-desc {
+        grid-column: 2 / -1;
+        color: var(--ink-muted);
+        font-size: 0.92rem;
+        text-wrap: pretty;
+      }
+
+      @media (min-width: 56rem) {
+        .row-desc {
+          grid-column: auto;
+        }
+      }
+
+      .row-stack {
+        display: none;
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--ink-muted);
+      }
+
+      @media (min-width: 56rem) {
+        .row-stack {
+          display: block;
+        }
+      }
+
+      .row-action {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        color: var(--accent);
+        text-align: end;
         white-space: nowrap;
       }
 
-      .card p {
-        margin: 0;
-        color: var(--text-muted);
-        font-size: 0.92rem;
+      .project-row::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        contain: layout;
       }
 
-      .card-links {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        font-size: 0.86rem;
-        font-weight: 600;
+      .project-row:not([open])::details-content {
+        block-size: 0;
       }
 
-      .blog-box {
-        border: 1px dashed var(--border);
-        background: var(--bg-subtle);
-        border-radius: 14px;
-        padding: 24px;
+      @media (prefers-reduced-motion: no-preference) {
+        .project-row::details-content {
+          transition: block-size, content-visibility, display;
+          transition-duration: 0.24s;
+          transition-timing-function: ease-in-out;
+          transition-behavior: allow-discrete;
+        }
       }
 
-      .blog-box h3 {
-        margin: 0 0 8px;
-        font-size: 1.05rem;
+      .row-detail {
+        background: var(--bg-panel);
+        padding: 1.25rem 0.75rem 1.4rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
       }
 
-      .blog-box p {
-        margin: 0;
-        color: var(--text-muted);
+      @media (min-width: 56rem) {
+        .row-detail {
+          padding: 1.4rem 1.5rem 1.6rem 4.75rem;
+          grid-template-columns: 1.45fr 1fr;
+          gap: 2rem;
+        }
+      }
+
+      .detail-note {
+        margin: 0 0 1rem;
+        max-width: 60ch;
         font-size: 0.94rem;
+        color: var(--ink);
+        text-wrap: pretty;
       }
 
-      footer {
-        margin-top: 64px;
-        padding-top: 24px;
-        border-top: 1px solid var(--border);
+      .detail-links {
         display: flex;
         flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 12px;
-        color: var(--text-muted);
-        font-size: 0.88rem;
+        gap: 0.65rem 1.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
       }
 
-      [data-lang="en"] .ko,
-      [data-lang="ko"] .en {
-        display: none;
+      .detail-links a {
+        color: var(--ink);
+        text-decoration-color: var(--accent);
+      }
+
+      .detail-links a:hover {
+        color: var(--accent);
+      }
+
+      .snippet-box {
+        border: 1px solid var(--rule);
+        background: var(--bg);
+        padding: 0.75rem 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .snippet-box code {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        overflow-wrap: anywhere;
+      }
+
+      .copy-btn {
+        appearance: none;
+        border: 1px solid var(--rule-strong);
+        background: transparent;
+        color: var(--ink);
+        border-radius: 2px;
+        padding: 0.2rem 0.55rem;
+        min-block-size: 1.75rem;
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .copy-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* Field Notes TOC */
+      .notes-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        border-top: 1px solid var(--rule);
+      }
+
+      .notes-list li {
+        display: grid;
+        grid-template-columns: 5.5rem 1fr auto;
+        gap: 0.35rem 1rem;
+        align-items: baseline;
+        padding-block: 0.95rem;
+        border-bottom: 1px solid var(--rule);
+      }
+
+      .note-id {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+
+      .note-title {
+        font-size: 0.96rem;
+        text-wrap: pretty;
+      }
+
+      .note-status {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        letter-spacing: 0.05em;
+        padding: 0.16rem 0.45rem;
+        background: var(--status-bg);
+        color: var(--ink-muted);
+        border-radius: 2px;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 38rem) {
+        .notes-list li {
+          grid-template-columns: 1fr auto;
+        }
+        .note-id {
+          grid-column: 1 / -1;
+        }
+      }
+
+      /* Colophon footer */
+      .colophon {
+        padding-block: 2.25rem 3rem;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+      }
+
+      @media (min-width: 48rem) {
+        .colophon {
+          grid-template-columns: 1.4fr 1fr;
+          align-items: end;
+        }
+      }
+
+      .colophon p {
+        margin: 0;
+        max-width: 60ch;
+      }
+
+      .colophon-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+      }
+
+      @media (min-width: 48rem) {
+        .colophon-links {
+          justify-content: flex-end;
+        }
       }
     </style>
   </head>
   <body data-lang="ko">
-    <div class="wrap">
-      <header>
-        <div class="brand">
-          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <a class="masthead-brand" href="/">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <polygon
-              points="32,56 6,28 18,10 32,22 46,10 58,28"
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
               stroke="currentColor"
-              stroke-width="3.5"
-              stroke-linejoin="round"
-              style="color: var(--accent)"
-            />
-            <polyline
-              points="23,33 17,28 23,23"
-              stroke="currentColor"
-              stroke-width="2.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <polyline
-              points="41,33 47,28 41,23"
-              stroke="currentColor"
-              stroke-width="2.8"
-              stroke-linecap="round"
+              stroke-width="1.8"
               stroke-linejoin="round"
             />
           </svg>
           <span>BlueHearts WorkShop</span>
+        </a>
+        <div class="masthead-meta">
+          <span>EST. 2026</span>
+          <span>YONGIN · 37.24°N 127.17°E</span>
+          <span id="kstClock" aria-label="Korea Standard Time">KST --:--:--</span>
+          <div class="controls">
+            <button class="ctrl-btn" id="langToggle" type="button" aria-pressed="false">
+              <span class="ko">EN</span>
+              <span class="en">KO</span>
+            </button>
+            <button class="ctrl-btn" id="themeToggle" type="button">
+              <span class="theme-label-dark">Dark</span>
+              <span class="theme-label-light">Light</span>
+            </button>
+          </div>
         </div>
-        <div class="controls">
-          <button class="pill" id="langToggle" type="button" aria-label="Toggle language">
-            EN / 한
-          </button>
-          <button class="pill" id="themeToggle" type="button" aria-label="Toggle color theme">
-            Theme
-          </button>
-        </div>
-      </header>
+      </div>
+    </header>
 
-      <main>
-        <div class="hero">
-          <div class="eyebrow">OPEN-SOURCE WORKSHOP &amp; TECH BLOG</div>
-          <h1>BlueHearts WorkShop</h1>
-          <p class="lead">
+    <main class="shell">
+      <section class="hero" aria-label="Workshop overview">
+        <div class="hero-main">
+          <p class="kicker">
+            <span class="ko">독립 프론트엔드 · 로컬 우선 도구 공방</span>
+            <span class="en">Independent Frontend &amp; Local-First Workshop</span>
+          </p>
+          <h1>
+            <span class="ko">실무의 모서리를 깎아<br /><em>도구</em>로 남깁니다.</span>
+            <span class="en">Small, sharp tools for<br />the <em>edges</em> of the web.</span>
+          </h1>
+          <p class="hero-copy">
             <span class="ko">
-              실무에서 마주치는 프론트엔드 UI 문제와 로컬 우선(local-first) 개발자 도구를 직접 설계하고 오픈소스로 다듬는 워크숍입니다.
-              프레임워크 무관 코어, 웹 접근성, IME·RTL·터치 제스처까지 꼼꼼하게 검증합니다.
+              한글 IME 조합이 깨지는 캔버스, 겹치는 예약을 찌그러뜨리는 타임테이블, 접근성을 놓치기 쉬운 피커들.
+              현업에서 직접 부딪힌 문제를 프레임워크에 묶이지 않는 TypeScript 코어로 정리해 공개하고,
+              그 과정에서 겪은 시행착오를 노트로 기록합니다.
             </span>
             <span class="en">
-              An open-source workshop crafting practical frontend UI components and local-first developer tools.
-              Focused on framework-agnostic cores, web accessibility, IME/RTL edge cases, and clean TypeScript engineering.
+              A canvas editor that breaks during Korean IME composition, a timetable that crushes overlapping rows,
+              a date picker that fails keyboard navigation. We turn the exact rough edges we hit in production into
+              framework-agnostic TypeScript libraries — and write down how we solved them.
             </span>
           </p>
-          <div class="cta-row">
-            <a class="btn primary" href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">
-              GitHub Organization
+          <nav class="hero-links" aria-label="Primary links">
+            <a href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">GitHub Org ↗</a>
+            <a href="https://www.npmjs.com/org/blueheartsworkshop" target="_blank" rel="noreferrer">npm Org ↗</a>
+            <a href="https://github.com/BlueHeartsWorkShop/.github/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">
+              <span class="ko">기여 가이드 ↗</span>
+              <span class="en">Contributing ↗</span>
             </a>
-            <a class="btn" href="https://www.npmjs.com/~blueheart0" target="_blank" rel="noreferrer">
-              npm (@blueheart0)
+            <a href="#notes">
+              <span class="ko">필드 노트 ↓</span>
+              <span class="en">Field Notes ↓</span>
             </a>
-            <a class="btn" href="https://github.com/BlueHeartsWorkShop/.github/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">
-              <span class="ko">기여 가이드</span>
-              <span class="en">Contributing</span>
-            </a>
-          </div>
+          </nav>
         </div>
 
-        <section id="projects">
-          <h2>
-            <span class="ko">오픈소스 프로젝트</span>
-            <span class="en">Open-Source Projects</span>
+        <aside class="hero-spec" aria-label="Workshop specifications">
+          <dl class="spec-list">
+            <dt>Public Repos</dt>
+            <dd>06</dd>
+            <dt>Published npm</dt>
+            <dd>04</dd>
+            <dt>npm Scope</dt>
+            <dd>@blueheartsworkshop</dd>
+            <dt>License</dt>
+            <dd>MIT</dd>
+            <dt>Maintainer</dt>
+            <dd><a href="https://github.com/blueheart0" target="_blank" rel="noreferrer">@blueheart0</a></dd>
+            <div class="coords">
+              <dt>Cursor</dt>
+              <dd id="cursorCoords">X 0000 · Y 0000</dd>
+            </div>
+          </dl>
+        </aside>
+      </section>
+
+      <section class="section" id="projects" aria-labelledby="projects-heading">
+        <div class="section-head">
+          <h2 id="projects-heading">
+            <span class="ko">프로젝트 인덱스</span>
+            <span class="en">Project Index</span>
           </h2>
-          <p class="section-sub">
-            <span class="ko">현재 공개된 6개 저장소입니다. 모든 UI 컴포넌트는 라이브 데모를 제공합니다.</span>
-            <span class="en">Six public repositories — live demos are available for every UI component.</span>
-          </p>
-          <div class="grid">
-            <article class="card">
-              <div>
-                <div class="card-title">
-                  <span>konva-editable-text</span>
-                  <span class="tag">Canvas · IME</span>
-                </div>
-                <p>
-                  <span class="ko">IME 대응 인라인 에디터, 네이티브 Pointer Events 터치 제스처, Undo/Redo를 지원하는 Konva 텍스트 편집 라이브러리.</span>
-                  <span class="en">Editable Konva text with an IME-aware inline editor, native Pointer Events touch gestures, and undo/redo.</span>
-                </p>
-              </div>
-              <div class="card-links">
-                <a href="https://github.com/BlueHeartsWorkShop/konva-editable-text" target="_blank" rel="noreferrer">GitHub</a>
-                <a href="https://blueheartsworkshop.github.io/konva-editable-text/" target="_blank" rel="noreferrer">Demo</a>
-                <a href="https://www.npmjs.com/package/konva-editable-text" target="_blank" rel="noreferrer">npm</a>
-              </div>
-            </article>
+          <span class="section-index">01 — 06 / EXPANDABLE</span>
+        </div>
 
-            <article class="card">
-              <div>
-                <div class="card-title">
-                  <span>elastic-timetable</span>
-                  <span class="tag">Multi-FW</span>
-                </div>
-                <p>
-                  <span class="ko">겹치는 예약을 찌그러뜨리지 않고 탄력적으로 쌓는 React·Vue 3·Svelte 5·Web Components 타임테이블.</span>
-                  <span class="en">Elastic-row timetable component for React, Vue 3, Svelte 5 &amp; Web Components.</span>
-                </p>
-              </div>
-              <div class="card-links">
-                <a href="https://github.com/BlueHeartsWorkShop/elastic-timetable" target="_blank" rel="noreferrer">GitHub</a>
-                <a href="https://blueheartsworkshop.github.io/elastic-timetable/" target="_blank" rel="noreferrer">Demo</a>
-                <a href="https://www.npmjs.com/package/@blueheart0/elastic-timetable-react" target="_blank" rel="noreferrer">npm</a>
-              </div>
-            </article>
+        <div class="index-header" aria-hidden="true">
+          <span>No.</span>
+          <span>Repository</span>
+          <span>Problem Solved</span>
+          <span>Stack</span>
+          <span style="text-align: end">Details</span>
+        </div>
 
-            <article class="card">
+        <div class="project-index">
+          <details class="project-row">
+            <summary>
+              <span class="row-num">01</span>
+              <span class="row-name">konva-editable-text</span>
+              <span class="row-desc">
+                <span class="ko">캔버스 위에서 한글/CJK IME 조합을 유지하며 인라인 편집 + 터치 제스처 + Undo/Redo</span>
+                <span class="en">Inline Konva text editing without breaking CJK IME composition, plus touch &amp; undo/redo</span>
+              </span>
+              <span class="row-stack">TS · Konva · React</span>
+              <span class="row-action">
+                <span class="ko">열기</span>
+                <span class="en">Inspect</span>
+              </span>
+            </summary>
+            <div class="row-detail">
               <div>
-                <div class="card-title">
-                  <span>color-picker</span>
-                  <span class="tag">OKLCH · WCAG</span>
-                </div>
-                <p>
-                  <span class="ko">프레임워크 무관 코어 + React·Vue 3·Svelte 컬러 피커 툴킷 (OKLCH·WCAG 대비·EyeDropper·RTL).</span>
-                  <span class="en">shadcn-style color picker toolkit with framework-agnostic core for React, Vue 3 &amp; Svelte.</span>
+                <p class="detail-note">
+                  <span class="ko">
+                    Canvas 기반 에디터에서 DOM 오버레이와 Konva 텍스트의 좌표·줄바꿈·IME 조합 상태를 맞추는 데 집중했습니다.
+                    네이티브 Pointer Events로 핀치/드래그를 처리하고 실행 취소 히스토리를 내장합니다. (npm 배포 준비 중)
+                  </span>
+                  <span class="en">
+                    Synchronizes a DOM overlay editor with Konva node geometry so CJK IME composition remains intact.
+                    Handles touch gestures via native Pointer Events and ships built-in undo/redo. (npm release upcoming)
+                  </span>
                 </p>
+                <div class="detail-links">
+                  <a href="https://blueheartsworkshop.github.io/konva-editable-text/" target="_blank" rel="noreferrer">Demo ↗</a>
+                  <a href="https://github.com/BlueHeartsWorkShop/konva-editable-text" target="_blank" rel="noreferrer">Source ↗</a>
+                </div>
               </div>
-              <div class="card-links">
-                <a href="https://github.com/BlueHeartsWorkShop/color-picker" target="_blank" rel="noreferrer">GitHub</a>
-                <a href="https://blueheartsworkshop.github.io/color-picker/" target="_blank" rel="noreferrer">Demo</a>
-                <a href="https://www.npmjs.com/package/@blueheart0/color-picker-react" target="_blank" rel="noreferrer">npm</a>
-              </div>
-            </article>
-
-            <article class="card">
               <div>
-                <div class="card-title">
-                  <span>date-time-picker</span>
-                  <span class="tag">React · Radix</span>
+                <div class="snippet-box">
+                  <code>git clone https://github.com/BlueHeartsWorkShop/konva-editable-text.git</code>
+                  <button class="copy-btn" type="button" data-copy="git clone https://github.com/BlueHeartsWorkShop/konva-editable-text.git">Copy</button>
                 </div>
-                <p>
-                  <span class="ko">shadcn/ui · Tailwind CSS v4 · Radix UI 기반의 접근성 높은 React 날짜·시간 선택 컴포넌트.</span>
-                  <span class="en">Accessible date and time picker component for React (shadcn/ui, Tailwind CSS v4, Radix UI).</span>
-                </p>
               </div>
-              <div class="card-links">
-                <a href="https://github.com/BlueHeartsWorkShop/date-time-picker" target="_blank" rel="noreferrer">GitHub</a>
-                <a href="https://blueheartsworkshop.github.io/date-time-picker/" target="_blank" rel="noreferrer">Demo</a>
-                <a href="https://www.npmjs.com/package/@blueheart0/date-time-picker" target="_blank" rel="noreferrer">npm</a>
-              </div>
-            </article>
+            </div>
+          </details>
 
-            <article class="card">
+          <details class="project-row">
+            <summary>
+              <span class="row-num">02</span>
+              <span class="row-name">elastic-timetable</span>
+              <span class="row-desc">
+                <span class="ko">같은 시간대에 예약이 겹쳐도 카드를 찌그러뜨리지 않고 행 높이를 탄력적으로 확장</span>
+                <span class="en">Time rows grow to stack concurrent bookings cleanly instead of squeezing them</span>
+              </span>
+              <span class="row-stack">Core · React · Vue · Svelte · WC</span>
+              <span class="row-action">
+                <span class="ko">열기</span>
+                <span class="en">Inspect</span>
+              </span>
+            </summary>
+            <div class="row-detail">
               <div>
-                <div class="card-title">
-                  <span>svelte-masonry</span>
-                  <span class="tag">Svelte 5</span>
-                </div>
-                <p>
-                  <span class="ko">스크롤 위치 보존·네이티브 CSS 점진적 향상·DOM 가상화·프레임워크 무관 코어를 갖춘 반응형 메이슨리.</span>
-                  <span class="en">Responsive masonry for Svelte 5 with scroll preservation, native CSS enhancement &amp; core.</span>
+                <p class="detail-note">
+                  <span class="ko">
+                    밀도 높은 다중 리소스 스케줄링 화면에서 카드 폭이 20px로 줄어드는 문제를 해결합니다.
+                    배치·자정 넘김·드래그/리사이즈 규칙을 순수 코어에 두고 4개 프레임워크 어댑터로 제공합니다.
+                  </span>
+                  <span class="en">
+                    Built for dense multi-resource schedules where side-by-side layout collapses cards into unreadable slivers.
+                    Layout, overnight placement, and drag/resize live in one framework-agnostic core.
+                  </span>
                 </p>
+                <div class="detail-links">
+                  <a href="https://blueheartsworkshop.github.io/elastic-timetable/" target="_blank" rel="noreferrer">Demo ↗</a>
+                  <a href="https://github.com/BlueHeartsWorkShop/elastic-timetable" target="_blank" rel="noreferrer">Source ↗</a>
+                  <a href="https://www.npmjs.com/package/@blueheart0/elastic-timetable-react" target="_blank" rel="noreferrer">npm (v0.9.0) ↗</a>
+                </div>
               </div>
-              <div class="card-links">
-                <a href="https://github.com/BlueHeartsWorkShop/svelte-masonry" target="_blank" rel="noreferrer">GitHub</a>
-                <a href="https://blueheartsworkshop.github.io/svelte-masonry/" target="_blank" rel="noreferrer">Demo</a>
-                <a href="https://www.npmjs.com/package/@blueheart0/svelte-masonry" target="_blank" rel="noreferrer">npm</a>
-              </div>
-            </article>
-
-            <article class="card">
               <div>
-                <div class="card-title">
-                  <span>vault-mem</span>
-                  <span class="tag">Local-First · MCP</span>
+                <div class="snippet-box">
+                  <code>pnpm add @blueheart0/elastic-timetable-react</code>
+                  <button class="copy-btn" type="button" data-copy="pnpm add @blueheart0/elastic-timetable-react">Copy</button>
                 </div>
-                <p>
-                  <span class="ko">Markdown 볼트 + SQLite FTS5/벡터 하이브리드 검색 + MCP 서버 + 모니터 라이브러리.</span>
-                  <span class="en">Local-first LLM wiki &amp; hybrid memory library (Markdown + SQLite FTS5/vector + MCP).</span>
-                </p>
               </div>
-              <div class="card-links">
-                <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">GitHub</a>
-                <a href="https://www.npmjs.com/package/@blueheart0/vault-mem" target="_blank" rel="noreferrer">npm</a>
-                <a href="https://www.npmjs.com/package/@blueheart0/vault-mem-monitor" target="_blank" rel="noreferrer">Monitor</a>
-              </div>
-            </article>
-          </div>
-        </section>
+            </div>
+          </details>
 
-        <section id="blog">
-          <h2>
-            <span class="ko">기술 블로그 &amp; 사례 소개</span>
-            <span class="en">Tech Blog &amp; Case Studies</span>
+          <details class="project-row">
+            <summary>
+              <span class="row-num">03</span>
+              <span class="row-name">color-picker</span>
+              <span class="row-desc">
+                <span class="ko">OKLCH 색공간, WCAG 대비 배지, EyeDropper, RTL을 지원하는 멀티 프레임워크 컬러 피커</span>
+                <span class="en">shadcn-style color picker toolkit with OKLCH, WCAG contrast, EyeDropper &amp; RTL</span>
+              </span>
+              <span class="row-stack">Core · React · Vue · Svelte</span>
+              <span class="row-action">
+                <span class="ko">열기</span>
+                <span class="en">Inspect</span>
+              </span>
+            </summary>
+            <div class="row-detail">
+              <div>
+                <p class="detail-note">
+                  <span class="ko">
+                    색 변환·팔레트·접근성 대비 계산을 프레임워크 무관 코어로 분리하고 React, Vue 3, Svelte에서
+                    일관된 UI·키보드 인터랙션을 제공합니다.
+                  </span>
+                  <span class="en">
+                    Separates color conversion, palette math, and WCAG contrast checks into a shared core consumed by
+                    React, Vue 3, and Svelte wrappers.
+                  </span>
+                </p>
+                <div class="detail-links">
+                  <a href="https://blueheartsworkshop.github.io/color-picker/" target="_blank" rel="noreferrer">Demo ↗</a>
+                  <a href="https://github.com/BlueHeartsWorkShop/color-picker" target="_blank" rel="noreferrer">Source ↗</a>
+                  <a href="https://www.npmjs.com/package/@blueheart0/color-picker-react" target="_blank" rel="noreferrer">npm (v0.4.3) ↗</a>
+                </div>
+              </div>
+              <div>
+                <div class="snippet-box">
+                  <code>pnpm add @blueheart0/color-picker-react</code>
+                  <button class="copy-btn" type="button" data-copy="pnpm add @blueheart0/color-picker-react">Copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="project-row">
+            <summary>
+              <span class="row-num">04</span>
+              <span class="row-name">date-time-picker</span>
+              <span class="row-desc">
+                <span class="ko">shadcn/ui · Tailwind v4 · Radix UI 기반의 키보드 접근성 중심 React 날짜·시간 선택기</span>
+                <span class="en">Accessible React date &amp; time picker built on shadcn/ui, Tailwind v4 &amp; Radix UI</span>
+              </span>
+              <span class="row-stack">React · Radix · Tailwind v4</span>
+              <span class="row-action">
+                <span class="ko">열기</span>
+                <span class="en">Inspect</span>
+              </span>
+            </summary>
+            <div class="row-detail">
+              <div>
+                <p class="detail-note">
+                  <span class="ko">
+                    단일/범위/다중 날짜와 시간 패널을 포털 안전 다크 모드, 10개 테마 프리셋, shadcn Registry 직접 설치까지 지원합니다.
+                  </span>
+                  <span class="en">
+                    Covers single, range, and multiple selection plus a dedicated time panel, portal-safe dark mode,
+                    10 presets, and direct shadcn Registry installation.
+                  </span>
+                </p>
+                <div class="detail-links">
+                  <a href="https://blueheartsworkshop.github.io/date-time-picker/" target="_blank" rel="noreferrer">Demo ↗</a>
+                  <a href="https://github.com/BlueHeartsWorkShop/date-time-picker" target="_blank" rel="noreferrer">Source ↗</a>
+                  <a href="https://www.npmjs.com/package/@blueheart0/date-time-picker" target="_blank" rel="noreferrer">npm (v1.7.1) ↗</a>
+                </div>
+              </div>
+              <div>
+                <div class="snippet-box">
+                  <code>npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json</code>
+                  <button class="copy-btn" type="button" data-copy="npx shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json">Copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="project-row">
+            <summary>
+              <span class="row-num">05</span>
+              <span class="row-name">svelte-masonry</span>
+              <span class="row-desc">
+                <span class="ko">리사이즈 시 스크롤 위치를 보존하고 네이티브 CSS 메이슨리를 점진적으로 활용하는 레이아웃</span>
+                <span class="en">Responsive Svelte 5 masonry with scroll preservation, virtualization &amp; native CSS fallback</span>
+              </span>
+              <span class="row-stack">Svelte 5 · TS · CSS</span>
+              <span class="row-action">
+                <span class="ko">열기</span>
+                <span class="en">Inspect</span>
+              </span>
+            </summary>
+            <div class="row-detail">
+              <div>
+                <p class="detail-note">
+                  <span class="ko">
+                    이미지/카드 높이 변화에도 읽기 위치를 잃지 않도록 스크롤 앵커링을 유지하고, DOM 가상화와
+                    프레임워크 무관 배치 코어를 함께 제공합니다. (npm 배포 준비 중)
+                  </span>
+                  <span class="en">
+                    Preserves scroll position across dynamic reflows, supports DOM virtualization, and enhances progressively
+                    when native CSS masonry is available. (npm release upcoming)
+                  </span>
+                </p>
+                <div class="detail-links">
+                  <a href="https://blueheartsworkshop.github.io/svelte-masonry/" target="_blank" rel="noreferrer">Demo ↗</a>
+                  <a href="https://github.com/BlueHeartsWorkShop/svelte-masonry" target="_blank" rel="noreferrer">Source ↗</a>
+                </div>
+              </div>
+              <div>
+                <div class="snippet-box">
+                  <code>git clone https://github.com/BlueHeartsWorkShop/svelte-masonry.git</code>
+                  <button class="copy-btn" type="button" data-copy="git clone https://github.com/BlueHeartsWorkShop/svelte-masonry.git">Copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="project-row">
+            <summary>
+              <span class="row-num">06</span>
+              <span class="row-name">vault-mem</span>
+              <span class="row-desc">
+                <span class="ko">Markdown 볼트와 SQLite FTS5/벡터 검색을 묶은 로컬 우선 LLM 메모리 · MCP 서버</span>
+                <span class="en">Local-first LLM wiki &amp; hybrid memory over Markdown, SQLite FTS5/vector &amp; MCP</span>
+              </span>
+              <span class="row-stack">TS · Rust · SQLite · MCP</span>
+              <span class="row-action">
+                <span class="ko">열기</span>
+                <span class="en">Inspect</span>
+              </span>
+            </summary>
+            <div class="row-detail">
+              <div>
+                <p class="detail-note">
+                  <span class="ko">
+                    외부 클라우드 DB 없이 내 파일 시스템의 Markdown 문서를 그대로 기억 저장소로 씁니다.
+                    하이브리드 검색(FTS5 + 벡터), MCP 도구, 상태 모니터 패키지를 모노레포로 구성했습니다.
+                  </span>
+                  <span class="en">
+                    Turns a plain Markdown vault into searchable agent memory without any external cloud database.
+                    Ships hybrid FTS5/vector search, an MCP server, and a companion status monitor.
+                  </span>
+                </p>
+                <div class="detail-links">
+                  <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">Source ↗</a>
+                  <a href="https://www.npmjs.com/package/@blueheart0/vault-mem" target="_blank" rel="noreferrer">npm (v0.1.2) ↗</a>
+                  <a href="https://www.npmjs.com/package/@blueheart0/vault-mem-monitor" target="_blank" rel="noreferrer">Monitor ↗</a>
+                </div>
+              </div>
+              <div>
+                <div class="snippet-box">
+                  <code>pnpm add @blueheart0/vault-mem</code>
+                  <button class="copy-btn" type="button" data-copy="pnpm add @blueheart0/vault-mem">Copy</button>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="section" id="notes" aria-labelledby="notes-heading">
+        <div class="section-head">
+          <h2 id="notes-heading">
+            <span class="ko">필드 노트</span>
+            <span class="en">Field Notes</span>
           </h2>
-          <p class="section-sub">
-            <span class="ko">오픈소스 설계 노트와 실무 트러블슈팅 사례를 준비 중입니다.</span>
-            <span class="en">Engineering notes, deep dives, and open-source case studies are on the way.</span>
-          </p>
-          <div class="blog-box">
-            <h3>
-              <span class="ko">Coming Soon — 첫 번째 아티클 준비 중</span>
-              <span class="en">Coming Soon — First Articles in Progress</span>
-            </h3>
-            <p>
-              <span class="ko">
-                한글 IME 인라인 편집, 탄력적 타임테이블 레이아웃 알고리즘, 멀티 프레임워크 코어 아키텍처, 로컬 우선 하이브리드 메모리 구축기 등을 연재할 예정입니다.
-              </span>
-              <span class="en">
-                Upcoming posts cover CJK IME inline editing on Canvas, elastic timetable row algorithms, framework-agnostic core design, and building local-first hybrid memory with SQLite + MCP.
-              </span>
-            </p>
-          </div>
-        </section>
-      </main>
+          <span class="section-index">WRITING / UPCOMING</span>
+        </div>
 
-      <footer>
-        <span>© BlueHearts WorkShop · Maintainer <a href="https://github.com/blueheart0" target="_blank" rel="noreferrer">@blueheart0</a></span>
-        <span>MIT · Yongin, Republic of Korea</span>
-      </footer>
-    </div>
+        <ol class="notes-list">
+          <li>
+            <span class="note-id">NOTE 001</span>
+            <span class="note-title">
+              <span class="ko">Canvas 위 한글 IME 조합이 깨지는 이유와 DOM 오버레이 좌표 동기화 기록</span>
+              <span class="en">Why CJK IME composition breaks on Canvas — syncing a DOM overlay with Konva</span>
+            </span>
+            <span class="note-status">DRAFTING</span>
+          </li>
+          <li>
+            <span class="note-id">NOTE 002</span>
+            <span class="note-title">
+              <span class="ko">겹치는 일정을 찌그러뜨리지 않기: 탄력적 타임테이블 행 배치 알고리즘 M1–M4</span>
+              <span class="en">Refusing to squeeze overlapping bookings: the elastic timetable row model</span>
+            </span>
+            <span class="note-status">DRAFTING</span>
+          </li>
+          <li>
+            <span class="note-id">NOTE 003</span>
+            <span class="note-title">
+              <span class="ko">하나의 TypeScript 코어로 React · Vue 3 · Svelte 5 · Web Components 동시 지원하기</span>
+              <span class="en">One TypeScript core, four adapters: React, Vue 3, Svelte 5 &amp; Web Components</span>
+            </span>
+            <span class="note-status">PLANNED</span>
+          </li>
+          <li>
+            <span class="note-id">NOTE 004</span>
+            <span class="note-title">
+              <span class="ko">클라우드 DB 없이 Markdown + SQLite FTS5/벡터로 로컬 우선 에이전트 메모리 만들기</span>
+              <span class="en">Building local-first agent memory with Markdown, SQLite FTS5/vector &amp; MCP</span>
+            </span>
+            <span class="note-status">PLANNED</span>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="shell colophon">
+      <p>
+        © 2026 BlueHearts WorkShop · Set in Instrument Serif, IBM Plex Sans KR &amp; JetBrains Mono.
+        Static HTML/CSS/JS — zero framework overhead, zero tracking.
+      </p>
+      <div class="colophon-links">
+        <a href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a href="https://www.npmjs.com/org/blueheartsworkshop" target="_blank" rel="noreferrer">npm ↗</a>
+        <a href="https://github.com/BlueHeartsWorkShop/.github/blob/main/SECURITY.md" target="_blank" rel="noreferrer">Security ↗</a>
+        <a href="https://github.com/blueheart0" target="_blank" rel="noreferrer">@blueheart0 ↗</a>
+      </div>
+    </footer>
 
     <script>
-      const body = document.body;
-      const langBtn = document.getElementById("langToggle");
-      const themeBtn = document.getElementById("themeToggle");
+      // 1. Live KST clock
+      const clockEl = document.getElementById("kstClock");
+      const kstFmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Seoul",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+      function tickClock() {
+        clockEl.textContent = "KST " + kstFmt.format(new Date());
+      }
+      tickClock();
+      setInterval(tickClock, 1000);
 
+      // 2. Subtle cursor coordinates (desktop fine pointer)
+      const coordsEl = document.getElementById("cursorCoords");
+      if (coordsEl && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        let ticking = false;
+        window.addEventListener(
+          "pointermove",
+          (e) => {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(() => {
+              const x = String(Math.round(e.clientX)).padStart(4, "0");
+              const y = String(Math.round(e.clientY)).padStart(4, "0");
+              coordsEl.textContent = "X " + x + " · Y " + y;
+              ticking = false;
+            });
+          },
+          { passive: true }
+        );
+      }
+
+      // 3. Language toggle (KO / EN)
+      const langBtn = document.getElementById("langToggle");
       langBtn.addEventListener("click", () => {
-        const next = body.dataset.lang === "ko" ? "en" : "ko";
-        body.dataset.lang = next;
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
         document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
       });
 
-      themeBtn.addEventListener("click", () => {
-        const root = document.documentElement;
-        const current = root.dataset.theme;
-        if (!current) {
-          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-          root.dataset.theme = prefersDark ? "light" : "dark";
-        } else {
-          root.dataset.theme = current === "dark" ? "light" : "dark";
+      // 4. Two-state dark mode toggle (Modern Web Guidance pattern: reverts to system)
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
         }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+
+      // 5. Copy snippet feedback
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const text = btn.getAttribute("data-copy");
+          try {
+            await navigator.clipboard.writeText(text);
+            const prev = btn.textContent;
+            btn.textContent = "Copied";
+            setTimeout(() => {
+              btn.textContent = prev;
+            }, 1400);
+          } catch (e) {
+            btn.textContent = "Failed";
+            setTimeout(() => {
+              btn.textContent = "Copy";
+            }, 1400);
+          }
+        });
       });
     </script>
   </body>
