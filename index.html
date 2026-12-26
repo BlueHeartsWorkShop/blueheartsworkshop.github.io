@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BlueHearts WorkShop — Tech Blog &amp; Open-Source Showcase</title>
+    <meta
+      name="description"
+      content="Practical frontend UI components and local-first developer tools by BlueHearts WorkShop."
+    />
+    <meta property="og:title" content="BlueHearts WorkShop" />
+    <meta
+      property="og:description"
+      content="Practical frontend UI components & local-first developer tools — Tech Blog & Open-Source Showcase."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://blueheartsworkshop.github.io/" />
+    <style>
+      :root {
+        --bg: #f8fafc;
+        --bg-elevated: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --border: #e2e8f0;
+        --text: #0f172a;
+        --text-muted: #475569;
+        --accent: #0284c7;
+        --accent-soft: rgba(2, 132, 199, 0.1);
+        --shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f172a;
+          --bg-elevated: #111c33;
+          --bg-subtle: #1e293b;
+          --border: #1e293b;
+          --text: #f1f5f9;
+          --text-muted: #94a3b8;
+          --accent: #38bdf8;
+          --accent-soft: rgba(56, 189, 248, 0.14);
+          --shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+        }
+      }
+
+      :root[data-theme="dark"] {
+        --bg: #0f172a;
+        --bg-elevated: #111c33;
+        --bg-subtle: #1e293b;
+        --border: #1e293b;
+        --text: #f1f5f9;
+        --text-muted: #94a3b8;
+        --accent: #38bdf8;
+        --accent-soft: rgba(56, 189, 248, 0.14);
+        --shadow: 0 14px 40px rgba(0, 0, 0, 0.28);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Pretendard,
+          "Noto Sans KR", Helvetica, Arial, sans-serif;
+        line-height: 1.6;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 28px 20px 64px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 700;
+        font-size: 1.05rem;
+        color: var(--text);
+      }
+
+      .brand svg {
+        width: 28px;
+        height: 28px;
+        flex-shrink: 0;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      button.pill {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--bg-elevated);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s ease, color 0.15s ease;
+      }
+
+      button.pill:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .hero {
+        padding: 56px 0 40px;
+        position: relative;
+      }
+
+      .eyebrow {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        letter-spacing: 0.22em;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
+      h1 {
+        margin: 0 0 14px;
+        font-size: clamp(2.1rem, 5vw, 3.25rem);
+        letter-spacing: -0.03em;
+        line-height: 1.15;
+      }
+
+      .lead {
+        max-width: 720px;
+        color: var(--text-muted);
+        font-size: 1.08rem;
+        margin: 0 0 24px;
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg-elevated);
+        color: var(--text);
+        font-weight: 600;
+        font-size: 0.92rem;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #0f172a;
+      }
+
+      .btn:hover {
+        text-decoration: none;
+        border-color: var(--accent);
+      }
+
+      section {
+        margin-top: 48px;
+      }
+
+      h2 {
+        font-size: 1.35rem;
+        margin: 0 0 6px;
+        letter-spacing: -0.01em;
+      }
+
+      .section-sub {
+        color: var(--text-muted);
+        margin: 0 0 22px;
+        font-size: 0.95rem;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+      }
+
+      .card {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+        box-shadow: var(--shadow);
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+      }
+
+      .card-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        margin: 0 0 8px;
+      }
+
+      .tag {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.72rem;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .card p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      .card-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+
+      .blog-box {
+        border: 1px dashed var(--border);
+        background: var(--bg-subtle);
+        border-radius: 14px;
+        padding: 24px;
+      }
+
+      .blog-box h3 {
+        margin: 0 0 8px;
+        font-size: 1.05rem;
+      }
+
+      .blog-box p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.94rem;
+      }
+
+      footer {
+        margin-top: 64px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--text-muted);
+        font-size: 0.88rem;
+      }
+
+      [data-lang="en"] .ko,
+      [data-lang="ko"] .en {
+        display: none;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <polygon
+              points="32,56 6,28 18,10 32,22 46,10 58,28"
+              stroke="currentColor"
+              stroke-width="3.5"
+              stroke-linejoin="round"
+              style="color: var(--accent)"
+            />
+            <polyline
+              points="23,33 17,28 23,23"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <polyline
+              points="41,33 47,28 41,23"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHearts WorkShop</span>
+        </div>
+        <div class="controls">
+          <button class="pill" id="langToggle" type="button" aria-label="Toggle language">
+            EN / 한
+          </button>
+          <button class="pill" id="themeToggle" type="button" aria-label="Toggle color theme">
+            Theme
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <div class="hero">
+          <div class="eyebrow">OPEN-SOURCE WORKSHOP &amp; TECH BLOG</div>
+          <h1>BlueHearts WorkShop</h1>
+          <p class="lead">
+            <span class="ko">
+              실무에서 마주치는 프론트엔드 UI 문제와 로컬 우선(local-first) 개발자 도구를 직접 설계하고 오픈소스로 다듬는 워크숍입니다.
+              프레임워크 무관 코어, 웹 접근성, IME·RTL·터치 제스처까지 꼼꼼하게 검증합니다.
+            </span>
+            <span class="en">
+              An open-source workshop crafting practical frontend UI components and local-first developer tools.
+              Focused on framework-agnostic cores, web accessibility, IME/RTL edge cases, and clean TypeScript engineering.
+            </span>
+          </p>
+          <div class="cta-row">
+            <a class="btn primary" href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">
+              GitHub Organization
+            </a>
+            <a class="btn" href="https://www.npmjs.com/~blueheart0" target="_blank" rel="noreferrer">
+              npm (@blueheart0)
+            </a>
+            <a class="btn" href="https://github.com/BlueHeartsWorkShop/.github/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer">
+              <span class="ko">기여 가이드</span>
+              <span class="en">Contributing</span>
+            </a>
+          </div>
+        </div>
+
+        <section id="projects">
+          <h2>
+            <span class="ko">오픈소스 프로젝트</span>
+            <span class="en">Open-Source Projects</span>
+          </h2>
+          <p class="section-sub">
+            <span class="ko">현재 공개된 6개 저장소입니다. 모든 UI 컴포넌트는 라이브 데모를 제공합니다.</span>
+            <span class="en">Six public repositories — live demos are available for every UI component.</span>
+          </p>
+          <div class="grid">
+            <article class="card">
+              <div>
+                <div class="card-title">
+                  <span>konva-editable-text</span>
+                  <span class="tag">Canvas · IME</span>
+                </div>
+                <p>
+                  <span class="ko">IME 대응 인라인 에디터, 네이티브 Pointer Events 터치 제스처, Undo/Redo를 지원하는 Konva 텍스트 편집 라이브러리.</span>
+                  <span class="en">Editable Konva text with an IME-aware inline editor, native Pointer Events touch gestures, and undo/redo.</span>
+                </p>
+              </div>
+              <div class="card-links">
+                <a href="https://github.com/BlueHeartsWorkShop/konva-editable-text" target="_blank" rel="noreferrer">GitHub</a>
+                <a href="https://blueheartsworkshop.github.io/konva-editable-text/" target="_blank" rel="noreferrer">Demo</a>
+                <a href="https://www.npmjs.com/package/konva-editable-text" target="_blank" rel="noreferrer">npm</a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div>
+                <div class="card-title">
+                  <span>elastic-timetable</span>
+                  <span class="tag">Multi-FW</span>
+                </div>
+                <p>
+                  <span class="ko">겹치는 예약을 찌그러뜨리지 않고 탄력적으로 쌓는 React·Vue 3·Svelte 5·Web Components 타임테이블.</span>
+                  <span class="en">Elastic-row timetable component for React, Vue 3, Svelte 5 &amp; Web Components.</span>
+                </p>
+              </div>
+              <div class="card-links">
+                <a href="https://github.com/BlueHeartsWorkShop/elastic-timetable" target="_blank" rel="noreferrer">GitHub</a>
+                <a href="https://blueheartsworkshop.github.io/elastic-timetable/" target="_blank" rel="noreferrer">Demo</a>
+                <a href="https://www.npmjs.com/package/@blueheart0/elastic-timetable-react" target="_blank" rel="noreferrer">npm</a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div>
+                <div class="card-title">
+                  <span>color-picker</span>
+                  <span class="tag">OKLCH · WCAG</span>
+                </div>
+                <p>
+                  <span class="ko">프레임워크 무관 코어 + React·Vue 3·Svelte 컬러 피커 툴킷 (OKLCH·WCAG 대비·EyeDropper·RTL).</span>
+                  <span class="en">shadcn-style color picker toolkit with framework-agnostic core for React, Vue 3 &amp; Svelte.</span>
+                </p>
+              </div>
+              <div class="card-links">
+                <a href="https://github.com/BlueHeartsWorkShop/color-picker" target="_blank" rel="noreferrer">GitHub</a>
+                <a href="https://blueheartsworkshop.github.io/color-picker/" target="_blank" rel="noreferrer">Demo</a>
+                <a href="https://www.npmjs.com/package/@blueheart0/color-picker-react" target="_blank" rel="noreferrer">npm</a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div>
+                <div class="card-title">
+                  <span>date-time-picker</span>
+                  <span class="tag">React · Radix</span>
+                </div>
+                <p>
+                  <span class="ko">shadcn/ui · Tailwind CSS v4 · Radix UI 기반의 접근성 높은 React 날짜·시간 선택 컴포넌트.</span>
+                  <span class="en">Accessible date and time picker component for React (shadcn/ui, Tailwind CSS v4, Radix UI).</span>
+                </p>
+              </div>
+              <div class="card-links">
+                <a href="https://github.com/BlueHeartsWorkShop/date-time-picker" target="_blank" rel="noreferrer">GitHub</a>
+                <a href="https://blueheartsworkshop.github.io/date-time-picker/" target="_blank" rel="noreferrer">Demo</a>
+                <a href="https://www.npmjs.com/package/@blueheart0/date-time-picker" target="_blank" rel="noreferrer">npm</a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div>
+                <div class="card-title">
+                  <span>svelte-masonry</span>
+                  <span class="tag">Svelte 5</span>
+                </div>
+                <p>
+                  <span class="ko">스크롤 위치 보존·네이티브 CSS 점진적 향상·DOM 가상화·프레임워크 무관 코어를 갖춘 반응형 메이슨리.</span>
+                  <span class="en">Responsive masonry for Svelte 5 with scroll preservation, native CSS enhancement &amp; core.</span>
+                </p>
+              </div>
+              <div class="card-links">
+                <a href="https://github.com/BlueHeartsWorkShop/svelte-masonry" target="_blank" rel="noreferrer">GitHub</a>
+                <a href="https://blueheartsworkshop.github.io/svelte-masonry/" target="_blank" rel="noreferrer">Demo</a>
+                <a href="https://www.npmjs.com/package/@blueheart0/svelte-masonry" target="_blank" rel="noreferrer">npm</a>
+              </div>
+            </article>
+
+            <article class="card">
+              <div>
+                <div class="card-title">
+                  <span>vault-mem</span>
+                  <span class="tag">Local-First · MCP</span>
+                </div>
+                <p>
+                  <span class="ko">Markdown 볼트 + SQLite FTS5/벡터 하이브리드 검색 + MCP 서버 + 모니터 라이브러리.</span>
+                  <span class="en">Local-first LLM wiki &amp; hybrid memory library (Markdown + SQLite FTS5/vector + MCP).</span>
+                </p>
+              </div>
+              <div class="card-links">
+                <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">GitHub</a>
+                <a href="https://www.npmjs.com/package/@blueheart0/vault-mem" target="_blank" rel="noreferrer">npm</a>
+                <a href="https://www.npmjs.com/package/@blueheart0/vault-mem-monitor" target="_blank" rel="noreferrer">Monitor</a>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="blog">
+          <h2>
+            <span class="ko">기술 블로그 &amp; 사례 소개</span>
+            <span class="en">Tech Blog &amp; Case Studies</span>
+          </h2>
+          <p class="section-sub">
+            <span class="ko">오픈소스 설계 노트와 실무 트러블슈팅 사례를 준비 중입니다.</span>
+            <span class="en">Engineering notes, deep dives, and open-source case studies are on the way.</span>
+          </p>
+          <div class="blog-box">
+            <h3>
+              <span class="ko">Coming Soon — 첫 번째 아티클 준비 중</span>
+              <span class="en">Coming Soon — First Articles in Progress</span>
+            </h3>
+            <p>
+              <span class="ko">
+                한글 IME 인라인 편집, 탄력적 타임테이블 레이아웃 알고리즘, 멀티 프레임워크 코어 아키텍처, 로컬 우선 하이브리드 메모리 구축기 등을 연재할 예정입니다.
+              </span>
+              <span class="en">
+                Upcoming posts cover CJK IME inline editing on Canvas, elastic timetable row algorithms, framework-agnostic core design, and building local-first hybrid memory with SQLite + MCP.
+              </span>
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>© BlueHearts WorkShop · Maintainer <a href="https://github.com/blueheart0" target="_blank" rel="noreferrer">@blueheart0</a></span>
+        <span>MIT · Yongin, Republic of Korea</span>
+      </footer>
+    </div>
+
+    <script>
+      const body = document.body;
+      const langBtn = document.getElementById("langToggle");
+      const themeBtn = document.getElementById("themeToggle");
+
+      langBtn.addEventListener("click", () => {
+        const next = body.dataset.lang === "ko" ? "en" : "ko";
+        body.dataset.lang = next;
+        document.documentElement.lang = next;
+      });
+
+      themeBtn.addEventListener("click", () => {
+        const root = document.documentElement;
+        const current = root.dataset.theme;
+        if (!current) {
+          const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          root.dataset.theme = prefersDark ? "light" : "dark";
+        } else {
+          root.dataset.theme = current === "dark" ? "light" : "dark";
+        }
+      });
+    </script>
+  </body>
+</html>
