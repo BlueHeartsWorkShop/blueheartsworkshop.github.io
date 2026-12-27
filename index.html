@@ -399,6 +399,41 @@
         color: var(--ink-muted);
       }
 
+      .pm-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 2px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+      }
+
+      .pm-btn {
+        appearance: none;
+        border: 0;
+        border-radius: 4px;
+        padding: 0.24rem 0.55rem;
+        min-block-size: 1.7rem;
+        background: transparent;
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.14s ease, background-color 0.14s ease;
+      }
+
+      .pm-btn:hover {
+        color: var(--ink);
+      }
+
+      .pm-btn[aria-pressed="true"] {
+        background: var(--bg);
+        color: var(--ink);
+        box-shadow: 0 1px 2px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.35));
+      }
+
       /* Project Cards Grid with Subgrid Alignment */
       .project-grid {
         display: grid;
@@ -807,7 +842,12 @@
             <span class="ko">프로젝트</span>
             <span class="en">Projects</span>
           </h2>
-          <span class="section-meta">6 repositories</span>
+          <div class="pm-switch" role="group" aria-label="Package manager">
+            <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+            <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+            <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+            <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+          </div>
         </div>
 
         <div class="project-grid">
@@ -831,7 +871,7 @@
                 <li>WC</li>
               </ul>
               <div class="snippet">
-                <code id="snippet-timetable">pnpm add @blueheartsworkshop/elastic-timetable-react</code>
+                <code id="snippet-timetable" data-pkg="@blueheartsworkshop/elastic-timetable-react">npm install @blueheartsworkshop/elastic-timetable-react</code>
                 <span class="copy-wrap">
                   <button
                     type="button"
@@ -878,7 +918,7 @@
                 <li>Core</li>
               </ul>
               <div class="snippet">
-                <code id="snippet-dtp">pnpm add @blueheart0/date-time-picker</code>
+                <code id="snippet-dtp" data-pkg="@blueheart0/date-time-picker">npm install @blueheart0/date-time-picker</code>
                 <span class="copy-wrap">
                   <button
                     type="button"
@@ -925,7 +965,7 @@
                 <li>Svelte</li>
               </ul>
               <div class="snippet">
-                <code id="snippet-color">pnpm add @blueheart0/color-picker-react</code>
+                <code id="snippet-color" data-pkg="@blueheart0/color-picker-react">npm install @blueheart0/color-picker-react</code>
                 <span class="copy-wrap">
                   <button
                     type="button"
@@ -972,7 +1012,7 @@
                 <li>MCP</li>
               </ul>
               <div class="snippet">
-                <code id="snippet-vault">pnpm add @blueheart0/vault-mem</code>
+                <code id="snippet-vault" data-pkg="@blueheart0/vault-mem">npm install @blueheart0/vault-mem</code>
                 <span class="copy-wrap">
                   <button
                     type="button"
@@ -1108,6 +1148,41 @@
         document.body.dataset.lang = next;
         document.documentElement.lang = next;
         langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      // 1b. Package manager switcher (npm default, synced across cards)
+      const PM_PREFIX = {
+        npm: "npm install",
+        pnpm: "pnpm add",
+        yarn: "yarn add",
+        bun: "bun add",
+      };
+      const pmButtons = document.querySelectorAll(".pm-btn");
+      const pkgCodes = document.querySelectorAll("code[data-pkg]");
+
+      function applyPackageManager(pm, persist = true) {
+        if (!PM_PREFIX[pm]) return;
+        const prefix = PM_PREFIX[pm];
+        pkgCodes.forEach((el) => {
+          el.textContent = `${prefix} ${el.dataset.pkg}`;
+        });
+        pmButtons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.pm === pm));
+        });
+        if (persist) {
+          try {
+            localStorage.setItem("pkg-manager", pm);
+          } catch (e) {}
+        }
+      }
+
+      try {
+        const savedPm = localStorage.getItem("pkg-manager");
+        if (savedPm && PM_PREFIX[savedPm]) applyPackageManager(savedPm, false);
+      } catch (e) {}
+
+      pmButtons.forEach((btn) => {
+        btn.addEventListener("click", () => applyPackageManager(btn.dataset.pm));
       });
 
       // 2. Two-state dark mode toggle (reverts to system when matching OS)
