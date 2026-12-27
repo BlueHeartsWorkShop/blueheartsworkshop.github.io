@@ -12,10 +12,10 @@
         }
       } catch (e) {}
     </script>
-    <title>겹치는 일정을 찌그러뜨리지 않는 탄력적 행 배치 설계 — BlueHeartsWorkShop</title>
+    <title>예약이 몰려도 카드가 안 찌그러지는 시간표 만들기 — BlueHeartsWorkShop</title>
     <meta
       name="description"
-      content="elastic-timetable 코어의 행 확장 모델, 희소 셀 맵, 탐욕 구간 색칠 기반 duration bar, 자정 넘김 처리 설계 기록."
+      content="같은 시간에 예약이 몰리면 카드가 “김…”으로 찌그러지죠. 옆으로 쪼개는 대신 칸을 아래로 늘려서 푼 이야기를 쉽게 정리했어요."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -481,33 +481,95 @@
 
         <article>
           <div class="post-meta">
-            <span class="post-tag">Layout · Algorithm</span>
+            <span class="post-tag">Layout</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/elastic-timetable</span>
           </div>
 
           <h1>
-            <span class="ko">겹치는 일정을 찌그러뜨리지 않는 탄력적 행 배치 설계</span>
-            <span class="en">Designing an elastic row-expansion layout for dense schedules</span>
+            <span class="ko">예약이 몰려도 카드가 안 찌그러지는 시간표 만들기</span>
+            <span class="en">Building a timetable that doesn't squish your bookings</span>
           </h1>
 
           <p class="lead">
             <span class="ko">
-              병원·미용실·회의실처럼 같은 시간대에 예약이 몰리는 화면에서는 일반적인 캘린더의 가로 분할 레이아웃이 금세 망가집니다.
-              <code>elastic-timetable</code>이 가로 폭을 줄이는 대신 행 높이를 탄력적으로 늘리는 방식으로 문제를 푼 과정을 정리했습니다.
+              예약 화면을 만들다 보면 꼭 한 번은 막히는 순간이 있어요. 같은 시간에 예약이 몰리자마자 카드가 실처럼 가늘어지는 순간이요.
+              <code>elastic-timetable</code>을 만들면서 이 문제를 어떻게 풀었는지, 처음부터 차근차근 적어 봤습니다.
             </span>
             <span class="en">
-              In clinics, salons, and booking grids where concurrent events pile up in the same slot, horizontal splitting crushes cards into unreadable slivers.
-              Here is how <code>elastic-timetable</code> flips the axis and grows row height instead.
+              If you've ever built a booking screen, you've probably hit this: a few reservations land on the same time and every card turns into a sliver.
+              Here's how I dealt with it while building <code>elastic-timetable</code>, from the beginning.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">캘린더에서는 멀쩡했는데</span>
+            <span class="en">It looks fine in your calendar app</span>
+          </h2>
+          <p>
+            <span class="ko">
+              구글 캘린더나 아이폰 캘린더에서 일정 두 개가 겹치면, 칸을 반으로 나눠서 나란히 보여주죠.
+              내 일정표에서는 그 정도면 충분해요. 반쪽이 돼도 제목은 대충 읽히니까요.
+            </span>
+            <span class="en">
+              When two events overlap in Google Calendar or the iPhone calendar, they sit side by side, each taking half the width.
+              For a personal schedule that works well enough. Half a card is still readable.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              그런데 병원, 미용실, 회의실 예약판은 사정이 다릅니다. 의사 선생님, 디자이너, 방이 이미 가로로 6~10칸씩 늘어서 있거든요.
+              한 칸 너비가 160px 남짓밖에 안 돼요. 여기에 같은 시간 예약이 4건만 들어와도 카드 하나가 35px 안팎으로 쪼그라듭니다.
+              화면에 남는 건 <strong>“김…”, “박…”</strong> 정도예요. 누가 뭘 하러 오는지 하나도 알 수가 없어요.
+            </span>
+            <span class="en">
+              Booking boards for clinics, salons, or meeting rooms are a different story. You already have 6–10 columns side by side, one per doctor, stylist, or room,
+              so each column is only about 160px wide. Put just four bookings at the same time into one of them and each card shrinks to around 35px.
+              All you see is <strong>“Ki…”, “Pa…”</strong>. Who is coming in, and for what? No idea.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">옆으로 쪼개지 말고, 아래로 늘리자</span>
+            <span class="en">Don't split sideways. Grow downward.</span>
+          </h2>
+          <p>
+            <span class="ko">
+              보통 캘린더에는 당연하게 여기는 전제가 하나 있어요. <strong>“한 시간 칸의 높이는 어디든 똑같다”</strong>는 거죠.
+              높이가 정해져 있으니, 겹치면 옆으로 쪼갤 수밖에 없어요.
+            </span>
+            <span class="en">
+              Most calendars take one thing for granted: <strong>every hour is the same height</strong>.
+              Once height is fixed, the only way to fit overlapping events is to slice them sideways.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              그래서 발상을 바꿨습니다. 9시에 예약 3건이 몰리면 9시 칸을 카드 3줄 높이로 늘리고, 한가한 시간은 1줄만 차지하게 했어요.
+              카드는 언제나 칸 너비를 다 씁니다.
+            </span>
+            <span class="en">
+              So I flipped it. If three bookings start at 9:00, the 9:00 row grows to fit three lines of cards. Quiet hours stay one line tall.
+              Every card gets the full width of its column.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              한 가지 조건이 있어요. 엑셀에서 한 칸의 높이를 키우면 그 줄 전체가 같이 커지잖아요. 여기도 똑같습니다.
+              첫 번째 컬럼의 9시가 3줄이 되면 옆 컬럼들의 9시도 3줄이어야 해요. 그래야 왼쪽 시간 눈금이 어긋나지 않아요.
+            </span>
+            <span class="en">
+              There's one catch, and it works like a spreadsheet: make one cell taller and the whole row gets taller.
+              If 9:00 needs three lines in the first column, 9:00 is three lines in every column. Otherwise the time labels on the left stop lining up.
             </span>
           </p>
 
           <div class="diagram-grid" aria-label="Traditional vs Elastic layout comparison">
             <div class="diagram-card">
               <div class="diagram-label diagram-label--bad">
-                <span class="ko">기존 방식: 가로 N분할</span>
-                <span class="en">Traditional: Horizontal split</span>
-                <span>width / k</span>
+                <span class="ko">보통 캘린더: 옆으로 쪼개기</span>
+                <span class="en">Usual calendar: split sideways</span>
+                <span><span class="ko">폭 ÷ 4</span><span class="en">width ÷ 4</span></span>
               </div>
               <svg viewBox="0 0 280 120" fill="none" aria-hidden="true">
                 <line x1="44" y1="16" x2="270" y2="16" stroke="currentColor" stroke-opacity="0.14" />
@@ -519,18 +581,28 @@
                 <rect x="106" y="20" width="50" height="44" rx="5" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-opacity="0.55" />
                 <rect x="160" y="20" width="50" height="44" rx="5" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-opacity="0.55" />
                 <rect x="214" y="20" width="50" height="44" rx="5" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-opacity="0.55" />
-                <text x="61" y="45" fill="currentColor" fill-opacity="0.7" font-family="Inter, sans-serif" font-size="9">김...</text>
-                <text x="115" y="45" fill="currentColor" fill-opacity="0.7" font-family="Inter, sans-serif" font-size="9">박...</text>
-                <text x="169" y="45" fill="currentColor" fill-opacity="0.7" font-family="Inter, sans-serif" font-size="9">이...</text>
-                <text x="223" y="45" fill="currentColor" fill-opacity="0.7" font-family="Inter, sans-serif" font-size="9">최...</text>
+                <g fill="currentColor" fill-opacity="0.8" font-family="Inter, sans-serif" font-size="9">
+                  <g class="ko">
+                    <text x="61" y="45">김...</text>
+                    <text x="115" y="45">박...</text>
+                    <text x="169" y="45">이...</text>
+                    <text x="223" y="45">최...</text>
+                  </g>
+                  <g class="en">
+                    <text x="61" y="45">Ki...</text>
+                    <text x="115" y="45">Pa...</text>
+                    <text x="169" y="45">Le...</text>
+                    <text x="223" y="45">Ch...</text>
+                  </g>
+                </g>
               </svg>
             </div>
 
             <div class="diagram-card">
               <div class="diagram-label diagram-label--good">
-                <span class="ko">탄력적 방식: 행 확장 + Duration Bar</span>
-                <span class="en">Elastic: Row expansion + Duration Bar</span>
-                <span>row.lines = max(k)</span>
+                <span class="ko">바꾼 방식: 아래로 늘리기</span>
+                <span class="en">Instead: grow downward</span>
+                <span><span class="ko">높이 3줄</span><span class="en">3 lines tall</span></span>
               </div>
               <svg viewBox="0 0 280 120" fill="none" aria-hidden="true">
                 <line x1="44" y1="12" x2="270" y2="12" stroke="currentColor" stroke-opacity="0.14" />
@@ -545,44 +617,36 @@
                 <rect x="70" y="16" width="194" height="20" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55" />
                 <rect x="70" y="40" width="194" height="20" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55" />
                 <rect x="70" y="64" width="194" height="20" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55" />
-                <text x="78" y="29" fill="currentColor" fill-opacity="0.9" font-family="Inter, sans-serif" font-size="9.5">09:00 · 김민수 — 임플란트 상담</text>
-                <text x="78" y="53" fill="currentColor" fill-opacity="0.9" font-family="Inter, sans-serif" font-size="9.5">09:00 · 박지현 — 스케일링</text>
-                <text x="78" y="77" fill="currentColor" fill-opacity="0.9" font-family="Inter, sans-serif" font-size="9.5">09:15 · 이서준 — 정기 검진</text>
+                <g fill="currentColor" fill-opacity="0.9" font-family="Inter, sans-serif" font-size="9.5">
+                  <g class="ko">
+                    <text x="78" y="29">09:00 · 김민수 — 임플란트 상담</text>
+                    <text x="78" y="53">09:00 · 박지현 — 스케일링</text>
+                    <text x="78" y="77">09:15 · 이서준 — 정기 검진</text>
+                  </g>
+                  <g class="en">
+                    <text x="78" y="29">09:00 · Kim — Implant consult</text>
+                    <text x="78" y="53">09:00 · Park — Cleaning</text>
+                    <text x="78" y="77">09:15 · Lee — Check-up</text>
+                  </g>
+                </g>
               </svg>
             </div>
           </div>
 
           <h2>
-            <span class="ko">1. 왜 가로 분할은 실무에서 바로 깨지는가</span>
-            <span class="en">1. Why horizontal splitting fails in production</span>
+            <span class="ko">칸 높이는 어떻게 정할까</span>
+            <span class="en">How tall should each row be?</span>
           </h2>
           <p>
             <span class="ko">
-              일반적인 주간 캘린더는 한 시간 행의 픽셀 높이를 고정하고, 겹치는 일정이 늘어나면 컬럼 폭을 <code>1 / N</code>으로 나눕니다.
-              개인 일정 1~2개가 겹칠 때는 괜찮지만, 리소스(의사·디자이너·룸)가 6~10열 나란히 놓인 예약판에서는 열 하나 폭이 160px 남짓입니다.
-              여기에 같은 시간대 예약이 4건만 들어와도 카드 폭이 35px로 줄어 환자명이나 시술명을 전혀 읽을 수 없게 됩니다.
+              하루를 5분 단위로 자르고 컬럼이 20개면 칸이 수천 개가 돼요. 그런데 대부분은 비어 있죠.
+              그래서 칸을 전부 만들어 두지 않고, <strong>예약이 실제로 들어온 칸만</strong> 챙깁니다.
+              그러면서 시간 줄마다 “제일 많이 쌓인 곳이 몇 장인지”만 적어 둬요.
             </span>
             <span class="en">
-              Standard week calendars lock row height to a fixed pixel scale and divide column width by <code>N</code> concurrent events.
-              When a multi-resource board already shows 6–10 columns side by side, each column is ~160px wide.
-              Just 4 overlapping bookings shrink each card to 35px, making titles and status badges unreadable.
-            </span>
-          </p>
-
-          <h2>
-            <span class="ko">2. 희소 셀 맵으로 행 높이를 동적으로 결정하기</span>
-            <span class="en">2. Computing elastic row heights with a sparse cell map</span>
-          </h2>
-          <p>
-            <span class="ko">
-              <code>computeLayout()</code>은 축을 고정 시간 단위(<code>step</code>)의 행으로 나눈 뒤,
-              각 일정을 <code>order</code>(미지정 시 입력 순) 기준으로 정렬합니다.
-              그리고 카드가 실제로 들어가는 셀만 <code>row * columnCount + columnIndex</code> 키의 희소 <code>Map</code>에 누적하면서
-              해당 행의 최대 적재 수(<code>rowLines[r]</code>)를 갱신합니다.
-            </span>
-            <span class="en">
-              <code>computeLayout()</code> slices the time axis into fixed <code>step</code> rows, sorts spans by <code>order</code> (falling back to input order),
-              and accumulates only occupied cells in a sparse <code>Map</code> keyed by <code>row * columnCount + columnIndex</code> while tracking each row's peak stack height (<code>rowLines[r]</code>).
+              Cut a day into 5-minute steps, add 20 columns, and you get thousands of cells, most of them empty.
+              So I only keep track of <strong>cells that actually hold a booking</strong>,
+              and for each time row I note one number: the height of its tallest stack.
             </span>
           </p>
 
@@ -600,40 +664,53 @@ for (const span of spans) {
   }
 }</code></pre>
 
-          <ul>
-            <li>
-              <span class="ko"><strong>빈 셀 비용 0</strong>: 5분 단위 <code>step</code>과 20개 컬럼 조합이라도 실제 일정이 들어 있는 셀만 순회합니다.</span>
-              <span class="en"><strong>Zero cost for empty cells</strong>: fine steps (e.g. 5m) across 20 columns never allocate empty cell arrays.</span>
-            </li>
-            <li>
-              <span class="ko"><strong>전 컬럼 행 높이 동기화</strong>: 특정 컬럼에서 3건이 겹치면 해당 시간 행 전체가 3줄 높이로 확장되어 시간축 정렬이 어긋나지 않습니다.</span>
-              <span class="en"><strong>Synchronized time axis</strong>: when any column stacks 3 cards in row <code>r</code>, row <code>r</code> expands to 3 lines across all columns so timestamps stay aligned.</span>
-            </li>
-          </ul>
+          <p>
+            <span class="ko">
+              풀어서 말하면 이래요. 예약(<code>span</code>)을 하나씩 꺼내서 “몇 번째 시간 줄, 몇 번째 컬럼”인지 주소를 만들고, 그 칸의 목록에 넣습니다.
+              방금 넣은 칸이 그 시간 줄에서 제일 높아졌다면 줄 높이(<code>rowLines</code>)를 그만큼 올려요. 끝입니다.
+              기본 설정에서는 예약이 <em>시작하는</em> 줄에만 카드를 넣기 때문에, 높이도 그 시간에 시작하는 예약 수를 따라갑니다.
+            </span>
+            <span class="en">
+              In plain words: take one booking (<code>span</code>) at a time, work out its address (which time row, which column), and drop it into that cell's list.
+              If that list is now the tallest one in the row, raise the row's height (<code>rowLines</code>). That's it.
+              By default a card only goes into the row where the booking <em>starts</em>, so row height follows the number of bookings starting at that time.
+            </span>
+          </p>
 
           <h2>
-            <span class="ko">3. 시작 행 카드 + 탐욕 구간 색칠(Greedy Interval Coloring) Duration Bar</span>
-            <span class="en">3. Start-row cards + greedy interval-colored duration bars</span>
+            <span class="ko">긴 예약은 카드 한 장, 그리고 왼쪽 막대</span>
+            <span class="en">Long bookings: one card, plus a bar on the left</span>
           </h2>
           <p>
             <span class="ko">
-              긴 일정(예: 09:00–11:30)을 모든 행마다 반복해서 그리면 화면이 지나치게 길어집니다.
-              그래서 기본 모드(<code>mode: "start"</code>)에서는 <strong>카드는 시작 행(<code>rowStart</code>)에만 전체 폭으로 배치</strong>하고,
-              여러 행에 걸치는 시간 점유는 왼쪽의 얇은 세로 막대(<code>BarPlacement</code>)로 분리했습니다.
+              여기서 이런 생각이 드실 거예요. “그럼 9시부터 11시 반까지 하는 예약은요? 칸마다 카드를 복사하나요? 화면이 엄청 길어질 텐데요.”
             </span>
             <span class="en">
-              Repeating a 2.5-hour card across every row bloats vertical height.
-              In the default <code>mode: "start"</code>, the <strong>full-width card lives only in <code>rowStart</code></strong>, while multi-row duration is represented by slim vertical <code>BarPlacement</code> tracks on the left edge.
+              You might be wondering: “What about a booking from 9:00 to 11:30? Do you copy the card into every row? Wouldn't the page get huge?”
             </span>
           </p>
           <p>
             <span class="ko">
-              막대 레인 배치는 컬럼별로 시작 행 오름차순 정렬 뒤, 현재 시점에 비어 있는 가장 낮은 레인을 할당하는 <strong>탐욕 구간 색칠</strong>을 사용합니다.
-              <code>maxBarLanes</code>를 지정하면 레인 폭이 무한정 넓어지지 않고 초과분은 <code>hiddenBars</code> 카운트로 넘겨 배지로 표시할 수 있습니다.
+              맞아요, 그래서 카드는 <strong>시작하는 칸에 딱 한 번</strong>만 넓게 보여줍니다.
+              얼마나 오래 걸리는지는 왼쪽의 얇은 세로 막대(Duration Bar)가 알려줘요. 위 그림의 파란 막대가 그거예요.
+              한 줄 안에서 끝나는 짧은 예약에는 막대를 붙이지 않습니다.
             </span>
             <span class="en">
-              Bar lanes are assigned per column with <strong>greedy interval coloring</strong>: sort spans by <code>rowStart</code> and pick the lowest lane whose previous bar has already ended.
-              Setting <code>maxBarLanes</code> caps horizontal lane growth and surfaces overflow counts via <code>hiddenBars</code>.
+              It would, so the card shows up <strong>only once, where the booking starts</strong>.
+              A thin vertical bar (the duration bar) shows how long it runs. Those are the blue bars in the picture above.
+              A short booking that fits in one row doesn't get one.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              긴 예약이 여러 개면 막대도 나란히 서야겠죠. 주차장에서 빈자리를 찾는 것과 비슷해요.
+              시작 시간 순서대로 하나씩 들여보내면서, <strong>왼쪽부터 보고 처음 만나는 빈자리</strong>에 세웁니다.
+              빈자리가 없을 때만 오른쪽에 자리를 하나 새로 만들어요. 그러면 막대 영역이 필요 이상으로 넓어지지 않습니다.
+            </span>
+            <span class="en">
+              With several long bookings, the bars have to stand next to each other. Think of a parking lot.
+              Bookings arrive in order of start time, and each one takes <strong>the leftmost spot that is already free</strong>.
+              A new spot is added on the right only when all of them are taken, so the bar area stays as narrow as it can.
             </span>
           </p>
 
@@ -649,32 +726,67 @@ for (const span of list) {
   placements.push({ kind: "bar", itemId: span.item.id, rowStart: span.rowStart, rowEnd: span.rowEnd, lane });
 }</code></pre>
 
+          <p>
+            <span class="ko">
+              <code>laneFreeFrom</code>은 “이 자리는 몇 번째 줄부터 비는지”를 적어 둔 메모예요. 빈자리를 찾고, 없으면 새 번호를 주고, 막대를 세운 다음에는 언제 다시 비는지 고쳐 적습니다.
+              그래도 예약이 많으면 자리가 계속 늘 수 있으니 <code>maxBarLanes</code>로 최대 개수를 정할 수 있어요.
+              넘치는 막대는 그리지 않고 개수만 세어 두기 때문에, 화면에서 <code>+N</code>처럼 알려줄 수 있습니다.
+            </span>
+            <span class="en">
+              <code>laneFreeFrom</code> is just a note of which row each spot frees up at. Find a free one, or take a new number, then write down when it opens again.
+              A busy day could still keep adding spots, so you can set a limit with <code>maxBarLanes</code>.
+              Bars over the limit aren't drawn, only counted, so you can show something like <code>+N</code>.
+            </span>
+          </p>
+
           <h2>
-            <span class="ko">4. 실무에서 반드시 부딪히는 경계 케이스 3가지</span>
-            <span class="en">4. Three edge cases you always hit in production</span>
+            <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>
+            <span class="en">Three things that bite you in real use</span>
           </h2>
+          <p>
+            <span class="ko">그림으로는 간단한데, 실제 예약을 넣기 시작하면 애매한 경우들이 나옵니다.</span>
+            <span class="en">The idea is simple on paper. Real bookings are where the awkward cases show up.</span>
+          </p>
           <ul>
             <li>
-              <span class="ko"><strong>정각 종료 경계</strong>: <code>09:00–10:00</code> 일정이 <code>10:00–10:30</code> 행까지 침범하지 않도록 <code>lastRow = Math.ceil((e - axisStart) / step) - 1</code>로 반열린 구간 <code>[s, e)</code>을 유지합니다.</span>
-              <span class="en"><strong>Exact boundary end</strong>: <code>lastRow = Math.ceil((e - axisStart) / step) - 1</code> keeps intervals half-open <code>[s, e)</code> so a <code>09:00–10:00</code> event never bleeds into the <code>10:00</code> row.</span>
+              <span class="ko"><strong>정각에 끝나는 예약.</strong> 09:00~10:00 예약은 10시에 이미 끝난 거예요. 그런데 대충 계산하면 10시 칸까지 한 발 걸칩니다. 그러면 10시에 시작하는 다음 손님과 겹친 것처럼 보이죠. 그래서 끝나는 시각은 차지한 시간으로 치지 않아요.</span>
+              <span class="en"><strong>Bookings that end on the hour.</strong> A 09:00–10:00 booking is over at 10:00. A careless calculation still lets it poke into the 10:00 row, where it looks like it clashes with the next customer. So the end time itself doesn't count as occupied.</span>
             </li>
             <li>
-              <span class="ko"><strong>자정 넘김(Overnight) 이월</strong>: <code>22:00–02:00</code>처럼 24시간을 넘기는 일정은 <code>carryOverInterval()</code>이 자정 이후 구간을 잘라 다음 날짜 컬럼(<code>nextDayOf</code>)에 <code>carriedOver: true</code>로 자동 배치합니다.</span>
-              <span class="en"><strong>Overnight carry-over</strong>: spans crossing midnight (e.g. <code>22:00–02:00</code>) split via <code>carryOverInterval()</code> and project their remainder into the next day's column with <code>carriedOver: true</code>.</span>
+              <span class="ko"><strong>밤을 새우는 예약.</strong> 22:00부터 다음 날 02:00까지라면 하루 안에 다 못 그려요. 날짜별 컬럼이 있는 화면이라면, 자정 이후 부분을 잘라서 다음 날 컬럼 위쪽에 자동으로 이어 줍니다. 물론 그 새벽 시간이 화면에 보이는 범위일 때요.</span>
+              <span class="en"><strong>Overnight bookings.</strong> 22:00 to 02:00 doesn't fit in one day. If your columns are dates, the part after midnight is cut off and continued near the top of the next day's column, as long as those early hours are part of the visible range.</span>
             </li>
             <li>
-              <span class="ko"><strong>접힌 컬럼 그룹 라우팅</strong>: 하위 리소스 그룹이 접혀 있을 때 별도 데이터 변환 없이 <code>collapsedChildTargets</code> 맵으로 일정을 그룹 요약 컬럼에 즉시 라우팅합니다.</span>
-              <span class="en"><strong>Collapsed column groups</strong>: when a group column collapses, <code>collapsedChildTargets</code> transparently routes child items into the summary column without mutating user data.</span>
+              <span class="ko"><strong>접어 둔 그룹.</strong> “1층 회의실”처럼 묶인 컬럼을 하나로 접으면, 그 안의 예약은 어디로 갈까요? 접힌 요약 컬럼에 모아서 보여줍니다. 화면에서 자리만 바꿀 뿐 원래 데이터는 손대지 않으니, 다시 펼치면 제자리로 돌아가요.</span>
+              <span class="en"><strong>Collapsed groups.</strong> Fold a group like “1st floor rooms” into one column, and where do its bookings go? They show up together in that summary column. Only their position on screen changes. Your data is never edited, so expanding the group puts everything back.</span>
             </li>
           </ul>
 
-          <div class="callout">
+          <h2>
+            <span class="ko">어떤 프레임워크에서든</span>
+            <span class="en">Whatever framework you use</span>
+          </h2>
+          <p>
             <span class="ko">
-              <strong>프레임워크 무관 순수 코어</strong> — <code>computeLayout()</code>은 DOM을 전혀 만지지 않고 <code>rows</code>와 <code>placements</code>만 반환합니다.
-              덕분에 React · Vue 3 · Svelte 5 · Web Components 어댑터가 동일한 배치 결과와 경계 동작을 100% 공유합니다.
+              지금까지 설명한 계산은 <code>computeLayout()</code>이라는 함수가 맡아요. 이 함수는 화면(DOM)을 직접 건드리지 않고
+              “이 카드는 몇 번째 줄, 이 막대는 여기부터 여기까지” 하는 좌표만 돌려줍니다.
+              그리는 일은 각 프레임워크 몫이라서 React, Vue 3, Svelte 5, Web Components 어디서든 배치가 똑같이 나와요.
             </span>
             <span class="en">
-              <strong>Framework-agnostic core</strong> — <code>computeLayout()</code> touches zero DOM APIs and returns pure declarative <code>rows</code> and <code>placements</code>, so React, Vue 3, Svelte 5, and Web Components adapters share identical geometry and edge-case behavior.
+              All of this math lives in one function, <code>computeLayout()</code>. It never touches the page (the DOM).
+              It only hands back positions: this card goes on that line, this bar runs from here to there.
+              Each framework does the drawing, so React, Vue 3, Svelte 5, and Web Components all end up with the same layout.
+            </span>
+          </p>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>직접 겹쳐 보세요.</strong> 글로 읽는 것보다 한 번 해 보는 게 빨라요.
+              <a href="https://blueheartsworkshop.github.io/elastic-timetable/" target="_blank" rel="noreferrer"><u>라이브 데모</u></a>에서 같은 시간에 일정을 몇 개 몰아넣고, 칸이 어떻게 늘어나는지 구경해 보세요.
+            </span>
+            <span class="en">
+              <strong>Go pile some up.</strong> Trying it is quicker than reading about it.
+              Open the <a href="https://blueheartsworkshop.github.io/elastic-timetable/" target="_blank" rel="noreferrer"><u>live demo</u></a>, stack a few bookings on the same time, and watch the row stretch.
             </span>
           </div>
 
