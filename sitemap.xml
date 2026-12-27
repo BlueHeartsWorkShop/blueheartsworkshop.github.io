@@ -12,4 +12,7 @@
   <sitemap>
     <loc>https://blueheartsworkshop.github.io/masonry/sitemap.xml</loc>
   </sitemap>
+  <sitemap>
+    <loc>https://blueheartsworkshop.github.io/typed-firestore-odm/sitemap.xml</loc>
+  </sitemap>
 </sitemapindex>
