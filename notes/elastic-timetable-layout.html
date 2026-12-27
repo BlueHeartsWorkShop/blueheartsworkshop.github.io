@@ -38,7 +38,7 @@
         --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
         --surface: light-dark(#fafafa, #111114);
         --surface-hover: light-dark(#f4f4f5, #16161a);
-        --surface-code: light-dark(#f4f4f5, #0d0d11);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
         --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
         --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
         --ink: light-dark(#09090b, #fafafa);
@@ -328,19 +328,91 @@
         color: var(--ink);
       }
 
-      pre {
+      .code-block {
         margin: 1.25rem 0 1.5rem;
-        padding: 1rem 1.15rem;
         border: 1px solid var(--border);
         border-radius: var(--radius-md);
+        overflow: hidden;
         background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
         overflow-x: auto;
-        line-height: 1.6;
+        line-height: 1.7;
       }
 
       pre code {
-        font-size: 0.82rem;
-        color: var(--ink-secondary);
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
       }
 
       /* Diagram Box */
@@ -650,7 +722,12 @@
             </span>
           </p>
 
-<pre><code>const cells = new Map&lt;number, Span[]&gt;();
+          <div class="code-block">
+            <div class="code-header">
+              <span>layout.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const cells = new Map&lt;number, Span[]&gt;();
 const rowLines = new Array&lt;number&gt;(rowCount).fill(minLines);
 
 for (const span of spans) {
@@ -663,6 +740,7 @@ for (const span of spans) {
     if (list.length &gt; rowLines[r]) rowLines[r] = list.length;
   }
 }</code></pre>
+          </div>
 
           <p>
             <span class="ko">
@@ -714,7 +792,12 @@ for (const span of spans) {
             </span>
           </p>
 
-<pre><code>const laneFreeFrom: number[] = [];
+          <div class="code-block">
+            <div class="code-header">
+              <span>layout.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const laneFreeFrom: number[] = [];
 for (const span of list) {
   let lane = laneFreeFrom.findIndex((freeFrom) =&gt; freeFrom &lt;= span.rowStart);
   if (lane === -1) lane = laneFreeFrom.length;
@@ -725,6 +808,7 @@ for (const span of list) {
   laneFreeFrom[lane] = span.rowEnd + 1;
   placements.push({ kind: "bar", itemId: span.item.id, rowStart: span.rowStart, rowEnd: span.rowEnd, lane });
 }</code></pre>
+          </div>
 
           <p>
             <span class="ko">
@@ -805,6 +889,28 @@ for (const span of list) {
         </article>
       </div>
     </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
 
     <script>
       const langBtn = document.getElementById("langToggle");
