@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>같은 밝기라는데 노랑은 눈부시고 파랑은 어두운 이유 — OKLCH 컬러 피커 만들기 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="HSL 밝기가 눈에 보이는 밝기와 다른 이유부터 OKLCH 변환, 화면이 낼 수 있는 색 범위, WCAG·APCA 대비 계산까지 실제 코드로 쉽게 풀어쓴 글입니다."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">Color</span>
+            <span>2026-12-27</span>
+            <span>@blueheartsworkshop/color-picker-core</span>
+          </div>
+
+          <h1>
+            <span class="ko">같은 밝기라는데 노랑은 눈부시고 파랑은 어두운 이유 — OKLCH 컬러 피커 만들기</span>
+            <span class="en">Why HSL lightness lies, and how we built an OKLCH color picker</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              버튼 색 여러 개의 밝기 숫자를 똑같이 맞췄는데, 어떤 버튼은 흰 글씨가 잘 보이고 어떤 버튼은 거의 안 보인 적 있나요?
+              눈이 이상한 게 아니라, 그 숫자가 눈과 다른 방식으로 세고 있던 거예요. <code>color-picker</code>를 만들며 정리한 이야기를 적어봅니다.
+            </span>
+            <span class="en">
+              Ever given a set of buttons the same lightness value, then found white text clear on some and nearly invisible on others?
+              Your eyes are fine. That number just counts differently from how you see. Here is what I sorted out while building <code>color-picker</code>.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">“밝기 50%”인데 왜 하나도 안 비슷할까</span>
+            <span class="en">Both say “50% lightness”. Why do they look nothing alike?</span>
+          </h2>
+          <p>
+            <span class="ko">
+              웹에서 흔히 쓰는 HSL은 색을 색상(H), 선명함(S), 밝기(L)로 적어요. 읽기 쉬워서 좋은데 함정이 하나 있어요.
+              노랑 <code>hsl(60, 100%, 50%)</code>와 파랑 <code>hsl(240, 100%, 50%)</code>를 나란히 놓아 보세요.
+              밝기 숫자는 똑같이 50%인데, 노랑은 눈부시고 파랑은 묵직하게 어두워요.
+            </span>
+            <span class="en">
+              HSL, a common way to write colors on the web, splits them into hue, saturation and lightness. It reads nicely, but there is a trap.
+              Put yellow <code>hsl(60, 100%, 50%)</code> next to blue <code>hsl(240, 100%, 50%)</code>.
+              Both say 50% lightness, yet the yellow glares and the blue looks deep and dark.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              HSL의 밝기는 빨강·초록·파랑 값 중 가장 큰 것과 작은 것의 평균일 뿐이에요. 그런데 사람 눈은 세 불빛을 똑같이 밝게 느끼지 않아요.
+              초록은 훨씬 밝게, 파랑은 훨씬 어둡게 느낍니다. 전구마다 “50%”라고 똑같이 적어 놨는데 실제 밝기는 제각각인 셈이에요.
+            </span>
+            <span class="en">
+              HSL lightness is just the average of the largest and smallest of the red, green and blue values. Our eyes don't weigh those three lights equally:
+              green feels much brighter and blue much darker. It is like lamps all labelled “50%” that don't shine equally bright.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              <strong>OKLCH</strong>는 이 문제를 줄이려고 만든 색 표기법이에요. 밝기(L), 선명함(C), 색상(H) 세 숫자를 쓰는데, L을 <strong>사람 눈이 느끼는 밝기</strong>에 맞췄어요.
+              어려운 말로는 ‘지각 균일 색공간’인데, 쉽게 말해 “밝기 숫자가 같으면 눈에도 비슷하게 밝아 보이는 팔레트”예요.
+              앞의 노랑은 L이 약 0.97, 파랑은 약 0.45라서, 눈이 느낀 차이가 숫자에 그대로 드러납니다.
+            </span>
+            <span class="en">
+              <strong>OKLCH</strong> was designed to fix much of this. It also uses three numbers, lightness (L), chroma or vividness (C) and hue (H), but L follows <strong>how bright the color looks to people</strong>.
+              The formal term is a “perceptually uniform color space”. In plain words: give colors the same L and they look about equally bright.
+              That yellow has an L of about 0.97 and the blue about 0.45, so the difference you see shows up in the numbers.
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="HSL vs OKLCH lightness comparison">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--bad">
+                <span class="ko">HSL 밝기 50%: 들쭉날쭉</span>
+                <span class="en">HSL 50%: all over the place</span>
+              </div>
+              <svg viewBox="0 0 280 118" fill="none" aria-hidden="true">
+                <rect x="8" y="14" width="39" height="56" rx="6" fill="hsl(0 100% 50%)" />
+                <rect x="53" y="14" width="39" height="56" rx="6" fill="hsl(60 100% 50%)" />
+                <rect x="98" y="14" width="39" height="56" rx="6" fill="hsl(120 100% 50%)" />
+                <rect x="143" y="14" width="39" height="56" rx="6" fill="hsl(180 100% 50%)" />
+                <rect x="188" y="14" width="39" height="56" rx="6" fill="hsl(240 100% 50%)" />
+                <rect x="233" y="14" width="39" height="56" rx="6" fill="hsl(300 100% 50%)" />
+                <g fill="#fff" font-family="Inter, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+                  <text x="27.5" y="47">Aa</text>
+                  <text x="72.5" y="47">Aa</text>
+                  <text x="117.5" y="47">Aa</text>
+                  <text x="162.5" y="47">Aa</text>
+                  <text x="207.5" y="47">Aa</text>
+                  <text x="252.5" y="47">Aa</text>
+                </g>
+                <g fill="currentColor" fill-opacity="0.75" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+                  <text x="27.5" y="86">4.0</text>
+                  <text x="72.5" y="86">1.07</text>
+                  <text x="117.5" y="86">1.37</text>
+                  <text x="162.5" y="86">1.25</text>
+                  <text x="207.5" y="86">8.59</text>
+                  <text x="252.5" y="86">3.14</text>
+                </g>
+                <g fill="currentColor" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle">
+                  <text class="ko" x="140" y="108">흰 글씨의 WCAG 대비 (:1)</text>
+                  <text class="en" x="140" y="108">WCAG contrast of white text (:1)</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">OKLCH L 0.55: 고른 밝기</span>
+                <span class="en">OKLCH L 0.55: even brightness</span>
+              </div>
+              <svg viewBox="0 0 280 118" fill="none" aria-hidden="true">
+                <rect x="8" y="14" width="39" height="56" rx="6" fill="oklch(0.55 0.09 25)" />
+                <rect x="53" y="14" width="39" height="56" rx="6" fill="oklch(0.55 0.09 100)" />
+                <rect x="98" y="14" width="39" height="56" rx="6" fill="oklch(0.55 0.09 145)" />
+                <rect x="143" y="14" width="39" height="56" rx="6" fill="oklch(0.55 0.09 195)" />
+                <rect x="188" y="14" width="39" height="56" rx="6" fill="oklch(0.55 0.09 265)" />
+                <rect x="233" y="14" width="39" height="56" rx="6" fill="oklch(0.55 0.09 325)" />
+                <g fill="#fff" font-family="Inter, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+                  <text x="27.5" y="47">Aa</text>
+                  <text x="72.5" y="47">Aa</text>
+                  <text x="117.5" y="47">Aa</text>
+                  <text x="162.5" y="47">Aa</text>
+                  <text x="207.5" y="47">Aa</text>
+                  <text x="252.5" y="47">Aa</text>
+                </g>
+                <g fill="currentColor" fill-opacity="0.75" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+                  <text x="27.5" y="86">✓</text>
+                  <text x="72.5" y="86">✓</text>
+                  <text x="117.5" y="86">✓</text>
+                  <text x="162.5" y="86">✓</text>
+                  <text x="207.5" y="86">✓</text>
+                  <text x="252.5" y="86">✓</text>
+                </g>
+                <g fill="currentColor" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="9.5" text-anchor="middle">
+                  <text class="ko" x="140" y="108">여섯 색 모두 흰 글씨 대비가 약 5:1 안팎</text>
+                  <text class="en" x="140" y="108">White text is around 5:1 on all six</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">OKLCH로 바꾸고, 화면이 못 내는 색은 맞춰 주기</span>
+            <span class="en">Convert to OKLCH, then fit what the screen can't show</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>color-picker</code>의 core는 화면의 RGB 값을 먼저 빛의 양에 비례하는 값(linear)으로 펴고, 행렬 곱셈과 세제곱근을 거쳐 OKLCH를 구해요.
+              계수는 Björn Ottosson의 Oklab 행렬을 씁니다.
+            </span>
+            <span class="en">
+              The <code>color-picker</code> core first turns screen RGB into values proportional to actual light (linear), then runs a few matrix multiplications and cube roots to get OKLCH,
+              using Björn Ottosson's Oklab matrices.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              반대 방향에는 문제가 하나 있어요. OKLCH로 적을 수는 있지만 모니터가 낼 수 없는 색이 있거든요.
+              일반 화면의 색 범위를 <strong>sRGB</strong>, 요즘 노트북·휴대폰에 많은 더 넓은 범위를 <strong>Display P3</strong>라고 불러요. 12색 크레파스와 24색 크레파스 같은 차이예요.
+              상자에 없는 색은 가장자리 값으로 눌러 담아야 하는데, 이걸 ‘가멋 클리핑’이라고 합니다.
+            </span>
+            <span class="en">
+              Going back has a catch: you can write OKLCH colors that a monitor cannot produce.
+              The range of a standard screen is called <strong>sRGB</strong>, and the wider one on many recent laptops and phones is <strong>Display P3</strong>, like a 12-crayon box versus a 24-crayon box.
+              A color that isn't in the box has to be pressed back to the edge. That is “gamut clipping”.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>convert.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const linearToSrgb = (v: number) =&gt; {
+  const c = clamp(v, 0, 1);
+  return c &lt;= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
+};
+
+/** Returns true when an OKLCH color fits inside the sRGB gamut within `epsilon`. */
+export function isInSrgbGamut(oklch: Oklcha, epsilon = 1e-4): boolean {
+  const { r, g, b } = oklchToLinearSrgb(oklch);
+  const min = -epsilon;
+  const max = 1 + epsilon;
+  return r &gt;= min &amp;&amp; r &lt;= max &amp;&amp; g &gt;= min &amp;&amp; g &lt;= max &amp;&amp; b &gt;= min &amp;&amp; b &lt;= max;
+}</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              방식은 단순해요. 빨강·초록·파랑 중 0보다 작거나 1보다 큰 값이 나오면 <code>clamp</code>가 0이나 1로 잘라 넣습니다.
+              선명함을 조금씩 줄여 가며 색감을 지키는 정교한 방식은 아니라서, 범위를 많이 벗어난 색은 밝기나 색조가 달라질 수 있어요.
+              대신 <code>isInSrgbGamut()</code>으로 “이 색은 일반 화면 밖”이라는 걸 따로 알 수 있고, 피커는 원래 OKLCH 값도 함께 들고 있어요.
+              Display P3용 값은 <code>oklchToDisplayP3()</code>가 같은 방법으로 P3 범위에 맞춰 만듭니다.
+            </span>
+            <span class="en">
+              The method is simple: if red, green or blue comes out below 0 or above 1, <code>clamp</code> cuts it to 0 or 1.
+              It is not the finer approach that lowers vividness step by step to protect the look, so a color far outside the range can shift in brightness or hue.
+              In return, <code>isInSrgbGamut()</code> tells you a color is beyond a standard screen, and the picker keeps the original OKLCH value too.
+              <code>oklchToDisplayP3()</code> fits values into the P3 range the same way.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">이 색 위에 흰 글씨, 읽힐까?</span>
+            <span class="en">Can you read white text on this color?</span>
+          </h2>
+          <p>
+            <span class="ko">
+              글씨가 배경에서 얼마나 잘 구분되는지 점수를 매기는 거예요. 지금 널리 쓰는 기준은 <strong>WCAG 2.1</strong>의 대비 비율로, 1(안 보임)부터 21(검정과 흰색)까지예요.
+              본문 글씨는 4.5 이상이면 AA, 7 이상이면 AAA, 큰 글씨는 3 이상이면 AA를 통과합니다.
+            </span>
+            <span class="en">
+              This is about scoring how well text stands out from its background. The widely used rule is the <strong>WCAG 2.1</strong> contrast ratio, from 1 (invisible) to 21 (black and white).
+              Body text passes AA at 4.5 and AAA at 7. Large text passes AA at 3.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>convert.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">/** WCAG 2.1 relative luminance for an sRGB color (0..1). */
+export function getRelativeLuminance({ r, g, b }: Pick&lt;Rgba, "r" | "g" | "b"&gt;): number {
+  return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
+}
+
+// getContrastRatio()
+const lighter = Math.max(l1, l2);
+const darker = Math.min(l1, l2);
+return Math.round(((lighter + 0.05) / (darker + 0.05)) * 100) / 100;</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              초록에는 0.7152, 파랑에는 0.0722를 곱하는 게 앞에서 본 “눈은 초록을 밝게 느낀다”는 이야기예요. 글씨와 배경의 밝기를 이렇게 구해서 나누면 끝입니다.
+            </span>
+            <span class="en">
+              Multiplying green by 0.7152 and blue by 0.0722 is the “eyes see green as bright” story again. Get that brightness for the text and the background, divide, done.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              <strong>APCA</strong>는 차세대 기준 후보로 제안된 다른 채점법이에요. 아직 공식 표준은 아닙니다. “밝은 배경의 어두운 글씨”와 “어두운 배경의 밝은 글씨”를 다르게 계산해요.
+              점수는 <code>Lc</code>라고 부르고, 어두운 글씨면 양수, 밝은 글씨면 음수가 나와요.
+            </span>
+            <span class="en">
+              <strong>APCA</strong> is another scoring method, proposed as a candidate for the next generation. It is not an official standard. It treats dark-on-light and light-on-dark differently.
+              The score is called <code>Lc</code>: positive for dark text, negative for light text.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>analysis.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">let output: number;
+if (back &gt; text) {
+  const contrast = (back ** 0.56 - text ** 0.57) * 1.14;
+  output = contrast &lt; 0.1 ? 0 : contrast - 0.027;
+} else {
+  const contrast = (back ** 0.65 - text ** 0.62) * 1.14;
+  output = contrast &gt; -0.1 ? 0 : contrast + 0.027;
+}
+return Math.round(output * 10000) / 100;</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              <code>getApcaReport()</code>는 부호를 뗀 점수로 등급을 붙여요. 90 이상 <code>Preferred</code>, 75 이상 <code>Body</code>, 60 이상 <code>Large</code>, 45 이상 <code>Spot</code>, 그 아래는 <code>Fail</code>입니다.
+              WCAG 대비가 모자랄 땐 <code>findNearestAccessibleColor()</code>가 대안을 찾아 줘요. 색상은 유지한 채 OKLCH 밝기를 위아래로 조금씩 옮겨 목표를 넘는 가장 가까운 색을 고르고, 안 되면 선명함을 단계적으로 낮춥니다.
+            </span>
+            <span class="en">
+              <code>getApcaReport()</code> grades the score without its sign: 90+ <code>Preferred</code>, 75+ <code>Body</code>, 60+ <code>Large</code>, 45+ <code>Spot</code>, otherwise <code>Fail</code>.
+              When the WCAG ratio falls short, <code>findNearestAccessibleColor()</code> suggests another color: it keeps the hue, nudges OKLCH lightness up and down to find the closest passing one, and lowers chroma in steps only if it has to.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>
+            <span class="en">Three things that bite you in real use</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>회색에 가면 색상을 잊어버려요.</strong> 회색과 검정에는 색상이 없어서, 그대로 계산하면 회색 지점을 지나는 순간 색상 슬라이더가 0(빨강)으로 튑니다. 그래서 변환 함수가 직전 색상을 <code>hueHint</code>로 받아 그대로 지켜요.</span>
+              <span class="en"><strong>Gray makes it forget the hue.</strong> Grays and black have no hue, so a naive conversion snaps the hue slider to 0 (red) as you pass through gray. The conversion functions take the previous hue as <code>hueHint</code> and keep it.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>넓은 색이 좁은 색으로 굳어 버려요.</strong> HEX로만 저장하면 P3의 쨍한 색은 잘린 값만 남아요. <code>ColorController</code>는 조작용 HSV 값과 별도로 원본 OKLCH(<code>wideOklch</code>)를 보관해서, 투명도만 바꾸면 원래 색이 유지됩니다. 다만 색 영역이나 색상 슬라이더를 직접 움직이면 그때부터는 sRGB 안의 새 색이 돼요.</span>
+              <span class="en"><strong>A wide color gets stuck as a narrow one.</strong> Store only HEX and a vivid P3 color survives just as its clipped version. <code>ColorController</code> keeps the original OKLCH (<code>wideOklch</code>) next to the HSV values it edits, so changing only transparency keeps the color intact. Once you drag the color area or hue slider, though, it becomes a new sRGB color.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>4.495는 4.5가 아니에요.</strong> 대비는 소수 둘째 자리로 반올림해서 보여주는데, 자동 수정까지 그 값을 믿으면 아슬아슬하게 모자란 색이 통과해 버려요. 그래서 <code>findNearestAccessibleColor()</code>는 반올림하지 않은 비율로 판정합니다.</span>
+              <span class="en"><strong>4.495 is not 4.5.</strong> Ratios are shown rounded to two decimals. If the auto-fix trusted that number, a color just short of the line would pass. So <code>findNearestAccessibleColor()</code> judges with the unrounded ratio.</span>
+            </li>
+          </ul>
+
+          <h2>
+            <span class="ko">어떤 프레임워크에서든</span>
+            <span class="en">Whatever framework you use</span>
+          </h2>
+          <p>
+            <span class="ko">
+              지금까지의 계산은 모두 의존성 없는 <code>@blueheartsworkshop/color-picker-core</code>에 있고, 프레임워크 패키지는 그 위에 얇게 화면을 그립니다.
+              React, Vue 3, Svelte(4·5)는 같은 구성의 컴포넌트 20개를, Web Components는 폼에 바로 넣을 수 있는 요소 3개를 제공해요.
+            </span>
+            <span class="en">
+              All of this math lives in <code>@blueheartsworkshop/color-picker-core</code>, which has no dependencies. The framework packages are thin UI layers on top.
+              React, Vue 3 and Svelte (4 and 5) offer the same set of 20 components, and Web Components offers 3 form-ready elements.
+            </span>
+          </p>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>직접 골라 보세요.</strong>
+              <a href="https://blueheartsworkshop.github.io/color-picker/" target="_blank" rel="noreferrer"><u>라이브 데모</u></a>에서 노랑과 파랑의 OKLCH 값을 비교해 보면 감이 바로 옵니다.
+            </span>
+            <span class="en">
+              <strong>Try picking some.</strong>
+              Open the <a href="https://blueheartsworkshop.github.io/color-picker/" target="_blank" rel="noreferrer"><u>live demo</u></a> and compare the OKLCH values of a yellow and a blue. It clicks right away.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/color-picker/" target="_blank" rel="noreferrer">Live Demo ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/color-picker" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/@blueheartsworkshop/color-picker-core" target="_blank" rel="noreferrer">npm ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

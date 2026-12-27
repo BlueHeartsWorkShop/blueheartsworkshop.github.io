@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>핀터레스트 격자에서 빈틈을 메워도 보던 사진은 제자리에 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="키가 제각각인 사진 카드를 벽돌처럼 쌓으면서 순서를 지키고, 보던 카드를 붙잡고, 수천 장을 가볍게 그리는 방법을 쉽게 풀어썼습니다."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">Layout</span>
+            <span>2026-12-27</span>
+            <span>@blueheartsworkshop/masonry</span>
+          </div>
+
+          <h1>
+            <span class="ko">핀터레스트 격자에서 빈틈을 메워도 보던 사진은 제자리에</span>
+            <span class="en">Keeping your place in a Pinterest-style masonry grid</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              키가 제각각인 사진 카드를 벽돌처럼 촘촘히 쌓는 화면, 흔히 “masonry”라고 부릅니다.
+              보기에는 단순한데 <strong>순서, 스크롤 위치, 카드 수천 장</strong>을 함께 챙기려면 생각보다 손이 많이 가요.
+              <code>@blueheartsworkshop/masonry</code>를 만들면서 정리한 내용을 적어봅니다.
+            </span>
+            <span class="en">
+              Photo cards of all different heights, packed together like bricks: that's a “masonry” grid.
+              It looks simple, but keeping <strong>the order, your scroll position, and thousands of cards</strong> under control takes more work than you'd expect.
+              Here's what I learned building <code>@blueheartsworkshop/masonry</code>.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">벽돌 격자가 보기보다 까다로운 이유</span>
+            <span class="en">Why a brick-style grid is harder than it looks</span>
+          </h2>
+          <p>
+            <span class="ko">
+              보통의 CSS Grid는 표처럼 줄을 맞춥니다. 한 줄에서 가장 키 큰 카드에 맞춰 다음 줄이 시작하니, 키 작은 카드 아래에는 휑한 빈틈이 남아요.
+              <code>columns</code> 속성을 쓰면 빈틈은 사라지지만, 카드가 신문 기사처럼 <strong>왼쪽 단을 위에서 아래로 다 채운 뒤</strong> 옆 단으로 넘어갑니다.
+              최신순으로 정렬한 두 번째 사진이 오른쪽이 아니라 아래에 놓이는 거죠.
+            </span>
+            <span class="en">
+              A regular CSS Grid lines things up like a table. The next row starts below the tallest card, so shorter cards leave holes underneath.
+              The <code>columns</code> property closes the holes, but cards flow like newspaper text: <strong>down the first column, then over to the next</strong>.
+              In a newest-first feed, the second photo ends up below the first instead of beside it.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              또 하나는 “내가 어디까지 봤더라” 문제예요. 창 크기를 줄이거나 위쪽 카드의 키가 바뀌면 배치가 다시 계산되고,
+              방금까지 보던 사진이 저 위로 날아가 버리기도 합니다. 다시 찾아 헤매야 하면 꽤 답답하죠.
+            </span>
+            <span class="en">
+              The other problem is losing your place. Shrink the window, or let a card above you change height, and the layout is recalculated.
+              The photo you were looking at can fly off somewhere up the page, and you have to go hunting for it.
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="CSS columns vs ordered packing comparison">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--bad">
+                <span class="ko">CSS columns: 세로로 흐름</span>
+                <span class="en">CSS columns: flows downward</span>
+              </div>
+              <svg viewBox="0 0 280 150" fill="none" aria-hidden="true">
+                <g fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-opacity="0.55">
+                  <rect x="12" y="8" width="80" height="30" rx="5" />
+                  <rect x="12" y="44" width="80" height="44" rx="5" />
+                  <rect x="100" y="8" width="80" height="56" rx="5" />
+                  <rect x="100" y="70" width="80" height="40" rx="5" />
+                  <rect x="188" y="8" width="80" height="30" rx="5" />
+                  <rect x="188" y="44" width="80" height="28" rx="5" />
+                </g>
+                <g fill="currentColor" fill-opacity="0.85" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="52" y="27">1</text>
+                  <text x="52" y="70">2</text>
+                  <text x="140" y="40">3</text>
+                  <text x="140" y="94">4</text>
+                  <text x="228" y="27">5</text>
+                  <text x="228" y="62">6</text>
+                </g>
+                <g fill="currentColor" fill-opacity="0.6" font-family="Inter, IBM Plex Sans KR, sans-serif" font-size="9.5" text-anchor="middle">
+                  <text class="ko" x="140" y="136">배치가 바뀌면 보던 카드가 다른 단으로 이동</text>
+                  <text class="en" x="140" y="136">A reflow can move your card to another column</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">순서대로 메우고, 보던 카드 붙잡기</span>
+                <span class="en">Pack in order, hold your place</span>
+              </div>
+              <svg viewBox="0 0 280 150" fill="none" aria-hidden="true">
+                <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                  <rect x="12" y="8" width="80" height="30" rx="5" />
+                  <rect x="100" y="8" width="80" height="44" rx="5" />
+                  <rect x="188" y="8" width="80" height="56" rx="5" />
+                  <rect x="12" y="44" width="80" height="40" rx="5" stroke-opacity="1" stroke-width="2.5" />
+                  <rect x="100" y="58" width="80" height="30" rx="5" />
+                  <rect x="188" y="70" width="80" height="28" rx="5" />
+                </g>
+                <g fill="currentColor" fill-opacity="0.85" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="52" y="27">1</text>
+                  <text x="140" y="34">2</text>
+                  <text x="228" y="40">3</text>
+                  <text x="52" y="68">4</text>
+                  <text x="140" y="77">5</text>
+                  <text x="228" y="88">6</text>
+                </g>
+                <g fill="currentColor" fill-opacity="0.6" font-family="Inter, IBM Plex Sans KR, sans-serif" font-size="9.5" text-anchor="middle">
+                  <text class="ko" x="140" y="136">굵은 테두리: 화면에서 붙잡아 두는 카드</text>
+                  <text class="en" x="140" y="136">Bold outline: the card held in place</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">빈틈은 끌어올리고, 보던 카드는 붙잡기</span>
+            <span class="en">Pull cards up, and hold on to the one you're reading</span>
+          </h2>
+          <p>
+            <span class="ko">
+              기본 방식은 카드의 순서나 칸을 바꾸지 않습니다. 일단 CSS Grid가 왼쪽에서 오른쪽으로 차례대로 놓게 두고,
+              각 카드를 <strong>같은 칸의 윗 카드 바로 밑까지 끌어올리기만</strong> 해요. 음수 위쪽 여백(<code>margin-block-start</code>)을 주는 방식입니다.
+            </span>
+            <span class="en">
+              The default mode never shuffles cards around. CSS Grid places them left to right, in order,
+              and the library only <strong>pulls each one up until it sits under the card above it</strong>, using a negative top margin (<code>margin-block-start</code>).
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>engine.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">for (let col = 0; col &lt; colCount &amp;&amp; start + col &lt; heights.length; col++) {
+  const index = start + col;
+  const targetTop = colBottom[col] + rowGap;
+  const offset = Math.min(0, targetTop - rowTop);
+  offsets[index] = offset;
+  colBottom[col] = targetTop + heights[index];
+  rowHeight = Math.max(rowHeight, heights[index] + offset);
+}</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              <code>colBottom</code>은 칸마다 “지금 어디까지 쌓였는지”, <code>rowTop</code>은 “Grid가 이 줄을 원래 어디서 시작하는지”입니다. 둘의 차이만큼 끌어올려요.
+              예를 들어 첫 줄 카드가 <code>200px</code>, <code>100px</code>이고 간격이 <code>16px</code>이면 다음 줄은 원래 <code>216px</code>에서 시작합니다.
+              오른쪽 카드는 <code>116px</code>까지 올라갈 수 있으니 <code>-100px</code>을 줍니다.
+            </span>
+            <span class="en">
+              <code>colBottom</code> is how far each column is filled, and <code>rowTop</code> is where Grid would start this row. The card moves up by the difference.
+              Say the first row has cards of <code>200px</code> and <code>100px</code> with a <code>16px</code> gap. The next row normally starts at <code>216px</code>,
+              but the right-hand card can start at <code>116px</code>, so it gets <code>-100px</code>.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              그런데 여백을 바꾸면 화면 속 카드들이 움직이죠. 그래서 바꾸기 <strong>직전에</strong> 화면 위쪽 끝에 걸친 카드 하나를 기준점(앵커)으로 기억해 둡니다.
+              책갈피를 끼워 두는 것과 비슷해요. 여백을 바꾼 뒤 그 카드가 밀린 만큼 스크롤도 똑같이 옮깁니다.
+            </span>
+            <span class="en">
+              Changing margins moves cards on screen. So <strong>right before</strong> writing them, the library remembers one card at the top edge of the view as an anchor,
+              a bit like slipping in a bookmark. Afterwards, it scrolls by exactly as far as that card moved.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>scroll.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const afterTop = anchor.getBoundingClientRect().top - this.readViewport().top;
+const delta = afterTop - beforeTop;
+if (Math.abs(delta) &lt;= 0.5) return 0;
+
+if ("scrollY" in container) container.scrollBy(0, delta);
+else container.scrollTop += delta;</code></pre>
+          </div>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>어디까지 잡아주나.</strong> 이 보정은 <em>라이브러리가 여백을 바꿔서</em> 생긴 움직임만 되돌립니다.
+              창 크기를 줄여 칸 수가 바뀌는 순간의 이동처럼, 계산이 시작되기 전에 이미 일어난 움직임은 브라우저의 자체 스크롤 고정 기능(<code>overflow-anchor</code>)에 맡깁니다.
+              그래서 어느 브라우저, 어느 상황에서나 1px도 안 움직인다고 약속하지는 않아요.
+            </span>
+            <span class="en">
+              <strong>What it covers.</strong> This correction only undoes movement caused by <em>the library's own margin changes</em>.
+              Movement that already happened before the pass, such as the jump when a narrower window changes the column count, is left to the browser's scroll anchoring (<code>overflow-anchor</code>).
+              So it isn't a promise that nothing will ever move in every browser and situation.
+            </span>
+          </div>
+
+          <h2>
+            <span class="ko">수천 장은 보이는 곳만, 브라우저가 할 수 있으면 브라우저에게</span>
+            <span class="en">Draw only what's visible, and let the browser do it when it can</span>
+          </h2>
+          <p>
+            <span class="ko">
+              카드 수천 장을 전부 화면에 만들어 두면 버벅입니다. 그래서 <code>virtual</code> 옵션을 켜면 <strong>지금 보이는 곳과 그 위아래 여유분(기본 300px)</strong>만 실제로 그려요.
+              긴 두루마리를 작은 창으로 들여다보는 셈입니다. 흔히 말하는 “DOM 가상화”가 이거예요.
+            </span>
+            <span class="en">
+              Creating thousands of cards at once makes a page sluggish. With the <code>virtual</code> option, only <strong>what's on screen, plus a margin above and below (300px by default)</strong>, actually exists.
+              It's like looking at a long scroll through a small window. This is what people call “DOM virtualization”.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              안 그린 카드가 있으니 CSS Grid에 배치를 맡길 수 없고, 위치를 직접 계산합니다. 이때는 테트리스 하듯 <strong>지금 가장 낮게 쌓인 칸</strong>에 다음 카드를 올려요.
+            </span>
+            <span class="en">
+              Since most cards aren't there, CSS Grid can't position them, so the library computes positions itself. Here, each new card goes on <strong>whichever column is currently shortest</strong>.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>virtual.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">let col = 0;
+for (let c = 1; c &lt; colCount; c++) {
+  if (colHeights[c] &lt; colHeights[col]) col = c;
+}</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              화면에 걸리는 첫 카드는 칸마다 이진 탐색으로 찾습니다. 두꺼운 사전을 절반씩 좁혀 가며 펼치는 방식이에요.
+              다만 위치 계산 자체는 모든 카드를 훑기 때문에 카드 수에 비례해 늘어납니다. 크게 줄어드는 건 화면에 만드는 요소의 수예요.
+              또 가상화 모드에는 앞에서 말한 라이브러리 스크롤 보정이 적용되지 않습니다.
+            </span>
+            <span class="en">
+              The first visible card in each column is found by binary search, like halving your way through a thick dictionary.
+              Positions are still calculated for every card, so that work grows with the item count. What shrinks is the number of elements on the page.
+              The library's scroll correction also doesn't apply in virtual mode.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              반대로 가상화를 쓰지 않는데 브라우저에 벽돌 배치 기능(CSS Grid Lanes, 또는 먼저 나왔던 CSS Masonry 문법)이 있다면, 직접 계산하지 않고 그대로 맡깁니다.
+              둘 다 없을 때만 위의 끌어올리기 방식을 써요.
+            </span>
+            <span class="en">
+              Without virtualization, if the browser has masonry built in (CSS Grid Lanes, or the earlier CSS Masonry syntax), the library steps aside and uses it.
+              The pull-up method only runs when neither is available.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>detect.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">if (CSS.supports("display", "grid-lanes")) return "grid-lanes";
+if (CSS.supports("grid-template-rows", "masonry")) return "masonry";
+return "none";</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              브라우저에 맡기면 카드가 어느 칸에 갈지는 브라우저의 규칙을 따르고, 라이브러리의 스크롤 보정은 하지 않습니다.
+              어디서나 같은 방식이 필요하면 <code>native="off"</code>로 끌 수 있어요.
+            </span>
+            <span class="en">
+              When the browser is in charge, it decides which column each card goes in, and the library does no scroll correction.
+              If you need the same behavior everywhere, set <code>native="off"</code>.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>
+            <span class="en">Three things that bite you in real use</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>맨 위를 보고 있을 때.</strong> 여기서도 스크롤 보정이 돌면, 첫 화면을 보던 사람이 슬쩍 아래로 밀릴 수 있어요. 그래서 스크롤 위치가 <code>1px</code> 이하면 보정하지 않습니다. 맨 위는 맨 위로 남아요.</span>
+              <span class="en"><strong>You're at the very top.</strong> Correcting here could nudge someone down while they're looking at the first screen. So when the scroll position is <code>1px</code> or less, there's no correction. The top stays the top.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>아직 한 번도 안 그려 본 카드의 키.</strong> 가상화에서는 그려 보기 전까지 높이를 몰라요. 일단 <code>280px</code>(<code>estimatedItemHeight</code>로 변경 가능)로 어림잡고, 화면에 나타나면 실제 값을 재서 카드의 key별로 기억합니다. 그러니 목록 앞에 항목을 끼워 넣거나 순서를 바꾼다면, 순번 대신 고정된 key를 주세요.</span>
+              <span class="en"><strong>Cards that were never drawn.</strong> With virtualization, a card's height is unknown until it appears. The library assumes <code>280px</code> (change it with <code>estimatedItemHeight</code>), then measures the real value and remembers it by key. If you prepend or reorder items, give them stable keys rather than relying on their position.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>무한 스크롤의 중복 요청.</strong> 바닥이 가까워질 때 다음 페이지를 부르면, 받아 오는 중에 같은 요청이 또 나갈 수 있어요. 그래서 <code>loading</code> 중이거나 <code>hasMore</code>가 <code>false</code>면 바닥 감지를 멈춥니다. 이 두 값은 사용하는 쪽에서 제때 갱신해 줘야 해요.</span>
+              <span class="en"><strong>Duplicate requests in infinite scroll.</strong> Fetching the next page when the bottom gets close can fire the same request while the last one is still loading. So the end-of-list watcher switches off while <code>loading</code> is true or <code>hasMore</code> is <code>false</code>. It's up to your code to keep those two up to date.</span>
+            </li>
+          </ul>
+
+          <h2>
+            <span class="ko">어떤 프레임워크에서든</span>
+            <span class="en">Whatever framework you use</span>
+          </h2>
+          <p>
+            <span class="ko">
+              React, Vue 3, Svelte 5, Web Components용 패키지는 모두 같은 코어와 스타일시트를 나눠 씁니다. 프레임워크 없이 코어의 <code>createMasonry()</code>만 써도 돼요.
+              코어 패키지는 <code>@blueheartsworkshop/masonry</code>이고, 프레임워크용은 이름 뒤에 <code>-react</code>, <code>-vue</code>, <code>-svelte</code>, <code>-wc</code>가 붙습니다.
+            </span>
+            <span class="en">
+              The React, Vue 3, Svelte 5, and Web Components packages all share one core and stylesheet. You can also use the core's <code>createMasonry()</code> on its own.
+              The core is <code>@blueheartsworkshop/masonry</code>; the framework packages add <code>-react</code>, <code>-vue</code>, <code>-svelte</code>, or <code>-wc</code>.
+            </span>
+          </p>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>직접 줄여 보세요.</strong>
+              <a href="https://blueheartsworkshop.github.io/masonry/" target="_blank" rel="noreferrer"><u>라이브 데모</u></a>에서 중간까지 스크롤한 뒤 창 크기와 칸 수를 바꿔 가며, 카드가 어떻게 다시 쌓이는지 구경해 보세요.
+            </span>
+            <span class="en">
+              <strong>Go squeeze it.</strong>
+              Open the <a href="https://blueheartsworkshop.github.io/masonry/" target="_blank" rel="noreferrer"><u>live demo</u></a>, scroll partway down, then change the window size and column count and watch the cards restack.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/masonry/" target="_blank" rel="noreferrer">Live Demo ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/masonry" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/@blueheartsworkshop/masonry" target="_blank" rel="noreferrer">npm ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>Firestore 꺼낼 때마다 타입 캐스팅하다 지쳐서 만든 ODM — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="Firestore에서 꺼낸 데이터를 as로 믿는 대신 스키마로 확인하는 typed-firestore-odm 이야기. Zod·Valibot·ArkType, Admin·Web·Memory 어댑터, 커서 페이지네이션을 쉽게 풀었습니다."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">TypeScript</span>
+            <span>2026-12-27</span>
+            <span>typed-firestore-odm</span>
+          </div>
+
+          <h1>
+            <span class="ko">Firestore 꺼낼 때마다 타입 캐스팅하다 지쳐서 만든 ODM</span>
+            <span class="en">Tired of casting Firestore docs, so I built a type-safe ODM</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              Firestore에서 꺼낸 데이터는 뚜껑 닫힌 상자 같아요. 열어 보기 전에는 안에 뭐가 들었는지 모릅니다.
+              그런데 코드에는 “여기 <code>User</code> 들었음”이라고 라벨부터 붙이고 넘어가곤 하죠.
+              그 라벨을 믿지 않고 <strong>꺼낼 때 한 번 열어 보는 도구</strong>가 <code>typed-firestore-odm</code>입니다.
+              ODM은 데이터베이스 문서와 코드 속 객체 사이에서 통역해 주는 도구라고 보면 돼요.
+            </span>
+            <span class="en">
+              Data coming out of Firestore is like a closed box. You don't know what's in it until you open it.
+              Yet our code often slaps a “contains a <code>User</code>” label on it and moves on.
+              <code>typed-firestore-odm</code> is a tool that <strong>opens the box and checks</strong> instead of trusting the label.
+              An ODM is simply a translator between database documents and the objects in your code.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">편하게 쓰다가 불안해지는 순간</span>
+            <span class="en">The moment convenience starts to feel risky</span>
+          </h2>
+          <p>
+            <span class="ko">Firestore는 편합니다. 테이블을 미리 설계하지 않아도 객체를 그냥 넣으면 저장돼요. 읽을 때는 보통 이렇게 씁니다.</span>
+            <span class="en">Firestore is pleasant. No table design up front: hand it an object and it's saved. Reading usually looks like this.</span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const user = snapshot.data() as User;
+user.name.toUpperCase();</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              <code>as User</code>는 검사가 아니라 <strong>“내 말 믿어”</strong>라고 컴파일러에게 말하는 거예요.
+              예전 버전 앱이 <code>name</code> 없이 저장한 문서가 하나만 섞여 있어도 편집기는 조용하고, 화면은 실행 중에 터집니다.
+              에러가 나는 곳도 데이터를 잘못 넣은 곳이 아니라 한참 뒤에 그걸 쓰는 곳이에요.
+            </span>
+            <span class="en">
+              <code>as User</code> isn't a check. It's telling the compiler <strong>“trust me”</strong>.
+              One document saved without a <code>name</code> by an older app version, and your editor stays quiet while the screen crashes at runtime.
+              And it crashes where the data is used, long after and far from where it was written wrong.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">라벨을 믿는 대신, 상자를 열어 보기</span>
+            <span class="en">Open the box instead of trusting the label</span>
+          </h2>
+          <p>
+            <span class="ko">
+              구조는 세 겹입니다. <strong>스키마</strong>는 “상자 안에는 이런 게 있어야 한다”는 점검표예요.
+              <strong>컨버터 파이프라인</strong>은 문서가 드나들 때 거치는 작업대입니다. 읽을 때는 <code>id</code>를 붙이고 점검하며, 새로 쓸 때는 점검한 뒤 시간 도장을 찍어요.
+              <strong>어댑터</strong>는 서버, 웹, 메모리마다 다른 콘센트에 맞춰 주는 플러그입니다.
+            </span>
+            <span class="en">
+              There are three layers. A <strong>schema</strong> is the checklist: “this is what the box should contain.”
+              The <strong>converter pipeline</strong> is a workbench every document passes over. On the way out it adds the <code>id</code> and checks it; on a new write it checks it and stamps the time.
+              An <strong>adapter</strong> is the travel plug that fits the server, web, or in-memory socket.
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="Type casting vs schema pipeline comparison">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--bad">
+                <span class="ko">기존: 라벨만 붙이기</span>
+                <span class="en">Before: just a label</span>
+              </div>
+              <svg viewBox="0 0 280 230" fill="none" aria-hidden="true">
+                <g stroke="currentColor" stroke-opacity="0.25">
+                  <rect x="30" y="8" width="220" height="34" rx="6" />
+                  <rect x="30" y="188" width="220" height="34" rx="6" />
+                  <path d="M140 42V92M135 86l5 6 5-6M140 126V188M135 182l5 6 5-6" />
+                </g>
+                <rect x="30" y="92" width="220" height="34" rx="6" fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-opacity="0.55" />
+                <g fill="currentColor" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">
+                  <text x="140" y="29">Firestore</text>
+                  <text x="140" y="113" font-family="JetBrains Mono, monospace">data() as User</text>
+                  <g class="ko">
+                    <text x="140" y="161" fill="#ef4444">검사 없이 통과</text>
+                    <text x="140" y="209">내 코드 — 실행 중에 터짐</text>
+                  </g>
+                  <g class="en">
+                    <text x="140" y="161" fill="#ef4444">passes unchecked</text>
+                    <text x="140" y="209">Your code — crashes later</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">바꾼 방식: 열어 보고 넘기기</span>
+                <span class="en">Instead: check, then hand over</span>
+              </div>
+              <svg viewBox="0 0 280 230" fill="none" aria-hidden="true">
+                <g stroke="currentColor" stroke-opacity="0.25">
+                  <rect x="30" y="8" width="220" height="34" rx="6" />
+                  <rect x="30" y="188" width="220" height="34" rx="6" />
+                  <path d="M140 42V62M135 56l5 6 5-6M140 96V116M135 110l5 6 5-6M140 168V188M135 182l5 6 5-6" />
+                </g>
+                <rect x="30" y="62" width="220" height="34" rx="6" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55" />
+                <rect x="30" y="116" width="220" height="52" rx="6" fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-opacity="0.55" />
+                <g fill="currentColor" fill-opacity="0.85" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">
+                  <text x="140" y="29">Firestore</text>
+                  <g class="ko">
+                    <text x="140" y="83">어댑터: Admin · Web · Memory</text>
+                    <text x="140" y="138">컨버터 파이프라인</text>
+                    <text x="140" y="156">id 붙이기 → 스키마 검사</text>
+                    <text x="140" y="209">내 코드 — 검사를 통과한 값</text>
+                  </g>
+                  <g class="en">
+                    <text x="140" y="83">Adapter: Admin · Web · Memory</text>
+                    <text x="140" y="138">Converter pipeline</text>
+                    <text x="140" y="156">add id → check schema</text>
+                    <text x="140" y="209">Your code — checked values</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">검사관은 원하는 사람을 데려오세요</span>
+            <span class="en">Bring whichever inspector you like</span>
+          </h2>
+          <p>
+            <span class="ko">
+              점검표를 만드는 라이브러리는 Zod, Valibot, ArkType 등 여러 가지예요.
+              이들은 <a href="https://standardschema.dev/" target="_blank" rel="noreferrer"><u>Standard Schema v1</u></a>이라는 공통 규격을 따릅니다. 콘센트 모양을 통일한 것과 같아요.
+              그래서 ODM은 어느 회사 검사관인지 묻지 않고, <code>~standard.validate</code>라는 단자가 있는지만 봅니다.
+            </span>
+            <span class="en">
+              Zod, Valibot, ArkType and others all let you write that checklist.
+              They share a common spec, <a href="https://standardschema.dev/" target="_blank" rel="noreferrer"><u>Standard Schema v1</u></a>, a bit like agreeing on one plug shape.
+              So the ODM never asks which library you use. It only looks for one socket: <code>~standard.validate</code>.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>src/schema/standard-schema.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">export function safeValidateSchema&lt;S extends AnyStandardSchema&gt;(
+  schema: S,
+  value: unknown,
+): ValidationResult&lt;InferSchemaOutput&lt;S&gt;&gt; {
+  const result = schema['~standard'].validate(value);
+  if (isPromiseLike(result)) {
+    throw new Error('Schema validation is asynchronous. Use safeValidateSchemaAsync');
+  }
+  return toValidationResult(result as StandardSchemaV1.Result&lt;InferSchemaOutput&lt;S&gt;&gt;);
+}</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              검사를 맡기고 결과를 받아 오는 게 전부예요. 단, 모델에 넣는 검사관은 <strong>그 자리에서 바로 답해야</strong> 합니다. 비동기 검사가 들어 있으면 에러를 던져요.
+              쓰는 쪽에서는 래퍼나 플러그인 없이 스키마를 그대로 꽂습니다.
+            </span>
+            <span class="en">
+              Hand over the value, get the verdict back. That's it. One rule: inside a model the inspector has to <strong>answer on the spot</strong>. Async validation throws.
+              On your side there's no wrapper or plugin. You plug the schema straight in.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Valibot · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const tagSchema = v.object({ label: v.pipe(v.string(), v.trim(), v.nonEmpty()) });
+
+const Tag = defineModel({
+  name: 'tags',
+  schemas: {
+    base: tagSchema,
+    get: v.object({ ...tagSchema.entries, id: v.string() }),
+  },
+});</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              한 가지는 알고 쓰세요. <code>create()</code>와 일반 <code>set()</code>은 쓰기 전에 검사하지만,
+              일부만 고치는 <code>update()</code>와 <code>set(data, { merge: true })</code>는 <strong>스키마 검사를 하지 않습니다</strong>. 타입 검사는 편집기에서 받고, 저장된 결과는 다음에 읽을 때 확인돼요.
+            </span>
+            <span class="en">
+              Worth knowing: <code>create()</code> and a plain <code>set()</code> are validated before writing,
+              but partial writes, <code>update()</code> and <code>set(data, { merge: true })</code>, are <strong>not schema-validated</strong>. You still get type checking in the editor, and the stored result is checked the next time you read it.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">서버도 웹도 테스트도 같은 코드로</span>
+            <span class="en">Same code on the server, the web, and in tests</span>
+          </h2>
+          <p>
+            <span class="ko">
+              서버용 Admin SDK와 웹용 Web SDK는 같은 일도 부르는 법이 달라요. 예를 들어 “숫자 1 올려 줘”를 한쪽은 <code>FieldValue.increment</code>, 다른 쪽은 <code>increment</code>라고 합니다.
+              ODM은 중립적인 표시를 만들어 두고, 어댑터가 나갈 때 각자의 말로 바꿔요. 아래는 서버 어댑터의 번역표입니다.
+            </span>
+            <span class="en">
+              The server's Admin SDK and the browser's Web SDK name the same things differently. “Add 1 to this number” is <code>FieldValue.increment</code> on one and <code>increment</code> on the other.
+              The ODM records a neutral marker, and the adapter translates it on the way out. Here's the server adapter's phrasebook.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>src/adapters/admin.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const { encodeValue, encodeData } = createEncoder({
+  serverTimestamp: () =&gt; FieldValue.serverTimestamp(),
+  increment: operand =&gt; FieldValue.increment(operand),
+  arrayUnion: (...elements) =&gt; FieldValue.arrayUnion(...elements),
+  arrayRemove: (...elements) =&gt; FieldValue.arrayRemove(...elements),
+  deleteField: () =&gt; FieldValue.delete(),
+});</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              그래서 모델은 그대로 두고 <code>createAdminAdapter</code>, <code>createWebAdapter</code>, <code>createMemoryAdapter</code> 중 하나만 갈아 끼우면 됩니다.
+              메모리 어댑터는 Firebase 없이 도는 연습장이라 테스트에 좋아요. 다만 인덱스나 보안 규칙까지 흉내 내는 건 아니니, 그 부분은 Firestore 에뮬레이터나 실제 환경에서 확인하세요.
+            </span>
+            <span class="en">
+              Your models stay put; you only swap between <code>createAdminAdapter</code>, <code>createWebAdapter</code>, and <code>createMemoryAdapter</code>.
+              The memory adapter is a scratchpad that runs without Firebase, which is handy for tests. It doesn't stand in for indexes or security rules, though, so check those on the Firestore emulator or the real thing.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              목록 넘기기도 공통입니다. “3페이지 주세요”가 아니라 <strong>“방금 본 마지막 카드 다음부터 25개 주세요”</strong>라고 말하는 방식(커서 페이지네이션)이에요.
+              앞쪽에 새 글이 끼어들어도 책갈피 위치는 밀리지 않고, 앞 페이지를 건너뛰느라 읽을 일도 없습니다.
+            </span>
+            <span class="en">
+              Paging works the same everywhere. Instead of “give me page 3”, you say <strong>“give me the 25 after the last card I saw”</strong> (cursor pagination).
+              New items added up front don't shift your bookmark, and nothing has to be read just to skip earlier pages.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const page = await users.orderBy('score', 'desc').paginate({ pageSize: 25 });
+if (page.hasMore) {
+  const next = await users.orderBy('score', 'desc').paginate({ pageSize: 25, cursor: page.nextCursor });
+}</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">안에서는 두 가지를 챙깁니다.</span>
+            <span class="en">Inside, it takes care of two things.</span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>src/core/query.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const orderedFields = new Set(orders.map(({ field }) =&gt; field));
+if (!orderedFields.has('__name__')) {
+  const direction = orders.at(-1)?.direction ?? 'asc';
+  const implicitOrders: OrderConstraint[] = [...inequalityFields].sort()
+    .filter(field =&gt; !orderedFields.has(field))
+    .map(field =&gt; ({ type: 'orderBy', field, direction }));
+  orders.push(...implicitOrders, { type: 'orderBy', field: '__name__', direction });
+}
+// ...
+effectiveConstraints.push({ type: 'limit', count: options.pageSize + 1 });</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              첫째, 점수가 같은 사람이 여럿이면 책갈피가 헷갈리니 <strong>문서 ID(<code>__name__</code>)를 마지막 정렬 기준</strong>으로 덧붙여요.
+              둘째, 25개를 달라고 하면 26개를 가져옵니다. 한 개가 더 있으면 “다음 페이지 있음”이에요.
+              그래서 <code>paginate()</code>에는 <code>limit()</code>를 같이 쓸 수 없고 <code>pageSize</code>를 씁니다.
+            </span>
+            <span class="en">
+              First, if several people share a score the bookmark gets ambiguous, so the <strong>document ID (<code>__name__</code>) is added as the final sort key</strong>.
+              Second, ask for 25 and it fetches 26. If that extra one shows up, there is a next page.
+              That's why <code>paginate()</code> doesn't accept <code>limit()</code>; use <code>pageSize</code>.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>
+            <span class="en">Three things that bite you in real use</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>분명 <code>id</code>를 붙였는데 사라진다.</strong> 읽을 때 파이프라인은 <code>id</code>를 먼저 붙이고 나서 검사해요. 그런데 Zod의 <code>z.object</code>는 점검표에 없는 항목을 치워 버립니다. 읽기용 <code>get</code> 스키마에 <code>id</code>, <code>createdAt</code>, <code>updatedAt</code>도 적어 주세요.</span>
+              <span class="en"><strong>The <code>id</code> was added, then vanishes.</strong> On read, the pipeline attaches <code>id</code> first and validates second. Zod's <code>z.object</code> throws away anything not on the checklist. Declare <code>id</code>, <code>createdAt</code>, and <code>updatedAt</code> in your <code>get</code> schema.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>“서버 시간”은 숫자도 날짜도 아니다.</strong> <code>serverTimestamp()</code>나 <code>increment(1)</code>은 값이 아니라 “서버가 채워 줘”라는 쪽지예요. <code>create()</code>·<code>set()</code> 검사에서 스키마가 쪽지를 거절하면, 임시 값을 대신 넣어 다시 검사한 뒤 원래 쪽지를 돌려놓습니다. 다만 <code>increment</code>는 <em>더한 결과</em>를 검사하지 못해요. “최대 100” 같은 규칙은 여기서 지켜지지 않습니다.</span>
+              <span class="en"><strong>“Server time” is neither a number nor a date.</strong> <code>serverTimestamp()</code> and <code>increment(1)</code> are not values but notes saying “server, fill this in.” When a schema rejects a note during <code>create()</code> or <code>set()</code>, the pipeline re-checks with a stand-in value, then puts the note back. It can't check the <em>result</em> of an <code>increment</code>, so a rule like “at most 100” isn't enforced here.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>웹 SDK에는 “새로 만들기”가 없다.</strong> <code>setDoc</code>은 이미 있는 문서도 덮어써요. 그래서 웹 어댑터의 <code>create()</code>는 트랜잭션(확인과 쓰기를 한 덩어리로 묶는 작업) 안에서 문서가 있는지 먼저 보고, 있으면 <code>already-exists</code> 에러를 냅니다. <code>create</code>가 섞인 배치도 트랜잭션으로 실행돼요.</span>
+              <span class="en"><strong>The Web SDK has no “create”.</strong> <code>setDoc</code> happily overwrites an existing document. So the web adapter's <code>create()</code> runs in a transaction (check and write as one unit): it looks first, and raises <code>already-exists</code> if the document is there. A batch containing a <code>create</code> runs as a transaction too.</span>
+            </li>
+          </ul>
+
+          <h2>
+            <span class="ko">마무리</span>
+            <span class="en">Wrapping up</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>as User</code>를 지우고 점검표 한 장을 적는 것, 시작은 그게 전부예요. Node.js 20 이상에서 ESM과 CommonJS 모두 쓸 수 있고, MIT 라이선스입니다.
+            </span>
+            <span class="en">
+              To start, drop the <code>as User</code> and write one checklist. It needs Node.js 20 or later, ships both ESM and CommonJS, and is MIT licensed.
+            </span>
+          </p>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>Firebase 없이 먼저 만져 보세요.</strong> <code>pnpm add typed-firestore-odm zod</code> 후 메모리 어댑터로 시작하면 됩니다.
+              자세한 내용은 <a href="https://blueheartsworkshop.github.io/typed-firestore-odm/ko/" target="_blank" rel="noreferrer"><u>한국어 문서</u></a>에 있어요.
+            </span>
+            <span class="en">
+              <strong>Try it without Firebase first.</strong> Run <code>pnpm add typed-firestore-odm zod</code> and start with the memory adapter.
+              The <a href="https://blueheartsworkshop.github.io/typed-firestore-odm/" target="_blank" rel="noreferrer"><u>docs</u></a> cover the rest.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://github.com/BlueHeartsWorkShop/typed-firestore-odm" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://blueheartsworkshop.github.io/typed-firestore-odm/" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://www.npmjs.com/package/typed-firestore-odm" target="_blank" rel="noreferrer">npm ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

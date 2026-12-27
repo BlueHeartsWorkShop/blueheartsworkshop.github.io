@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>단순한 달력 하나 만들려다 15개 역법과 타임존을 만나기까지 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="처음엔 JavaScript의 Date 하나면 끝날 줄 알았습니다. 서머타임, RTL, 15개 역법과 타임존을 다루는 date-time-picker를 만들며 배운 것들을 정리했습니다."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">Date &amp; Time</span>
+            <span>2026-12-27</span>
+            <span>@blueheartsworkshop/date-time-picker</span>
+          </div>
+
+          <h1>
+            <span class="ko">단순한 달력 하나 만들려다 15개 역법과 타임존을 만나기까지</span>
+            <span class="en">How a simple date picker turned into 15 calendars and time zones</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">처음엔 JavaScript의 <code>Date</code> 하나면 끝날 줄 알았어요. 그런데 미국에서 서머타임이 시작되는 날에는 새벽 2시가 통째로 사라지고, 아랍어 화면에서는 달력이 오른쪽에서 왼쪽으로 흐르고, 태국에서는 2026년이 2569년입니다. <strong>날짜를 고르는 작은 칸 하나</strong>를 만들며 배운 것들을 적어봅니다.</span>
+            <span class="en">I thought JavaScript's <code>Date</code> would be all I needed. Then I learned that 2 a.m. simply doesn't exist on the day US daylight saving time begins, that calendars run right to left in Arabic, and that in Thailand 2026 is the year 2569. Here's what <strong>one small date field</strong> taught me.</span>
+          </p>
+
+          <h2>
+            <span class="ko">날짜 선택기 하나가 생각보다 거대한 이유</span>
+            <span class="en">Why a date picker is bigger than it looks</span>
+          </h2>
+          <p>
+            <span class="ko">겉보기엔 숫자 서른 개 남짓을 일곱 칸씩 늘어놓으면 끝입니다. 하지만 <code>Date</code>가 실제로 담고 있는 건 “2026년 5월 15일”이 아니라 <strong>지구 전체에서 똑같은 어느 한 순간</strong>이에요. 그 순간이 몇 월 며칠 몇 시인지는 어느 도시의 시계로 읽느냐에 따라 달라집니다.</span>
+            <span class="en">On the surface it's thirty-odd numbers laid out seven to a row. But a <code>Date</code> doesn't hold “May 15, 2026”. It holds <strong>one instant, the same everywhere on Earth</strong>. Which day and hour that instant is depends on which city's clock you read it on.</span>
+          </p>
+          <p>
+            <span class="ko">게다가 “달”의 모양도 하나가 아니에요. 이슬람력, 히브리력, 음력은 한 달이 시작하는 날부터 우리가 아는 달력과 다릅니다. 그래서 질문이 세 개로 늘어납니다. <strong>어느 순간인가, 어느 지역의 시계로 읽는가, 어느 달력으로 세는가.</strong></span>
+            <span class="en">And there isn't just one kind of “month”. Islamic, Hebrew, and lunisolar months don't even start on the days you're used to. So there are really three questions: <strong>which instant, read on whose clock, and counted on which calendar.</strong></span>
+          </p>
+
+          <h2>
+            <span class="ko">섞어 두면 밀리고, 나눠 두면 맞습니다</span>
+            <span class="en">Mix them and dates drift. Separate them and they hold.</span>
+          </h2>
+          <p>
+            <span class="ko">가장 흔한 사고는 이거예요. <code>new Date("2026-05-15")</code>는 세계 기준시(UTC) 자정으로 해석됩니다. 로스앤젤레스에서 열면 아직 전날 저녁이라 <strong>5월 14일</strong>로 보여요. 생일이 하루 당겨지는 버그가 이렇게 생깁니다.</span>
+            <span class="en">The classic accident: <code>new Date("2026-05-15")</code> is read as midnight UTC, the world's reference clock. Open it in Los Angeles and it's still the evening before, so it shows <strong>May 14</strong>. That's how a birthday moves up a day.</span>
+          </p>
+
+          <div class="diagram-grid" aria-label="Single Date object vs separated time zone and calendar design">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--bad">
+                <span class="ko">Date 객체만 쓰기</span>
+                <span class="en">Just a Date object</span>
+              </div>
+              <svg viewBox="0 0 280 180" fill="none" aria-hidden="true">
+                <rect x="8" y="10" width="264" height="34" rx="6" stroke="currentColor" stroke-opacity="0.25" />
+                <text x="140" y="31" text-anchor="middle" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="10">new Date(...)</text>
+                <path d="M140 44v22m-4-6 4 6 4-6" stroke="currentColor" stroke-opacity="0.45" />
+                <rect x="8" y="68" width="264" height="46" rx="6" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-opacity="0.55" />
+                <rect x="8" y="124" width="264" height="46" rx="6" fill="#ef4444" fill-opacity="0.12" stroke="#ef4444" stroke-opacity="0.55" />
+                <g fill="currentColor" font-family="Inter, IBM Plex Sans KR, sans-serif" font-size="10.5" text-anchor="middle">
+                  <g class="ko">
+                    <text x="140" y="87">"2026-05-15"를 LA에서 열면</text>
+                    <text x="140" y="103">5월 14일 (하루 밀림)</text>
+                    <text x="140" y="143">서머타임이 시작하는 날</text>
+                    <text x="140" y="159">02:30은 없는 시각</text>
+                  </g>
+                  <g class="en">
+                    <text x="140" y="87">"2026-05-15" opened in LA</text>
+                    <text x="140" y="103">May 14 (one day off)</text>
+                    <text x="140" y="143">When daylight saving begins</text>
+                    <text x="140" y="159">02:30 doesn't exist</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">역할을 나눈 설계</span>
+                <span class="en">Separate jobs</span>
+              </div>
+              <svg viewBox="0 0 280 180" fill="none" aria-hidden="true">
+                <rect x="8" y="10" width="264" height="42" rx="6" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-opacity="0.55" />
+                <path d="M140 52v16m-4-6 4 6 4-6" stroke="currentColor" stroke-opacity="0.45" />
+                <rect x="8" y="68" width="264" height="42" rx="6" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-opacity="0.55" />
+                <path d="M140 110v16m-4-6 4 6 4-6" stroke="currentColor" stroke-opacity="0.45" />
+                <rect x="8" y="126" width="264" height="42" rx="6" fill="#22c55e" fill-opacity="0.14" stroke="#22c55e" stroke-opacity="0.55" />
+                <g fill="currentColor" font-family="Inter, IBM Plex Sans KR, sans-serif" font-size="10.5" text-anchor="middle">
+                  <g class="ko">
+                    <text x="140" y="28">① 값: 어느 한 순간</text>
+                    <text x="140" y="43">(Date)</text>
+                    <text x="140" y="86">② 타임존: 그곳의 벽시계로 읽기</text>
+                    <text x="140" y="101">없는 시각·겹친 시각은 규칙대로</text>
+                    <text x="140" y="144">③ 달력: 연·월·일 세는 법</text>
+                    <text x="140" y="159">15가지 중 선택</text>
+                  </g>
+                  <g class="en">
+                    <text x="140" y="28">1. Value: one instant</text>
+                    <text x="140" y="43">(Date)</text>
+                    <text x="140" y="86">2. Time zone: the wall clock there</text>
+                    <text x="140" y="101">Rules for missing or repeated times</text>
+                    <text x="140" y="144">3. Calendar: how to count dates</text>
+                    <text x="140" y="159">Pick one of 15</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p>
+            <span class="ko">밖으로 주고받는 값은 그냥 <code>Date</code>입니다. 화면에 그릴 때만 “그 지역 벽에 걸린 시계에는 뭐라고 적혀 있나”로 바꾸고, 그 날짜를 원하는 달력으로 다시 셉니다.</span>
+            <span class="en">What goes in and out is still a plain <code>Date</code>. Only for drawing is it turned into “what does the clock on the wall over there say?”, and that day is then counted on whichever calendar you chose.</span>
+          </p>
+
+          <h2>
+            <span class="ko">15개 달력과 날짜 칸 계산</span>
+            <span class="en">15 calendars and the day grid</span>
+          </h2>
+          <p>
+            <span class="ko">지원하는 달력 체계(<code>calendar</code> 옵션)는 다음과 같아요.</span>
+            <span class="en">These are the calendar systems you can pass as <code>calendar</code>.</span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><strong>월·일은 그레고리력 그대로, 연도 표기가 다름:</strong> 그레고리력(<code>gregory</code>), 불기(<code>buddhist</code>), 일본 연호(<code>japanese</code>), 대만 민국력(<code>roc</code>)</span>
+              <span class="en"><strong>Gregorian months and days, different year label:</strong> Gregorian (<code>gregory</code>), Thai Buddhist (<code>buddhist</code>), Japanese era (<code>japanese</code>), Minguo (<code>roc</code>)</span>
+            </li>
+            <li>
+              <span class="ko"><strong>달의 경계부터 다름:</strong> 페르시아력, 이슬람력 4종(<code>islamic-umalqura</code>, <code>islamic-civil</code>, <code>islamic-tbla</code>, <code>islamic-rgsa</code>), 히브리력, 중국 음력, 한국 음력(<code>dangi</code>), 인도 국가력, 에티오피아력, 콥트력</span>
+              <span class="en"><strong>Different month boundaries:</strong> Persian, four Islamic variants (<code>islamic-umalqura</code>, <code>islamic-civil</code>, <code>islamic-tbla</code>, <code>islamic-rgsa</code>), Hebrew, Chinese lunisolar, Korean lunisolar (<code>dangi</code>), Indian National, Ethiopic, Coptic</span>
+            </li>
+          </ul>
+          <p>
+            <span class="ko">역법 표를 직접 들고 있지는 않아요. 브라우저에 이미 들어 있는 국제화 기능(<code>Intl</code>)에게 “이 날은 그 달력으로 며칠이야?” 하고 물어봅니다. 달력 데이터용 추가 라이브러리가 필요 없는 대신, 결과는 실행 환경이 가진 데이터를 따릅니다.</span>
+            <span class="en">The library carries no calendar tables of its own. It asks the browser's built-in internationalization feature, <code>Intl</code>, “what is this day on that calendar?” That means no extra calendar-data library, and results follow whatever data your runtime ships with.</span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>calendar-systems.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// Format the wall-clock day at UTC noon so DST and historical offsets
+// can never shift it to a neighbouring day.
+const utc = createUtcDate(year, month, day, 12);
+const options: Intl.DateTimeFormatOptions = {
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  era: "short",
+  timeZone: "UTC"
+};</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">왜 하필 <strong>낮 12시</strong>일까요? 자정은 날짜의 가장자리라 몇 시간만 어긋나도 전날이 됩니다. 한가운데인 정오에 세워 두면 서머타임이나 옛날의 어중간한 표준시가 끼어들어도 옆 날짜로 넘어가지 않아요.</span>
+            <span class="en">Why <strong>noon</strong>? Midnight sits on the edge of a day, so a few hours of drift lands you in yesterday. Start from the middle and neither a clock change nor an odd historical time zone can push it into a neighbouring date.</span>
+          </p>
+          <p>
+            <span class="ko">“이 달의 1일”도 단순하지 않습니다. 오늘이 그 달력으로 15일이면 14일 뒤로 가고, 혹시 날짜 번호를 건너뛰거나 반복하는 달력이라 아직 지난달이면 하루씩 앞으로 옵니다.</span>
+            <span class="en">Even “the 1st of this month” takes care. If today is the 15th on that calendar, step back 14 days. In case the calendar skips or repeats a day number and you're still in the previous month, walk forward a day at a time.</span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>calendar-systems.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const startOfMonth = (date: Date): Date =&gt; {
+  let cursor = addDays(midnight(date), 1 - parts(date).day);
+  // Guard against calendars with skipped or repeated day numbers.
+  for (let i = 0; i &lt; 40 &amp;&amp; !isSameMonth(cursor, date); i += 1) {
+    cursor = addDays(cursor, 1);
+  }
+  return midnight(cursor);
+};</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">날짜 칸을 만들 때는 <strong>1일 앞에 빈칸이 몇 개인지</strong>가 핵심이에요. 2026년 5월 1일은 금요일이라, 일요일부터 시작하는 지역에서는 앞에 5칸이 비고 31일까지 담으려면 6줄이 필요합니다. 아래는 Vue·Web Components 화면이 쓰는 공용 코어의 그리드 계산입니다. 빈칸은 실제로는 지난달·다음 달 날짜로 채워집니다.</span>
+            <span class="en">For the grid, the key number is <strong>how many cells come before the 1st</strong>. May 1, 2026 is a Friday, so where weeks start on Sunday there are 5 leading cells, and fitting 31 days takes 6 rows. This is the grid math in the shared core used by the Vue and Web Components pickers. Those leading and trailing cells are filled with days from the neighbouring months.</span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>controller.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const weekStart = getLocaleWeekStartDay(locale);
+const weekend = new Set(getLocaleWeekendDays(locale));
+const lead = (month.getDay() - weekStart + 7) % 7;
+const length = getCalendarDateParts(math.endOfMonth(month), calendar).day;
+const first = addDays(month, -lead);
+// … number of weeks: Math.ceil((lead + length) / 7)</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">한 주가 무슨 요일에 시작하는지, 주말이 언제인지도 언어·지역 설정(로케일, 예: <code>ko-KR</code>, <code>ar-AE</code>)을 따라갑니다. 주말이 늘 토·일인 건 아니니까요.</span>
+            <span class="en">Which day a week starts on, and which days are the weekend, follow the language-and-region setting (the “locale”, such as <code>ko-KR</code> or <code>ar-AE</code>). The weekend isn't Saturday and Sunday everywhere.</span>
+          </p>
+
+          <h2>
+            <span class="ko">사라지는 새벽 2시, 두 번 오는 새벽 1시</span>
+            <span class="en">The 2 a.m. that vanishes, the 1 a.m. that happens twice</span>
+          </h2>
+          <p>
+            <span class="ko">서머타임은 여름 동안 시계를 한 시간 앞당기는 제도예요. 2026년 뉴욕에서는 3월 8일 2시가 되자마자 3시가 됐고, 11월 1일에는 1시대가 두 번 지나갔습니다. 사용자가 고른 “벽시계 시각”을 실제 순간으로 바꾸는 <code>fromZonedWallDate</code>는 이렇게 정합니다.</span>
+            <span class="en">Daylight saving time moves clocks an hour forward for summer. In New York in 2026, 2:00 on March 8 jumped straight to 3:00, and on November 1 the 1 o'clock hour happened twice. <code>fromZonedWallDate</code>, which turns the wall-clock time you picked into a real instant, decides like this.</span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><strong>없는 시각</strong>(02:30)은 시계가 건너뛴 만큼 뒤로 옮겨 03:30이 됩니다.</span>
+              <span class="en"><strong>A missing time</strong> (02:30) moves forward by the size of the jump, to 03:30.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>두 번 있는 시각</strong>(01:30)은 원래 값이 있으면 그쪽의 시차를 유지하고, 없으면 먼저 오는 쪽을 고릅니다.</span>
+              <span class="en"><strong>A repeated time</strong> (01:30) keeps the offset of the existing value if there is one, and otherwise takes the earlier occurrence.</span>
+            </li>
+          </ul>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>date-time.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// Sample both sides of a possible transition, including non-hour changes.
+const day = 86_400_000;
+const offsets = new Set([offsetAt(target - day), offsetAt(target), offsetAt(target + day)]);
+let exact = Infinity;
+let later = Infinity;
+let forwardShift = Infinity;
+for (const offset of offsets) {
+  const candidate = target - offset;
+  const difference = wallAt(candidate) - target;
+  if (difference === 0) exact = Math.min(exact, candidate);
+  if (difference &gt; 0 &amp;&amp; difference &lt; forwardShift) {
+    later = candidate;
+    forwardShift = difference;
+  }
+}
+return new Date(Number.isFinite(exact) ? exact : later);</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">“서머타임은 3월 몇째 주” 같은 규칙을 코드에 적지 않았어요. 하루 전, 그 시각, 하루 뒤의 시차를 모두 재 보고, 후보를 다시 벽시계로 되돌려 <strong>원하던 시각이 그대로 나오는지</strong> 확인합니다. 그대로 나오는 게 없으면 그 시각은 없는 것이므로, 바로 뒤로 밀린 후보를 씁니다.</span>
+            <span class="en">No “second Sunday of March” rule is written down. It measures the offset a day before, at, and a day after, converts each candidate back to wall-clock time, and checks <strong>whether you get the time you asked for</strong>. If none does, that time doesn't exist, so it takes the candidate shifted just past it.</span>
+          </p>
+
+          <h2>
+            <span class="ko">마우스 없이 키보드만으로 날짜 고르기</span>
+            <span class="en">Picking a date without a mouse</span>
+          </h2>
+          <p>
+            <span class="ko">날짜 서른 개를 <code>Tab</code> 키로 하나씩 넘겨야 한다면 고문이겠죠. 그래서 <strong>날짜 중 딱 하나만 <code>Tab</code>이 멈추는 자리</strong>가 되고, 그 안에서는 화살표로 움직입니다(“로빙 탭인덱스”라고 불러요). React 패키지의 날짜 칸은 이 동작을 <code>react-day-picker</code>에 맡깁니다.</span>
+            <span class="en">Tabbing through thirty days one at a time would be torture. So <strong>only one day in the grid is a <code>Tab</code> stop</strong>, and arrow keys move around inside it (the jargon is “roving tabindex”). In the React package, the day grid gets this from <code>react-day-picker</code>.</span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><code>←</code> <code>→</code> 하루, <code>↑</code> <code>↓</code> 한 주 이동. <code>Home</code> <code>End</code>는 그 주의 처음과 끝</span>
+              <span class="en"><code>←</code> <code>→</code> move a day, <code>↑</code> <code>↓</code> a week. <code>Home</code> and <code>End</code> go to the start and end of the week</span>
+            </li>
+            <li>
+              <span class="ko"><code>PageUp</code> <code>PageDown</code>은 한 달, <code>Shift</code>를 함께 누르면 일 년</span>
+              <span class="en"><code>PageUp</code> and <code>PageDown</code> move a month, or a year with <code>Shift</code></span>
+            </li>
+          </ul>
+          <p>
+            <span class="ko">아랍어나 히브리어 화면은 좌우가 거울처럼 뒤집힙니다(오른쪽에서 왼쪽, RTL). 그러면 <code>←</code>가 “다음”이어야 눈에 보이는 방향과 맞아요. 월·연도를 빠르게 건너뛰는 화면(<code>quickJump</code>)의 3열 격자는 이 방향을 직접 처리합니다.</span>
+            <span class="en">Arabic and Hebrew screens are mirrored, running right to left (RTL). There <code>←</code> has to mean “next” to match what you see. The 3-column month and year grid of <code>quickJump</code> handles this itself.</span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>calendar.tsx · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const inline = dir === "rtl" ? -1 : 1;
+const steps: Record&lt;string, number&gt; = {
+  ArrowLeft: -inline,
+  ArrowRight: inline,
+  ArrowUp: -3,
+  ArrowDown: 3
+};</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">좌우만 부호를 뒤집고 위아래(한 줄 = 3칸)는 그대로입니다. 반대로 시·분 입력칸은 숫자를 읽는 순서를 지키려고 RTL 화면에서도 왼쪽에서 오른쪽을 유지해요. <code>↑</code> <code>↓</code>로 값을 올리고 내리며, 12시간제에서는 <code>a</code> <code>p</code>로 오전·오후를 바꿉니다.</span>
+            <span class="en">Only left and right change sign. Up and down (one row = 3 cells) stay put. Time inputs, on the other hand, stay left to right even on RTL screens so numbers read in order. <code>↑</code> <code>↓</code> change the value, and on a 12-hour clock <code>a</code> and <code>p</code> switch AM and PM.</span>
+          </p>
+
+          <h2>
+            <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>
+            <span class="en">Three things that bite you in real use</span>
+          </h2>
+          <p>
+            <span class="ko">달이나 연도만 바꿨을 뿐인데, 그 날짜가 존재하지 않는 경우들입니다.</span>
+            <span class="en">You only changed the month or the year, and now the date doesn't exist.</span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><strong>1월 31일에서 달만 2월로.</strong> 2월 31일은 없어요. 그냥 넘기면 3월로 흘러가 버리기 때문에, 그 달의 마지막 날(2026년이면 2월 28일)로 맞춥니다.</span>
+              <span class="en"><strong>January 31, switched to February.</strong> There's no February 31. Left alone it would spill into March, so it stops at the month's last day (February 28 in 2026).</span>
+            </li>
+            <li>
+              <span class="ko"><strong>레이와 1년 1월.</strong> 일본의 레이와 연호는 2019년 5월 1일에 시작했어요. 레이와의 1월 날짜를 보다가 연도를 “1”로 바꾸면, 2019년 1월은 아직 앞선 연호인 헤이세이입니다. 연호가 슬쩍 바뀌지 않도록 레이와의 첫날인 5월 1일로 맞춥니다.</span>
+              <span class="en"><strong>January of Reiwa 1.</strong> Japan's Reiwa era began on May 1, 2019. Set the year to “1” while on a January date in Reiwa, and January 2019 still belongs to the previous era, Heisei. So the era doesn't silently change, the date moves to May 1, Reiwa's first day.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>히브리력의 윤달.</strong> 윤년에는 아다르(Adar)라는 달이 두 번(Adar I, II) 있고 평년에는 한 번뿐입니다. 윤년의 아다르에서 평년으로 연도를 옮기면 같은 이름의 달이 없으니, 그해의 아다르로 연결합니다.</span>
+              <span class="en"><strong>The Hebrew leap month.</strong> A leap year has two months of Adar (I and II), a common year just one. Move from a leap-year Adar to a common year and there's no month with the same name, so it lands on that year's Adar.</span>
+            </li>
+          </ul>
+
+          <h2>
+            <span class="ko">React, Vue, Svelte, Web Components</span>
+            <span class="en">React, Vue, Svelte, Web Components</span>
+          </h2>
+          <p>
+            <span class="ko">달력과 타임존 계산은 화면과 분리해 두었어요. 저장소의 Vue·Svelte·Web Components 패키지는 <code>packages/core</code>의 <code>DateTimeController</code>를 함께 씁니다. React 패키지는 같은 계산 로직을 자체 <code>src/lib</code>에 두고 <code>react-day-picker</code>와 연결합니다.</span>
+            <span class="en">The calendar and time zone math is kept apart from the screen. The Vue, Svelte, and Web Components packages in the repository share <code>DateTimeController</code> from <code>packages/core</code>. The React package keeps the same calculations in its own <code>src/lib</code> and plugs them into <code>react-day-picker</code>.</span>
+          </p>
+          <p>
+            <span class="ko">다만 화면 기능까지 똑같지는 않아요. 위에서 설명한 키보드 이동은 React 패키지 기준입니다.</span>
+            <span class="en">The screens aren't identical, though. The keyboard navigation described above is what the React package does.</span>
+          </p>
+
+          <div class="callout">
+            <span class="ko"><strong>직접 골라 보세요.</strong> <a href="https://blueheartsworkshop.github.io/date-time-picker/" target="_blank" rel="noreferrer"><u>라이브 데모</u></a>에서 날짜를 몇 번 골라 보면 글보다 빨리 감이 옵니다.</span>
+            <span class="en"><strong>Try it yourself.</strong> Pick a few dates in the <a href="https://blueheartsworkshop.github.io/date-time-picker/" target="_blank" rel="noreferrer"><u>live demo</u></a>. It's quicker than reading about it.</span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/date-time-picker/" target="_blank" rel="noreferrer">Live Demo ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/date-time-picker" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/@blueheartsworkshop/date-time-picker" target="_blank" rel="noreferrer">npm ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>
