@@ -547,6 +547,38 @@
         font-size: 0.7rem;
       }
 
+      .variant-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+
+      .variant-btn {
+        appearance: none;
+        padding: 0.18rem 0.55rem;
+        min-block-size: 1.55rem;
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        background: var(--tag-bg);
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      }
+
+      .variant-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+      }
+
+      .variant-btn[aria-pressed="true"] {
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
       /* Install Snippet + Modern Copy Button */
       .snippet {
         display: flex;
@@ -851,7 +883,7 @@
         </div>
 
         <div class="project-grid">
-          <article class="card">
+          <article class="card" data-card="timetable">
             <header class="card-head">
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/elastic-timetable" target="_blank" rel="noreferrer">elastic-timetable</a>
@@ -863,13 +895,13 @@
               <span class="en">Multi-framework timetable that expands row height to stack overlapping events cleanly.</span>
             </p>
             <div class="card-meta">
-              <ul class="tag-list">
-                <li>Core</li>
-                <li>React</li>
-                <li>Vue 3</li>
-                <li>Svelte 5</li>
-                <li>WC</li>
-              </ul>
+              <div class="variant-list" role="group" aria-label="elastic-timetable framework package">
+                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/elastic-timetable-react" aria-pressed="true">React</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/elastic-timetable-vue" aria-pressed="false">Vue 3</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/elastic-timetable-svelte" aria-pressed="false">Svelte 5</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/elastic-timetable-wc" aria-pressed="false">WC</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/elastic-timetable" aria-pressed="false">Core</button>
+              </div>
               <div class="snippet">
                 <code id="snippet-timetable" data-pkg="@blueheartsworkshop/elastic-timetable-react">npm install @blueheartsworkshop/elastic-timetable-react</code>
                 <span class="copy-wrap">
@@ -895,11 +927,11 @@
             <footer class="card-footer">
               <a href="https://blueheartsworkshop.github.io/elastic-timetable/" target="_blank" rel="noreferrer">Demo ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/elastic-timetable" target="_blank" rel="noreferrer">GitHub ↗</a>
-              <a href="https://www.npmjs.com/package/@blueheartsworkshop/elastic-timetable-react" target="_blank" rel="noreferrer">npm ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/elastic-timetable-react" target="_blank" rel="noreferrer">npm ↗</a>
             </footer>
           </article>
 
-          <article class="card">
+          <article class="card" data-card="dtp">
             <header class="card-head">
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/date-time-picker" target="_blank" rel="noreferrer">date-time-picker</a>
@@ -911,12 +943,10 @@
               <span class="en">Accessible shadcn/ui date &amp; time picker with 15 calendar systems, wheel picker, and multi-date support.</span>
             </p>
             <div class="card-meta">
-              <ul class="tag-list">
-                <li>React</li>
-                <li>Tailwind v4</li>
-                <li>Radix</li>
-                <li>Core</li>
-              </ul>
+              <div class="variant-list" role="group" aria-label="date-time-picker install method">
+                <button type="button" class="variant-btn" data-pkg="@blueheart0/date-time-picker" aria-pressed="true">React (npm)</button>
+                <button type="button" class="variant-btn" data-exec="shadcn@latest add https://blueheartsworkshop.github.io/date-time-picker/r/date-time-picker.json" data-pkg="@blueheart0/date-time-picker" aria-pressed="false">shadcn CLI</button>
+              </div>
               <div class="snippet">
                 <code id="snippet-dtp" data-pkg="@blueheart0/date-time-picker">npm install @blueheart0/date-time-picker</code>
                 <span class="copy-wrap">
@@ -942,11 +972,11 @@
             <footer class="card-footer">
               <a href="https://blueheartsworkshop.github.io/date-time-picker/" target="_blank" rel="noreferrer">Demo ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/date-time-picker" target="_blank" rel="noreferrer">GitHub ↗</a>
-              <a href="https://www.npmjs.com/package/@blueheart0/date-time-picker" target="_blank" rel="noreferrer">npm ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheart0/date-time-picker" target="_blank" rel="noreferrer">npm ↗</a>
             </footer>
           </article>
 
-          <article class="card">
+          <article class="card" data-card="color-picker">
             <header class="card-head">
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/color-picker" target="_blank" rel="noreferrer">color-picker</a>
@@ -958,12 +988,12 @@
               <span class="en">Multi-framework color picker toolkit with OKLCH, WCAG contrast checks, EyeDropper, and RTL.</span>
             </p>
             <div class="card-meta">
-              <ul class="tag-list">
-                <li>Core</li>
-                <li>React</li>
-                <li>Vue 3</li>
-                <li>Svelte</li>
-              </ul>
+              <div class="variant-list" role="group" aria-label="color-picker framework package">
+                <button type="button" class="variant-btn" data-pkg="@blueheart0/color-picker-react" aria-pressed="true">React</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheart0/color-picker-vue" aria-pressed="false">Vue 3</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheart0/color-picker-svelte" aria-pressed="false">Svelte</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheart0/color-picker-core" aria-pressed="false">Core</button>
+              </div>
               <div class="snippet">
                 <code id="snippet-color" data-pkg="@blueheart0/color-picker-react">npm install @blueheart0/color-picker-react</code>
                 <span class="copy-wrap">
@@ -989,11 +1019,11 @@
             <footer class="card-footer">
               <a href="https://blueheartsworkshop.github.io/color-picker/" target="_blank" rel="noreferrer">Demo ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/color-picker" target="_blank" rel="noreferrer">GitHub ↗</a>
-              <a href="https://www.npmjs.com/package/@blueheart0/color-picker-react" target="_blank" rel="noreferrer">npm ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheart0/color-picker-react" target="_blank" rel="noreferrer">npm ↗</a>
             </footer>
           </article>
 
-          <article class="card">
+          <article class="card" data-card="vault-mem">
             <header class="card-head">
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">vault-mem</a>
@@ -1005,12 +1035,11 @@
               <span class="en">Local-first LLM memory and MCP server combining Markdown vaults with SQLite FTS5 &amp; vector search.</span>
             </p>
             <div class="card-meta">
-              <ul class="tag-list">
-                <li>TypeScript</li>
-                <li>Rust</li>
-                <li>SQLite</li>
-                <li>MCP</li>
-              </ul>
+              <div class="variant-list" role="group" aria-label="vault-mem package">
+                <button type="button" class="variant-btn" data-pkg="@blueheart0/vault-mem" aria-pressed="true">CLI / MCP</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheart0/vault-mem-core" aria-pressed="false">Core</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheart0/vault-mem-monitor" aria-pressed="false">Monitor</button>
+              </div>
               <div class="snippet">
                 <code id="snippet-vault" data-pkg="@blueheart0/vault-mem">npm install @blueheart0/vault-mem</code>
                 <span class="copy-wrap">
@@ -1035,7 +1064,7 @@
             </div>
             <footer class="card-footer">
               <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">GitHub ↗</a>
-              <a href="https://www.npmjs.com/package/@blueheart0/vault-mem" target="_blank" rel="noreferrer">npm ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheart0/vault-mem" target="_blank" rel="noreferrer">npm ↗</a>
               <a href="https://www.npmjs.com/package/@blueheart0/vault-mem-monitor" target="_blank" rel="noreferrer">Monitor ↗</a>
             </footer>
           </article>
@@ -1150,25 +1179,47 @@
         langBtn.setAttribute("aria-pressed", String(next === "en"));
       });
 
-      // 1b. Package manager switcher (npm default, synced across cards)
-      const PM_PREFIX = {
+      // 1b. Package manager + per-card framework/library switcher
+      const PM_INSTALL = {
         npm: "npm install",
         pnpm: "pnpm add",
         yarn: "yarn add",
         bun: "bun add",
       };
+      const PM_EXEC = {
+        npm: "npx",
+        pnpm: "pnpm dlx",
+        yarn: "yarn dlx",
+        bun: "bunx --bun",
+      };
+      let currentPm = "npm";
       const pmButtons = document.querySelectorAll(".pm-btn");
-      const pkgCodes = document.querySelectorAll("code[data-pkg]");
+      const cardsWithSnippets = document.querySelectorAll(".card[data-card]");
+
+      function renderCardSnippet(card) {
+        const codeEl = card.querySelector(".snippet code");
+        if (!codeEl) return;
+        const activeBtn = card.querySelector('.variant-btn[aria-pressed="true"]');
+        const execCmd = activeBtn?.dataset.exec || codeEl.dataset.exec || "";
+        const pkgName = activeBtn?.dataset.pkg || codeEl.dataset.pkg || "";
+        if (execCmd) {
+          codeEl.textContent = `${PM_EXEC[currentPm]} ${execCmd}`;
+        } else if (pkgName) {
+          codeEl.textContent = `${PM_INSTALL[currentPm]} ${pkgName}`;
+        }
+        const npmLink = card.querySelector("[data-npm-link]");
+        if (npmLink && pkgName) {
+          npmLink.href = `https://www.npmjs.com/package/${pkgName}`;
+        }
+      }
 
       function applyPackageManager(pm, persist = true) {
-        if (!PM_PREFIX[pm]) return;
-        const prefix = PM_PREFIX[pm];
-        pkgCodes.forEach((el) => {
-          el.textContent = `${prefix} ${el.dataset.pkg}`;
-        });
+        if (!PM_INSTALL[pm]) return;
+        currentPm = pm;
         pmButtons.forEach((btn) => {
           btn.setAttribute("aria-pressed", String(btn.dataset.pm === pm));
         });
+        cardsWithSnippets.forEach(renderCardSnippet);
         if (persist) {
           try {
             localStorage.setItem("pkg-manager", pm);
@@ -1176,9 +1227,19 @@
         }
       }
 
+      cardsWithSnippets.forEach((card) => {
+        const variantBtns = card.querySelectorAll(".variant-btn");
+        variantBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            variantBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+            renderCardSnippet(card);
+          });
+        });
+      });
+
       try {
         const savedPm = localStorage.getItem("pkg-manager");
-        if (savedPm && PM_PREFIX[savedPm]) applyPackageManager(savedPm, false);
+        if (savedPm && PM_INSTALL[savedPm]) applyPackageManager(savedPm, false);
       } catch (e) {}
 
       pmButtons.forEach((btn) => {
