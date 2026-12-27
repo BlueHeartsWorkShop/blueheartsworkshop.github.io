@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>AI가 어제 한 결정을 기억하게 만드는 로컬 메모장 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="새 대화를 열 때마다 잊어버리는 AI를 위해, 마크다운 노트를 원본으로 두고 SQLite로 찾아 주는 vault-mem 이야기를 쉽게 정리했어요."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">AI Memory</span>
+            <span>2026-12-27</span>
+            <span>@blueheartsworkshop/vault-mem</span>
+          </div>
+
+          <h1>
+            <span class="ko">AI가 어제 한 결정을 기억하게 만드는 로컬 메모장</span>
+            <span class="en">A local notebook so your AI remembers yesterday's decisions</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              AI와 한참 이야기해서 결정을 내렸는데, 새 대화를 열면 처음부터 다시 설명해야 하죠.
+              <code>vault-mem</code>은 그런 결정을 내 컴퓨터의 평범한 메모 파일로 남기고, AI가 필요할 때 찾아 읽게 해주는 오픈소스 도구예요.
+            </span>
+            <span class="en">
+              You talk something through with an AI, reach a decision, open a new chat, and explain it all again.
+              <code>vault-mem</code> is an open-source tool that keeps those decisions as ordinary note files on your computer and lets your AI look them up.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">새 대화를 열 때마다 다 잊어버리는 AI</span>
+            <span class="en">An AI that forgets everything in every new chat</span>
+          </h2>
+          <p>
+            <span class="ko">
+              매일 아침 기억을 잃는 동료와 일하는 것과 비슷해요. 실력은 좋은데 “그 라이브러리는 왜 안 쓰기로 했더라?”,
+              “지난번 그 오류는 어떻게 고쳤지?”를 매번 다시 알려줘야 합니다.
+            </span>
+            <span class="en">
+              It's like working with a colleague who loses their memory every morning. Very capable,
+              but you have to repeat why you dropped that library, or how you fixed that error last time.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              이럴 때 사람이 하는 일은 단순해요. 업무 노트를 남기는 거죠. 그래서 <code>vault-mem</code>의 원본은 클라우드 데이터베이스가 아니라
+              <strong>내 컴퓨터의 마크다운(Markdown) 폴더</strong>입니다. 마크다운은 <code># 제목</code>처럼 간단한 기호를 곁들인 일반 텍스트 파일이에요.
+            </span>
+            <span class="en">
+              People solve this simply: they keep work notes. So the original copy in <code>vault-mem</code> isn't a cloud database.
+              It's <strong>a folder of Markdown files on your computer</strong>. Markdown is plain text with a few light marks, such as <code># Title</code>.
+            </span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><strong>그냥 열립니다.</strong> 메모장으로도, Obsidian 같은 노트 앱으로도 읽고 고칠 수 있어요.</span>
+              <span class="en"><strong>It just opens.</strong> Read and edit it in any text editor, or in a note app like Obsidian.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>도구를 지워도 남습니다.</strong> 프로그램을 제거해도 노트 파일은 기본적으로 그대로예요.</span>
+              <span class="en"><strong>It outlives the tool.</strong> Uninstall the program and, by default, your notes stay.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>검색용 자료는 다시 만들 수 있어요.</strong> 빠른 검색은 SQLite(파일 하나로 동작하는 작은 데이터베이스)가 돕지만, 어디까지나 노트를 보고 만든 ‘찾아보기’입니다.</span>
+              <span class="en"><strong>The search data can be rebuilt.</strong> SQLite (a small database that lives in a single file) makes searching fast, but it's only a lookup table made from your notes.</span>
+            </li>
+          </ul>
+
+          <div class="diagram-grid" aria-label="Chat memory vs local-first memory comparison">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--bad">
+                <span class="ko">기존 방식: 대화에만 남기</span>
+                <span class="en">Usual way: stays in the chat</span>
+                <span><span class="ko">휘발 · 갇힘</span><span class="en">lost or locked</span></span>
+              </div>
+              <svg viewBox="0 0 280 210" fill="none" aria-hidden="true">
+                <g fill="#ef4444" fill-opacity="0.14" stroke="#ef4444" stroke-opacity="0.55">
+                  <rect x="10" y="4" width="260" height="40" rx="7" />
+                  <rect x="10" y="58" width="260" height="40" rx="7" stroke-dasharray="4 4" />
+                  <rect x="10" y="112" width="260" height="40" rx="7" stroke-dasharray="4 4" />
+                  <rect x="10" y="166" width="260" height="40" rx="7" stroke-dasharray="4 4" />
+                </g>
+                <path d="M140 46v9m-4 -4l4 4l4 -4M140 100v9m-4 -4l4 4l4 -4M140 154v9m-4 -4l4 4l4 -4" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" />
+                <g fill="currentColor" font-family="Inter, sans-serif" text-anchor="middle">
+                  <g class="ko">
+                    <g font-size="11">
+                      <text x="140" y="21">AI와 대화하며 결정</text>
+                      <text x="140" y="75">채팅창이 끝남</text>
+                      <text x="140" y="129">또는 클라우드 DB에 저장</text>
+                      <text x="140" y="183">같은 설명을 반복</text>
+                    </g>
+                    <g font-size="9" fill-opacity="0.6">
+                      <text x="140" y="35">“이건 이렇게 하자”</text>
+                      <text x="140" y="89">다음 대화는 빈손</text>
+                      <text x="140" y="143">직접 열어 고치기 번거로움</text>
+                      <text x="140" y="197">처음부터 다시</text>
+                    </g>
+                  </g>
+                  <g class="en">
+                    <g font-size="11">
+                      <text x="140" y="21">Decide something with the AI</text>
+                      <text x="140" y="75">The chat ends</text>
+                      <text x="140" y="129">Or it goes to a cloud DB</text>
+                      <text x="140" y="183">You explain it again</text>
+                    </g>
+                    <g font-size="9" fill-opacity="0.6">
+                      <text x="140" y="35">“Let's do it this way”</text>
+                      <text x="140" y="89">The next one starts empty</text>
+                      <text x="140" y="143">Harder to read or fix by hand</text>
+                      <text x="140" y="197">From the very beginning</text>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">로컬 우선: 파일이 원본</span>
+                <span class="en">Local-first: files come first</span>
+                <span><span class="ko">내 컴퓨터</span><span class="en">your machine</span></span>
+              </div>
+              <svg viewBox="0 0 280 210" fill="none" aria-hidden="true">
+                <g fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-opacity="0.55">
+                  <rect x="10" y="4" width="260" height="40" rx="7" />
+                  <rect x="10" y="58" width="260" height="40" rx="7" />
+                  <rect x="10" y="112" width="260" height="40" rx="7" />
+                  <rect x="10" y="166" width="260" height="40" rx="7" />
+                </g>
+                <path d="M140 46v9m-4 -4l4 4l4 -4M140 100v9m-4 -4l4 4l4 -4M140 154v9m-4 -4l4 4l4 -4" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5" />
+                <g fill="currentColor" font-family="Inter, sans-serif" text-anchor="middle">
+                  <g class="ko">
+                    <g font-size="11">
+                      <text x="140" y="21">마크다운 노트 (wiki/)</text>
+                      <text x="140" y="75">SQLite 검색 색인</text>
+                      <text x="140" y="129">MCP 연결</text>
+                      <text x="140" y="183">AI가 찾아 읽고 답함</text>
+                    </g>
+                    <g font-size="9" fill-opacity="0.6">
+                      <text x="140" y="35">사람이 읽고 고치는 원본</text>
+                      <text x="140" y="89">빨리 찾기 위한 ‘찾아보기’</text>
+                      <text x="140" y="143">AI가 도구를 쓰는 공통 규격</text>
+                      <text x="140" y="197">새 대화에서도 이어서</text>
+                    </g>
+                  </g>
+                  <g class="en">
+                    <g font-size="11">
+                      <text x="140" y="21">Markdown notes (wiki/)</text>
+                      <text x="140" y="75">SQLite search index</text>
+                      <text x="140" y="129">MCP connection</text>
+                      <text x="140" y="183">The AI looks it up</text>
+                    </g>
+                    <g font-size="9" fill-opacity="0.6">
+                      <text x="140" y="35">The original you read and edit</text>
+                      <text x="140" y="89">A lookup table for speed</text>
+                      <text x="140" y="143">A standard way for AI to use tools</text>
+                      <text x="140" y="197">Even in a brand-new chat</text>
+                    </g>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p>
+            <span class="ko">
+              AI와의 연결은 MCP(Model Context Protocol)가 맡아요. AI에게 ‘쓸 수 있는 도구’를 꽂아 주는 공통 규격입니다.
+              AI는 <code>vault_search</code>로 노트를 찾고, <code>vault_index</code>로 목차와 최근 맥락을 읽고, <code>vault_note</code>로 새 메모를 남깁니다.
+            </span>
+            <span class="en">
+              The link to the AI is MCP (Model Context Protocol), a shared standard for plugging tools into an AI.
+              The AI searches notes with <code>vault_search</code>, reads the index and recent context with <code>vault_index</code>, and saves a new memo with <code>vault_note</code>.
+            </span>
+          </p>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>한 가지 알아 둘 점.</strong> <code>vault_note</code>로 남긴 메모는 바로 <code>wiki/</code>에 들어가지 않고
+              <code>raw/remote/</code>라는 ‘받은 편지함’에 쌓여요. 검색 색인은 <code>wiki/</code>만 보기 때문에, 설정해 둔 LLM이 위키 문서로 정리하거나 직접 옮겨 적은 뒤에 검색됩니다.
+            </span>
+            <span class="en">
+              <strong>Good to know.</strong> A memo saved with <code>vault_note</code> doesn't go straight into <code>wiki/</code>.
+              It lands in an inbox, <code>raw/remote/</code>. The search index only reads <code>wiki/</code>, so a memo becomes searchable after a configured LLM turns it into a wiki page, or you write it up there yourself.
+            </span>
+          </div>
+
+          <h2>
+            <span class="ko">단어 검색과 의미 검색을 같이 쓰는 이유</span>
+            <span class="en">Why search by words and by meaning</span>
+          </h2>
+          <p>
+            <span class="ko">
+              찾는 방법은 크게 두 가지예요. <strong>단어 그대로 찾기</strong>는 책 뒤의 ‘찾아보기’처럼 그 단어가 나온 곳을 짚어 줍니다. 오류 코드나 함수 이름에 강해요.
+              <strong>뜻으로 찾기</strong>는 도서관 사서에게 묻는 것에 가까워서, “로그인이 자꾸 풀려요”라고 해도 “세션 만료” 노트를 찾아낼 수 있어요.
+            </span>
+            <span class="en">
+              There are two broad ways to find something. <strong>Matching words</strong> works like the index at the back of a book and is great for error codes and function names.
+              <strong>Matching meaning</strong> is more like asking a librarian: “I keep getting logged out” can lead to a note about “session expiry”.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              단어 찾기는 SQLite의 전문 검색 기능(FTS5)으로 항상 내 컴퓨터에서 돌아갑니다. 그런데 한국어에는 조사가 붙어요.
+              “메모리를”을 통째로만 저장하면 “메모리”로 찾을 때 놓치기 쉽습니다. 그래서 색인에 넣기 전에 단어를 한 번 손질해요.
+            </span>
+            <span class="en">
+              Word search uses SQLite's full-text feature (FTS5) and always runs locally. Korean adds a wrinkle: particles stick to the end of words.
+              Store “메모리를” only as is, and a search for “메모리” (memory) can miss it. So words are tidied up before they're indexed.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>tokenizer.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">if (kind === "hangul" &amp;&amp; koRules) {
+  const stem = stemKorean(value);
+  const chars = Array.from(stem);
+  if (chars.length &gt;= 2) {
+    tokens.push(`k${stem}`);
+  } else if (chars.length === 1) {
+    tokens.push(`u${stem}`);
+  }
+  const runChars = Array.from(value);
+  for (let i = 0; i &lt; runChars.length - 1; i++) {
+    tokens.push(`b${runChars[i]}${runChars[i + 1]}`);
+  }
+  // …
+}</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              “메모리를”이 들어오면 조사 ‘를’을 뗀 <code>메모리</code>를 저장하고, 두 글자씩 자른 <code>메모</code>, <code>모리</code>, <code>리를</code>도 함께 저장해요.
+              조사 떼기가 빗나가도 두 글자 조각이 받쳐 주는 셈이죠. 앞의 <code>k</code>, <code>u</code>, <code>b</code>는 조각의 종류를 구분하는 꼬리표입니다.
+              정교한 형태소 분석기가 아니라 가벼운 규칙이에요.
+            </span>
+            <span class="en">
+              Given “메모리를”, it stores the stem <code>메모리</code> with the particle removed, plus two-letter slices <code>메모</code>, <code>모리</code>, and <code>리를</code>.
+              If trimming misses, the slices still catch it. The leading <code>k</code>, <code>u</code>, and <code>b</code> are labels for the kind of piece.
+              It's a light set of rules, not a full language analyzer.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              뜻으로 찾기는 <strong>선택 기능이고 기본은 꺼져 있어요.</strong> 켜면 ‘임베딩’ 모델이 문장의 뜻을 숫자 목록으로 바꾸고, 숫자가 비슷한 글을 가깝다고 봅니다.
+              OpenAI 호환 API나 Ollama를 쓸 수 있고 기본 주소는 내 컴퓨터(127.0.0.1)예요. 외부 서비스 주소로 바꾸면 노트 조각이 그쪽으로 전송된다는 점은 기억해 주세요.
+            </span>
+            <span class="en">
+              Meaning search is <strong>optional and off by default</strong>. When on, an “embedding” model turns text into a list of numbers, and texts with similar numbers count as close.
+              It works with OpenAI-compatible APIs or Ollama, and the default address is your own machine (127.0.0.1). Point it at an outside service and pieces of your notes are sent there.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              두 검색의 점수는 단위가 달라서 그냥 더할 수 없어요. 그래서 점수 대신 <strong>등수</strong>만 가져와 합칩니다. 두 심사위원의 순위표를 합치는 것과 비슷해요.
+              이 방법을 RRF(Reciprocal Rank Fusion)라고 부릅니다.
+            </span>
+            <span class="en">
+              The two searches score on different scales, so the scores can't simply be added. Only the <strong>ranking positions</strong> are combined, like merging two judges' lists.
+              This is called Reciprocal Rank Fusion (RRF).
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>search.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">keywordRows.forEach((row, rank) =&gt; {
+  const id = Number(row.id);
+  const current = fused.get(id) ?? { row, score: 0 };
+  current.score += 1 / (60 + rank + 1);
+  fused.set(id, current);
+});
+vectorHits.forEach(({ row }, rank) =&gt; {
+  const id = Number(row.id);
+  const current = fused.get(id) ?? { row, score: 0 };
+  current.score += 1 / (60 + rank + 1);
+  fused.set(id, current);
+});</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              1등은 1/61점, 2등은 1/62점을 받아요. 양쪽 순위표에 모두 오른 글은 점수를 두 번 받으니 자연스럽게 위로 올라옵니다.
+              참고로 긴 노트는 통째로 다루지 않고 <code>##</code> 소제목 단위로 나누며, 1,500자가 넘는 구간은 100자씩 겹쳐 가며 더 잘라요.
+            </span>
+            <span class="en">
+              First place earns 1/61, second 1/62. A piece that shows up on both lists is scored twice, so it naturally rises.
+              Long notes aren't handled whole: they're split at <code>##</code> headings, and sections over 1,500 characters are cut further, overlapping by 100.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">바뀐 파일만 다시 색인하고, 민감 정보는 가리기</span>
+            <span class="en">Re-index only what changed, and mask secrets</span>
+          </h2>
+          <p>
+            <span class="ko">
+              색인을 돌릴 때마다 모든 노트를 새로 정리하면 낭비예요. 그래서 파일 내용으로 ‘지문’(SHA-1 해시)을 만들어 데이터베이스에 적어 둡니다.
+              내용이 한 글자라도 바뀌면 지문도 달라져요.
+            </span>
+            <span class="en">
+              Reprocessing every note on each run would be wasteful. So each file gets a “fingerprint” (a SHA-1 hash of its contents) that is saved in the database.
+              Change one character and the fingerprint changes.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>db.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">db.exec(`
+  // …
+  CREATE TABLE IF NOT EXISTS pages (
+    rel TEXT PRIMARY KEY,
+    hash TEXT
+  );
+  // …
+`);</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>search.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const deleted = [...existing.keys()].filter((rel) =&gt; !current.has(rel));
+const changed = [...current.keys()].filter(
+  (rel) =&gt; existing.get(rel) !== current.get(rel)?.hash,
+);</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              새 파일과 지문이 달라진 파일만 다시 처리하고, 사라진 파일은 색인에서 지웁니다. 파일을 저장하는 순간 감지하는 방식은 아니고,
+              <code>vault-mem index</code>나 예약 작업이 돌 때 반영돼요. 어떤 파일을 읽을지는 폴더를 훑는 단계에서 걸러집니다.
+            </span>
+            <span class="en">
+              Only new or changed files are processed again, and deleted ones are dropped from the index. It doesn't watch for saves:
+              changes show up when <code>vault-mem index</code> or a scheduled job runs. Which files get read at all is decided while walking the folder.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>vault.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">if (entry.name.startsWith(".") || entry.isSymbolicLink()) continue;
+const full = path.join(dir, entry.name);
+const rel = path.relative(base, full).split(path.sep).join("/");
+if (isIgnored(rel, ignorePatterns)) continue;</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              숨김 파일, 바로가기(심볼릭 링크), 그리고 <code>.vaultmemignore</code>에 적은 경로는 건너뜁니다. 검색에 절대 나오면 안 되는 폴더는 여기에 적어 두세요.
+            </span>
+            <span class="en">
+              Hidden files, symbolic links (shortcuts), and paths listed in <code>.vaultmemignore</code> are skipped. List any folder that must never show up in search.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              메모에 API 키를 실수로 붙여 넣는 일도 흔하죠. <code>vault_note</code>로 저장하거나 대화 기록을 모아 정리할 때는,
+              비밀처럼 생긴 문자열을 <code>[REDACTED]</code>로 바꿉니다. 문서의 민감한 부분을 검은 펜으로 지우는 것과 같아요.
+            </span>
+            <span class="en">
+              It's also easy to paste an API key into a note by accident. When saving through <code>vault_note</code>, or collecting and summarizing chat history,
+              strings that look like secrets are replaced with <code>[REDACTED]</code>, like blacking out lines in a document.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>redact.ts · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// OpenAI / Anthropic / generic sk- keys
+out = out.replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, REDACTED);
+
+// GitHub tokens
+out = out.replace(/\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{10,}\b/g, REDACTED);
+out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{10,}\b/g, REDACTED);</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              이 밖에도 개인 키 블록, JWT, AWS·Google·Slack·npm 키, 주소에 섞인 아이디와 비밀번호 등을 가려요. 다만 <strong>만능은 아닙니다.</strong>
+              정해진 모양을 찾는 방식이라 놓칠 수 있고, 이메일과 전화번호 가리기는 별도 옵션이라 기본으로는 동작하지 않아요.
+              내가 <code>wiki/</code>에 직접 쓴 파일도 색인할 때 따로 가리지 않습니다.
+            </span>
+            <span class="en">
+              It also covers private key blocks, JWTs, AWS, Google, Slack and npm keys, and passwords embedded in URLs. It is <strong>not a guarantee</strong>, though.
+              It matches known shapes, so things can slip through. Masking emails and phone numbers is a separate option that isn't on by default,
+              and files you write into <code>wiki/</code> yourself aren't masked during indexing.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>
+            <span class="en">Three things that bite you in real use</span>
+          </h2>
+          <p>
+            <span class="ko">오래 쓰다 보면 이런 상황을 만나게 됩니다.</span>
+            <span class="en">Use it for a while and you'll run into these.</span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><strong>뒤집힌 옛 결정.</strong> “A를 쓰자”였다가 나중에 B로 바꿨다면, 두 노트가 다 검색돼요. 옛 노트 머리말에 <code>status: superseded</code>(또는 <code>deprecated</code>)를 적으면 점수에 0.35를 곱해 뒤로 밀어 둡니다. 지우지는 않으니 왜 바꿨는지 되짚을 수 있어요.</span>
+              <span class="en"><strong>Old decisions that were reversed.</strong> If you chose A and later switched to B, both notes match. Add <code>status: superseded</code> (or <code>deprecated</code>) to the header of the old one and its score is multiplied by 0.35, pushing it down. It isn't deleted, so you can still trace why you changed.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>임베딩 서버가 꺼져 있을 때.</strong> 뜻 검색을 켰는데 모델 서버가 응답하지 않아도 검색이 통째로 실패하지 않아요. 단어 검색만으로 계속하고, 아직 숫자로 못 바꾼 조각은 다음 색인 때 다시 시도합니다.</span>
+              <span class="en"><strong>The embedding server is down.</strong> With meaning search on but the model server unreachable, search doesn't fail outright. It carries on with word search, and pieces that weren't converted are retried on the next index run.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>임베딩 모델을 바꿨을 때.</strong> 모델마다 숫자를 만드는 기준이 달라서 섞어 비교할 수 없어요. 다음 색인 때 옛 숫자를 비우고 새로 만듭니다. 그 전에 검색하면 단어 검색만 쓰고, 결과에 모델이 다르다는 표시(<code>modelMismatch</code>)를 담아요.</span>
+              <span class="en"><strong>You switch embedding models.</strong> Each model makes numbers its own way, so they can't be mixed. The next index run clears the old ones and rebuilds. Search before that and you get word search only, with a <code>modelMismatch</code> flag in the result.</span>
+            </li>
+          </ul>
+
+          <h2>
+            <span class="ko">마무리: 기억은 내 파일로</span>
+            <span class="en">Wrapping up: keep the memory in your own files</span>
+          </h2>
+          <p>
+            <span class="ko">
+              핵심은 단순해요. 사람이 읽기 좋은 노트를 원본으로 두고, 컴퓨터는 찾는 일을 돕게 하는 거예요.
+              써 보려면 Node.js 22.13.0 이상에서 <code>npx @blueheartsworkshop/vault-mem install</code>을 실행하면 됩니다.
+              무엇이 바뀌는지 먼저 보고 싶다면 뒤에 <code>--dry-run</code>을 붙이세요.
+            </span>
+            <span class="en">
+              The idea is simple: keep notes that people can read as the original, and let the computer help with the finding.
+              To try it, run <code>npx @blueheartsworkshop/vault-mem install</code> with Node.js 22.13.0 or later.
+              Add <code>--dry-run</code> to preview the changes first.
+            </span>
+          </p>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/@blueheartsworkshop/vault-mem" target="_blank" rel="noreferrer">npm ↗</a>
+              <a href="https://www.npmjs.com/package/@blueheartsworkshop/vault-mem-core" target="_blank" rel="noreferrer">npm (core) ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>
