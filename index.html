@@ -281,9 +281,20 @@
         display: inline-flex;
       }
 
-      /* Hero */
+      /* Hero (Asymmetric 2-column with Featured Post Card) */
       .hero {
-        padding-block: clamp(4rem, 3rem + 4.5vw, 6.5rem) clamp(3rem, 2.2rem + 3vw, 4.75rem);
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 2.25rem;
+        align-items: center;
+        padding-block: clamp(3.5rem, 2.5rem + 4vw, 5.5rem) clamp(2.75rem, 2rem + 2.5vw, 4.25rem);
+      }
+
+      @media (min-width: 56rem) {
+        .hero {
+          grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
+          gap: 3rem;
+        }
       }
 
       .hero-badge {
@@ -299,7 +310,7 @@
         font-size: 0.74rem;
         font-weight: 500;
         letter-spacing: 0.01em;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.35rem;
       }
 
       .hero-badge-dot {
@@ -310,19 +321,19 @@
       }
 
       .hero h1 {
-        margin: 0 0 1.25rem;
-        max-width: 18ch;
-        font-size: clamp(2.15rem, 1.35rem + 3.2vw, 3.5rem);
+        margin: 0 0 1.1rem;
+        max-width: 15ch;
+        font-size: clamp(2.05rem, 1.3rem + 2.8vw, 3.15rem);
         font-weight: 600;
-        line-height: 1.12;
+        line-height: 1.14;
         letter-spacing: -0.03em;
         text-wrap: balance;
       }
 
       .hero-sub {
-        margin: 0 0 2rem;
-        max-width: 54ch;
-        font-size: clamp(1rem, 0.94rem + 0.25vw, 1.125rem);
+        margin: 0 0 1.85rem;
+        max-width: 48ch;
+        font-size: clamp(0.98rem, 0.94rem + 0.2vw, 1.08rem);
         line-height: 1.65;
         color: var(--ink-secondary);
         text-wrap: pretty;
@@ -332,6 +343,86 @@
         display: flex;
         flex-wrap: wrap;
         gap: 0.75rem;
+      }
+
+      /* Featured Note Card in Hero */
+      .featured-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        padding: 1.35rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+      }
+
+      .featured-card:hover {
+        border-color: var(--accent-border);
+        background: var(--surface-hover);
+        transform: translateY(-2px);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .featured-card:hover {
+          transform: none;
+        }
+      }
+
+      .featured-kicker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+      }
+
+      .featured-pill {
+        color: var(--accent);
+        font-weight: 500;
+      }
+
+      .featured-visual {
+        padding: 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface-code);
+      }
+
+      .featured-visual svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .featured-card h2 {
+        margin: 0;
+        font-size: 1.08rem;
+        font-weight: 600;
+        line-height: 1.38;
+        letter-spacing: -0.018em;
+        color: var(--ink);
+        text-wrap: balance;
+      }
+
+      .featured-card p {
+        margin: 0;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: var(--ink-secondary);
+      }
+
+      .featured-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        font-weight: 500;
+        color: var(--accent);
+        margin-top: 0.15rem;
       }
 
       .btn {
@@ -729,11 +820,6 @@
       }
 
       .notes-list li {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 0.35rem 1.25rem;
-        align-items: baseline;
-        padding: 1rem 1.25rem;
         border-bottom: 1px solid var(--border);
       }
 
@@ -741,10 +827,35 @@
         border-bottom: 0;
       }
 
+      .note-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.35rem 1rem;
+        align-items: baseline;
+        padding: 1rem 1.25rem;
+      }
+
       @media (min-width: 40rem) {
-        .notes-list li {
-          grid-template-columns: 7.5rem 1fr;
+        .note-row {
+          grid-template-columns: 7.5rem 1fr auto;
         }
+      }
+
+      a.note-row {
+        transition: background-color 0.14s ease;
+      }
+
+      a.note-row:hover {
+        background: var(--surface-hover);
+      }
+
+      a.note-row .note-title {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      a.note-row:hover .note-title {
+        color: var(--accent);
       }
 
       .note-tag {
@@ -756,6 +867,13 @@
       .note-title {
         font-size: 0.92rem;
         color: var(--ink-secondary);
+      }
+
+      .note-meta {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--ink-muted);
+        white-space: nowrap;
       }
 
       /* Footer */
@@ -845,35 +963,76 @@
 
     <main class="shell">
       <section class="hero" aria-label="Introduction">
-        <div class="hero-badge">
-          <span class="hero-badge-dot" aria-hidden="true"></span>
-          <span>Open Source · TypeScript · MIT</span>
+        <div>
+          <div class="hero-badge">
+            <span class="hero-badge-dot" aria-hidden="true"></span>
+            <span>Open Source · TypeScript · MIT</span>
+          </div>
+
+          <h1>
+            <span class="ko">직접 쓰고 싶어서 만든<br />오픈소스 도구들</span>
+            <span class="en">Open-source tools<br />built to be used.</span>
+          </h1>
+
+          <p class="hero-sub">
+            <span class="ko">
+              React, Vue, Svelte, Web Components에서 바로 가져다 쓸 수 있는 TypeScript 라이브러리.
+            </span>
+            <span class="en">
+              TypeScript libraries ready to drop into React, Vue, Svelte, and Web Components.
+            </span>
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a class="btn btn-secondary btn-mono" href="https://www.npmjs.com/org/blueheartsworkshop" target="_blank" rel="noreferrer">
+              <span>npm @blueheartsworkshop</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
 
-        <h1>
-          <span class="ko">직접 쓰고 싶어서 만든<br />오픈소스 도구들</span>
-          <span class="en">Open-source tools<br />built to be used.</span>
-        </h1>
-
-        <p class="hero-sub">
-          <span class="ko">
-            React, Vue, Svelte, Web Components에서 바로 가져다 쓸 수 있는 TypeScript 라이브러리.
+        <a class="featured-card" href="./notes/elastic-timetable-layout.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">LATEST NOTE · Layout</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none">
+              <line x1="38" y1="8" x2="272" y2="8" stroke="currentColor" stroke-opacity="0.14" />
+              <line x1="38" y1="74" x2="272" y2="74" stroke="currentColor" stroke-opacity="0.14" />
+              <text x="2" y="20" fill="currentColor" fill-opacity="0.5" font-family="JetBrains Mono, monospace" font-size="9">09:00</text>
+              <text x="2" y="86" fill="currentColor" fill-opacity="0.5" font-family="JetBrains Mono, monospace" font-size="9">10:00</text>
+              <rect x="44" y="12" width="4" height="78" rx="2" fill="#3b82f6" />
+              <rect x="52" y="34" width="4" height="36" rx="2" fill="#60a5fa" fill-opacity="0.7" />
+              <rect x="62" y="12" width="206" height="17" rx="4" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.5" />
+              <rect x="62" y="33" width="206" height="17" rx="4" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.5" />
+              <rect x="62" y="54" width="206" height="17" rx="4" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.5" />
+              <rect x="70" y="18.5" width="84" height="4" rx="2" fill="currentColor" fill-opacity="0.45" />
+              <rect x="70" y="39.5" width="112" height="4" rx="2" fill="currentColor" fill-opacity="0.45" />
+              <rect x="70" y="60.5" width="68" height="4" rx="2" fill="currentColor" fill-opacity="0.45" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">겹치는 일정을 찌그러뜨리지 않는 탄력적 행 배치 설계</span>
+            <span class="en">Designing an elastic row-expansion layout for dense schedules</span>
+          </h2>
+          <p>
+            <span class="ko">
+              가로 분할 대신 행 높이를 동적으로 늘리고, 탐욕 구간 색칠로 duration bar와 자정 넘김을 처리한 <code>elastic-timetable</code> 코어 설계 기록.
+            </span>
+            <span class="en">
+              How <code>elastic-timetable</code> expands row height with a sparse cell map, greedy interval-colored duration bars, and overnight carry-over.
+            </span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
           </span>
-          <span class="en">
-            TypeScript libraries ready to drop into React, Vue, Svelte, and Web Components.
-          </span>
-        </p>
-
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">
-            <span>GitHub</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <a class="btn btn-secondary btn-mono" href="https://www.npmjs.com/org/blueheartsworkshop" target="_blank" rel="noreferrer">
-            <span>npm @blueheartsworkshop</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
+        </a>
       </section>
 
       <section class="section" id="projects" aria-labelledby="projects-heading">
@@ -1173,32 +1332,47 @@
             <span class="en">Engineering Notes</span>
           </h2>
           <span class="section-meta">
-            <span class="ko">연재 예정</span>
-            <span class="en">Coming soon</span>
+            <span class="ko">1편 공개</span>
+            <span class="en">1 published</span>
           </span>
         </div>
 
         <ul class="notes-list">
           <li>
-            <span class="note-tag">Canvas · IME</span>
-            <span class="note-title">
-              <span class="ko">Canvas 위 한글 IME 조합과 DOM 오버레이 좌표 동기화</span>
-              <span class="en">Syncing DOM overlays with Konva canvas for CJK IME composition</span>
-            </span>
+            <a class="note-row" href="./notes/elastic-timetable-layout.html">
+              <span class="note-tag">Layout</span>
+              <span class="note-title">
+                <span class="ko">겹치는 일정을 찌그러뜨리지 않는 탄력적 행 배치 설계</span>
+                <span class="en">Designing an elastic row-expansion layout for dense schedules</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
           </li>
           <li>
-            <span class="note-tag">Layout</span>
-            <span class="note-title">
-              <span class="ko">겹치는 일정을 찌그러뜨리지 않는 탄력적 행 배치 설계</span>
-              <span class="en">Designing an elastic row-expansion layout for dense schedules</span>
-            </span>
+            <div class="note-row">
+              <span class="note-tag">Canvas · IME</span>
+              <span class="note-title">
+                <span class="ko">Canvas 위 한글 IME 조합과 DOM 오버레이 좌표 동기화</span>
+                <span class="en">Syncing DOM overlays with Konva canvas for CJK IME composition</span>
+              </span>
+              <span class="note-meta">
+                <span class="ko">예정</span>
+                <span class="en">Soon</span>
+              </span>
+            </div>
           </li>
           <li>
-            <span class="note-tag">Local-First</span>
-            <span class="note-title">
-              <span class="ko">Markdown + SQLite FTS5/벡터로 로컬 우선 에이전트 메모리 구축하기</span>
-              <span class="en">Building local-first agent memory with Markdown and SQLite</span>
-            </span>
+            <div class="note-row">
+              <span class="note-tag">Local-First</span>
+              <span class="note-title">
+                <span class="ko">Markdown + SQLite FTS5/벡터로 로컬 우선 에이전트 메모리 구축하기</span>
+                <span class="en">Building local-first agent memory with Markdown and SQLite</span>
+              </span>
+              <span class="note-meta">
+                <span class="ko">예정</span>
+                <span class="en">Soon</span>
+              </span>
+            </div>
           </li>
         </ul>
       </section>

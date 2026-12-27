@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>겹치는 일정을 찌그러뜨리지 않는 탄력적 행 배치 설계 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="elastic-timetable 코어의 행 확장 모델, 희소 셀 맵, 탐욕 구간 색칠 기반 duration bar, 자정 넘김 처리 설계 기록."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f4f4f5, #0d0d11);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 1.25rem 0 1.5rem;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface-code);
+        overflow-x: auto;
+        line-height: 1.6;
+      }
+
+      pre code {
+        font-size: 0.82rem;
+        color: var(--ink-secondary);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">Layout · Algorithm</span>
+            <span>2026-12-27</span>
+            <span>@blueheartsworkshop/elastic-timetable</span>
+          </div>
+
+          <h1>
+            <span class="ko">겹치는 일정을 찌그러뜨리지 않는 탄력적 행 배치 설계</span>
+            <span class="en">Designing an elastic row-expansion layout for dense schedules</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              병원·미용실·회의실처럼 같은 시간대에 예약이 몰리는 화면에서는 일반적인 캘린더의 가로 분할 레이아웃이 금세 망가집니다.
+              <code>elastic-timetable</code>이 가로 폭을 줄이는 대신 행 높이를 탄력적으로 늘리는 방식으로 문제를 푼 과정을 정리했습니다.
+            </span>
+            <span class="en">
+              In clinics, salons, and booking grids where concurrent events pile up in the same slot, horizontal splitting crushes cards into unreadable slivers.
+              Here is how <code>elastic-timetable</code> flips the axis and grows row height instead.
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="Traditional vs Elastic layout comparison">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--bad">
+                <span class="ko">기존 방식: 가로 N분할</span>
+                <span class="en">Traditional: Horizontal split</span>
+                <span>width / k</span>
+              </div>
+              <svg viewBox="0 0 280 120" fill="none" aria-hidden="true">
+                <line x1="44" y1="16" x2="270" y2="16" stroke="currentColor" stroke-opacity="0.14" />
+                <line x1="44" y1="68" x2="270" y2="68" stroke="currentColor" stroke-opacity="0.14" />
+                <line x1="44" y1="112" x2="270" y2="112" stroke="currentColor" stroke-opacity="0.14" />
+                <text x="6" y="29" fill="currentColor" fill-opacity="0.55" font-family="JetBrains Mono, monospace" font-size="10">09:00</text>
+                <text x="6" y="81" fill="currentColor" fill-opacity="0.55" font-family="JetBrains Mono, monospace" font-size="10">10:00</text>
+                <rect x="52" y="20" width="50" height="44" rx="5" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-opacity="0.55" />
+                <rect x="106" y="20" width="50" height="44" rx="5" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-opacity="0.55" />
+                <rect x="160" y="20" width="50" height="44" rx="5" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-opacity="0.55" />
+                <rect x="214" y="20" width="50" height="44" rx="5" fill="#ef4444" fill-opacity="0.18" stroke="#ef4444" stroke-opacity="0.55" />
+                <text x="61" y="45" fill="currentColor" fill-opacity="0.7" font-family="Inter, sans-serif" font-size="9">김...</text>
+                <text x="115" y="45" fill="currentColor" fill-opacity="0.7" font-family="Inter, sans-serif" font-size="9">박...</text>
+                <text x="169" y="45" fill="currentColor" fill-opacity="0.7" font-family="Inter, sans-serif" font-size="9">이...</text>
+                <text x="223" y="45" fill="currentColor" fill-opacity="0.7" font-family="Inter, sans-serif" font-size="9">최...</text>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">탄력적 방식: 행 확장 + Duration Bar</span>
+                <span class="en">Elastic: Row expansion + Duration Bar</span>
+                <span>row.lines = max(k)</span>
+              </div>
+              <svg viewBox="0 0 280 120" fill="none" aria-hidden="true">
+                <line x1="44" y1="12" x2="270" y2="12" stroke="currentColor" stroke-opacity="0.14" />
+                <line x1="44" y1="90" x2="270" y2="90" stroke="currentColor" stroke-opacity="0.14" />
+                <line x1="44" y1="116" x2="270" y2="116" stroke="currentColor" stroke-opacity="0.14" />
+                <text x="6" y="25" fill="currentColor" fill-opacity="0.55" font-family="JetBrains Mono, monospace" font-size="10">09:00</text>
+                <text x="6" y="103" fill="currentColor" fill-opacity="0.55" font-family="JetBrains Mono, monospace" font-size="10">10:00</text>
+                <!-- Duration bar lane -->
+                <rect x="52" y="16" width="4" height="96" rx="2" fill="#3b82f6" />
+                <rect x="60" y="40" width="4" height="46" rx="2" fill="#60a5fa" fill-opacity="0.7" />
+                <!-- Full-width stacked cards -->
+                <rect x="70" y="16" width="194" height="20" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55" />
+                <rect x="70" y="40" width="194" height="20" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55" />
+                <rect x="70" y="64" width="194" height="20" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55" />
+                <text x="78" y="29" fill="currentColor" fill-opacity="0.9" font-family="Inter, sans-serif" font-size="9.5">09:00 · 김민수 — 임플란트 상담</text>
+                <text x="78" y="53" fill="currentColor" fill-opacity="0.9" font-family="Inter, sans-serif" font-size="9.5">09:00 · 박지현 — 스케일링</text>
+                <text x="78" y="77" fill="currentColor" fill-opacity="0.9" font-family="Inter, sans-serif" font-size="9.5">09:15 · 이서준 — 정기 검진</text>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">1. 왜 가로 분할은 실무에서 바로 깨지는가</span>
+            <span class="en">1. Why horizontal splitting fails in production</span>
+          </h2>
+          <p>
+            <span class="ko">
+              일반적인 주간 캘린더는 한 시간 행의 픽셀 높이를 고정하고, 겹치는 일정이 늘어나면 컬럼 폭을 <code>1 / N</code>으로 나눕니다.
+              개인 일정 1~2개가 겹칠 때는 괜찮지만, 리소스(의사·디자이너·룸)가 6~10열 나란히 놓인 예약판에서는 열 하나 폭이 160px 남짓입니다.
+              여기에 같은 시간대 예약이 4건만 들어와도 카드 폭이 35px로 줄어 환자명이나 시술명을 전혀 읽을 수 없게 됩니다.
+            </span>
+            <span class="en">
+              Standard week calendars lock row height to a fixed pixel scale and divide column width by <code>N</code> concurrent events.
+              When a multi-resource board already shows 6–10 columns side by side, each column is ~160px wide.
+              Just 4 overlapping bookings shrink each card to 35px, making titles and status badges unreadable.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">2. 희소 셀 맵으로 행 높이를 동적으로 결정하기</span>
+            <span class="en">2. Computing elastic row heights with a sparse cell map</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>computeLayout()</code>은 축을 고정 시간 단위(<code>step</code>)의 행으로 나눈 뒤,
+              각 일정을 <code>order</code>(미지정 시 입력 순) 기준으로 정렬합니다.
+              그리고 카드가 실제로 들어가는 셀만 <code>row * columnCount + columnIndex</code> 키의 희소 <code>Map</code>에 누적하면서
+              해당 행의 최대 적재 수(<code>rowLines[r]</code>)를 갱신합니다.
+            </span>
+            <span class="en">
+              <code>computeLayout()</code> slices the time axis into fixed <code>step</code> rows, sorts spans by <code>order</code> (falling back to input order),
+              and accumulates only occupied cells in a sparse <code>Map</code> keyed by <code>row * columnCount + columnIndex</code> while tracking each row's peak stack height (<code>rowLines[r]</code>).
+            </span>
+          </p>
+
+<pre><code>const cells = new Map&lt;number, Span[]&gt;();
+const rowLines = new Array&lt;number&gt;(rowCount).fill(minLines);
+
+for (const span of spans) {
+  const lastShownRow = mode === "repeat" ? span.rowEnd : span.rowStart;
+  for (let r = span.rowStart; r &lt;= lastShownRow; r++) {
+    const key = r * columnCount + span.columnIndex;
+    const list = cells.get(key) ?? [];
+    list.push(span);
+    cells.set(key, list);
+    if (list.length &gt; rowLines[r]) rowLines[r] = list.length;
+  }
+}</code></pre>
+
+          <ul>
+            <li>
+              <span class="ko"><strong>빈 셀 비용 0</strong>: 5분 단위 <code>step</code>과 20개 컬럼 조합이라도 실제 일정이 들어 있는 셀만 순회합니다.</span>
+              <span class="en"><strong>Zero cost for empty cells</strong>: fine steps (e.g. 5m) across 20 columns never allocate empty cell arrays.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>전 컬럼 행 높이 동기화</strong>: 특정 컬럼에서 3건이 겹치면 해당 시간 행 전체가 3줄 높이로 확장되어 시간축 정렬이 어긋나지 않습니다.</span>
+              <span class="en"><strong>Synchronized time axis</strong>: when any column stacks 3 cards in row <code>r</code>, row <code>r</code> expands to 3 lines across all columns so timestamps stay aligned.</span>
+            </li>
+          </ul>
+
+          <h2>
+            <span class="ko">3. 시작 행 카드 + 탐욕 구간 색칠(Greedy Interval Coloring) Duration Bar</span>
+            <span class="en">3. Start-row cards + greedy interval-colored duration bars</span>
+          </h2>
+          <p>
+            <span class="ko">
+              긴 일정(예: 09:00–11:30)을 모든 행마다 반복해서 그리면 화면이 지나치게 길어집니다.
+              그래서 기본 모드(<code>mode: "start"</code>)에서는 <strong>카드는 시작 행(<code>rowStart</code>)에만 전체 폭으로 배치</strong>하고,
+              여러 행에 걸치는 시간 점유는 왼쪽의 얇은 세로 막대(<code>BarPlacement</code>)로 분리했습니다.
+            </span>
+            <span class="en">
+              Repeating a 2.5-hour card across every row bloats vertical height.
+              In the default <code>mode: "start"</code>, the <strong>full-width card lives only in <code>rowStart</code></strong>, while multi-row duration is represented by slim vertical <code>BarPlacement</code> tracks on the left edge.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              막대 레인 배치는 컬럼별로 시작 행 오름차순 정렬 뒤, 현재 시점에 비어 있는 가장 낮은 레인을 할당하는 <strong>탐욕 구간 색칠</strong>을 사용합니다.
+              <code>maxBarLanes</code>를 지정하면 레인 폭이 무한정 넓어지지 않고 초과분은 <code>hiddenBars</code> 카운트로 넘겨 배지로 표시할 수 있습니다.
+            </span>
+            <span class="en">
+              Bar lanes are assigned per column with <strong>greedy interval coloring</strong>: sort spans by <code>rowStart</code> and pick the lowest lane whose previous bar has already ended.
+              Setting <code>maxBarLanes</code> caps horizontal lane growth and surfaces overflow counts via <code>hiddenBars</code>.
+            </span>
+          </p>
+
+<pre><code>const laneFreeFrom: number[] = [];
+for (const span of list) {
+  let lane = laneFreeFrom.findIndex((freeFrom) =&gt; freeFrom &lt;= span.rowStart);
+  if (lane === -1) lane = laneFreeFrom.length;
+  if (maxBarLanes !== undefined &amp;&amp; lane &gt;= maxBarLanes) {
+    hiddenBarsMap.set(span.columnId, (hiddenBarsMap.get(span.columnId) ?? 0) + 1);
+    continue;
+  }
+  laneFreeFrom[lane] = span.rowEnd + 1;
+  placements.push({ kind: "bar", itemId: span.item.id, rowStart: span.rowStart, rowEnd: span.rowEnd, lane });
+}</code></pre>
+
+          <h2>
+            <span class="ko">4. 실무에서 반드시 부딪히는 경계 케이스 3가지</span>
+            <span class="en">4. Three edge cases you always hit in production</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>정각 종료 경계</strong>: <code>09:00–10:00</code> 일정이 <code>10:00–10:30</code> 행까지 침범하지 않도록 <code>lastRow = Math.ceil((e - axisStart) / step) - 1</code>로 반열린 구간 <code>[s, e)</code>을 유지합니다.</span>
+              <span class="en"><strong>Exact boundary end</strong>: <code>lastRow = Math.ceil((e - axisStart) / step) - 1</code> keeps intervals half-open <code>[s, e)</code> so a <code>09:00–10:00</code> event never bleeds into the <code>10:00</code> row.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>자정 넘김(Overnight) 이월</strong>: <code>22:00–02:00</code>처럼 24시간을 넘기는 일정은 <code>carryOverInterval()</code>이 자정 이후 구간을 잘라 다음 날짜 컬럼(<code>nextDayOf</code>)에 <code>carriedOver: true</code>로 자동 배치합니다.</span>
+              <span class="en"><strong>Overnight carry-over</strong>: spans crossing midnight (e.g. <code>22:00–02:00</code>) split via <code>carryOverInterval()</code> and project their remainder into the next day's column with <code>carriedOver: true</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>접힌 컬럼 그룹 라우팅</strong>: 하위 리소스 그룹이 접혀 있을 때 별도 데이터 변환 없이 <code>collapsedChildTargets</code> 맵으로 일정을 그룹 요약 컬럼에 즉시 라우팅합니다.</span>
+              <span class="en"><strong>Collapsed column groups</strong>: when a group column collapses, <code>collapsedChildTargets</code> transparently routes child items into the summary column without mutating user data.</span>
+            </li>
+          </ul>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>프레임워크 무관 순수 코어</strong> — <code>computeLayout()</code>은 DOM을 전혀 만지지 않고 <code>rows</code>와 <code>placements</code>만 반환합니다.
+              덕분에 React · Vue 3 · Svelte 5 · Web Components 어댑터가 동일한 배치 결과와 경계 동작을 100% 공유합니다.
+            </span>
+            <span class="en">
+              <strong>Framework-agnostic core</strong> — <code>computeLayout()</code> touches zero DOM APIs and returns pure declarative <code>rows</code> and <code>placements</code>, so React, Vue 3, Svelte 5, and Web Components adapters share identical geometry and edge-case behavior.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/elastic-timetable/" target="_blank" rel="noreferrer">Live Demo ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/elastic-timetable/blob/main/packages/core/src/layout.ts" target="_blank" rel="noreferrer">layout.ts ↗</a>
+              <a href="https://www.npmjs.com/package/@blueheartsworkshop/elastic-timetable" target="_blank" rel="noreferrer">npm ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>
