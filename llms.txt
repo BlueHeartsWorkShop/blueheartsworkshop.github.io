@@ -1,0 +1,28 @@
+# BlueHeartsWorkShop
+
+> Open-source workshop building framework-agnostic TypeScript UI components (React, Vue 3, Svelte 5, Web Components) and local-first developer tools.
+
+- Hub: https://blueheartsworkshop.github.io/
+- GitHub Organization: https://github.com/BlueHeartsWorkShop
+- npm Organization: https://www.npmjs.com/org/blueheartsworkshop
+- Sitemap: https://blueheartsworkshop.github.io/sitemap.xml
+
+## Open-Source Projects
+
+- [elastic-timetable](https://github.com/BlueHeartsWorkShop/elastic-timetable): Elastic-row multi-view timetable & calendar for React, Vue 3, Svelte 5 & Web Components. Demo: https://blueheartsworkshop.github.io/elastic-timetable/ | npm: `@blueheartsworkshop/elastic-timetable`
+- [date-time-picker](https://github.com/BlueHeartsWorkShop/date-time-picker): Accessible date & time picker for React, Vue, Svelte & Web Components with 15 calendar systems, RTL, and time zones. Demo: https://blueheartsworkshop.github.io/date-time-picker/ | npm: `@blueheartsworkshop/date-time-picker`
+- [color-picker](https://github.com/BlueHeartsWorkShop/color-picker): shadcn-style multi-framework color picker with OKLCH, Display P3, APCA/WCAG contrast, CSS gradients, and EyeDropper. Demo: https://blueheartsworkshop.github.io/color-picker/ | npm: `@blueheartsworkshop/color-picker-core`
+- [masonry](https://github.com/BlueHeartsWorkShop/masonry): Framework-agnostic masonry layout engine for React, Vue 3, Svelte 5 & Web Components with scroll anchoring, DOM virtualization, and native CSS Grid Lanes enhancement. Demo: https://blueheartsworkshop.github.io/masonry/ | npm: `@blueheartsworkshop/masonry`
+- [konva-editable-text](https://github.com/BlueHeartsWorkShop/konva-editable-text): IME-safe inline text editor for Konva HTML Canvas with center-locked textarea, touch gestures, and undo/redo. Demo: https://blueheartsworkshop.github.io/konva-editable-text/ | npm: `konva-editable-text`
+- [vault-mem](https://github.com/BlueHeartsWorkShop/vault-mem): Local-first LLM wiki & hybrid memory library combining Markdown vaults, SQLite FTS5/vector search, MCP server, and monitor. npm: `@blueheartsworkshop/vault-mem`
+- [typed-firestore-odm](https://github.com/BlueHeartsWorkShop/typed-firestore-odm): Type-safe Firestore ODM for TypeScript with Standard Schema v1 (Zod, Valibot, ArkType), converter pipelines, cursor pagination, and Admin/Web/Memory adapters. Docs: https://blueheartsworkshop.github.io/typed-firestore-odm/
+
+## Engineering Notes (KO / EN)
+
+- [Building a timetable that doesn't squish your bookings](https://blueheartsworkshop.github.io/notes/elastic-timetable-layout.html): Elastic row expansion for dense multi-resource booking timetables.
+- [Why Korean typing breaks on HTML Canvas, and how I handled it](https://blueheartsworkshop.github.io/notes/konva-editable-text-ime.html): Korean/CJK IME composition, rotation transforms, and inline textarea alignment on Konva Canvas.
+- [A local notebook so your AI remembers yesterday's decisions](https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html): Local-first Markdown + SQLite hybrid search and MCP memory architecture.
+- [Why HSL lightness lies, and how we built an OKLCH color picker](https://blueheartsworkshop.github.io/notes/color-picker-oklch.html): Perceptual lightness in OKLCH, Display P3 gamut mapping, and APCA/WCAG contrast.
+- [How a simple date picker turned into 15 calendars and time zones](https://blueheartsworkshop.github.io/notes/date-time-picker-calendars.html): DST gaps, RTL layouts, 15 calendar systems, and accessible keyboard navigation.
+- [Keeping your place in a Pinterest-style masonry grid](https://blueheartsworkshop.github.io/notes/masonry-layout-engine.html): Scroll anchoring across column reflows, DOM virtualization, and CSS Grid Lanes.
+- [Tired of casting Firestore docs, so I built a type-safe ODM](https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html): Runtime validation at Firestore boundaries with Standard Schema v1 and multi-runtime adapters.

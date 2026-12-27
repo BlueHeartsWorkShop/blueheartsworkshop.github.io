@@ -1,13 +1,14 @@
-# BlueHearts WorkShop — Tech Blog & Showcase
+# BlueHearts WorkShop — Engineering Notes & Open-Source Showcase
 
 [https://blueheartsworkshop.github.io](https://blueheartsworkshop.github.io)
 
-BlueHearts WorkShop의 공식 GitHub Pages 사이트입니다. 현재는 오픈소스 프로젝트 쇼케이스와 기술 블로그 오픈 예고 페이지로 구성되어 있으며, 추후 Astro / Starlight 등으로 본격 블로그를 확장할 수 있도록 깔끔한 GitHub Actions 배포 파이프라인을 미리 세팅해 두었습니다.
+BlueHearts WorkShop의 공식 GitHub Pages 허브입니다. 공개 오픈소스 프로젝트 7개의 쇼케이스(프레임워크별 설치 스니펫·라이브 데모·문서 링크)와 한/영(KO/EN) 엔지니어링 노트 7편을 제공합니다.
 
-Official GitHub Pages site for BlueHearts WorkShop — currently serving as our bilingual (KO/EN) open-source showcase and tech blog landing page, ready to expand into a full static blog (e.g. Astro or Starlight) via the existing GitHub Actions Pages workflow.
+Official GitHub Pages hub for BlueHearts WorkShop — showcasing all 7 public open-source repositories (with per-framework install snippets, live demos, and docs) alongside 7 bilingual (KO/EN) engineering notes.
 
-## Expanding to a Full Blog / 블로그 확장 방법
+## Structure / 구성
 
-1. 이 저장소에 Astro(또는 Starlight/Next.js static export) 프로젝트를 초기화합니다.
-2. `.github/workflows/pages.yml`의 `build` job에 빌드 단계를 추가하고 `actions/upload-pages-artifact@v3`의 `path`를 빌드 산출물(`dist` 등)로 변경합니다.
-3. `main` 브랜치에 푸시하면 `https://blueheartsworkshop.github.io`로 자동 배포됩니다.
+- `index.html` — 히어로 Featured Note 캐러셀, 엔지니어링 노트 목록, 프로젝트 쇼케이스 (KO/EN 전환 · 라이트/다크 테마 지원)
+- `notes/*.html` — 각 오픈소스 프로젝트의 설계 배경과 트러블슈팅을 정리한 엔지니어링 노트 7편
+- `sitemap.xml` / `sitemap-site.xml` / `robots.txt` / `llms.txt` — 검색엔진 및 LLM 크롤러용 메타데이터
+- `.github/workflows/pages.yml` — `main` 브랜치 푸시 시 `https://blueheartsworkshop.github.io` 자동 배포
