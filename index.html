@@ -929,13 +929,13 @@
 
         <div class="nav-right">
           <nav class="nav-links" aria-label="Primary">
-            <a href="#projects">
-              <span class="ko">프로젝트</span>
-              <span class="en">Projects</span>
-            </a>
             <a href="#notes">
               <span class="ko">노트</span>
               <span class="en">Notes</span>
+            </a>
+            <a href="#projects">
+              <span class="ko">프로젝트</span>
+              <span class="en">Projects</span>
             </a>
             <a href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">GitHub</a>
             <a href="https://www.npmjs.com/org/blueheartsworkshop" target="_blank" rel="noreferrer">npm</a>
@@ -1021,15 +1021,17 @@
             </svg>
           </div>
           <h2>
-            <span class="ko">예약이 몰려도 카드가 안 찌그러지는 시간표 만들기</span>
+            <span class="ko">예약이 몰려도 카드가 찌그러지는 것, 아래로 늘려서 solved</span>
             <span class="en">Building a timetable that doesn't squish your bookings</span>
           </h2>
           <p>
             <span class="ko">
-              같은 시간에 예약이 네 건만 몰려도 카드에는 “김…”만 남아요. 옆으로 쪼개는 대신 아래로 늘려서 푼 이야기를 적었습니다.
+              같은 시간에 예약이 몰려 카드가 가늘어지는 문제를, ‘옆으로 쪼개는 대신 칸을 아래로 늘리는 방식’으로 해결한 이야기를 풀어썼습니다. 캘린더 앱처럼 쓰지 않고, 실제 Booking board처럼 여러 명이 동시에 쓸 때 카드가 읽기 좋게 유지되는 방법입니다.
             </span>
             <span class="en">
-              Four bookings at once and all you can read is “Ki…”. Here's how growing rows downward, instead of splitting them sideways, fixed it.
+              If you've ever built a booking screen, you've probably hit this: a few reservations land on the same time and every card turns into a sliver.
+              The problem isn't just about screen size — it's about whether people can actually read what's on those cards.
+              Here's how I dealt with it while building <code>elastic-timetable</code>, from the very first booking.
             </span>
           </p>
           <span class="featured-cta">
@@ -1037,6 +1039,52 @@
             <span class="en">Read note →</span>
           </span>
         </a>
+      </section>
+
+      <section class="section" id="notes" aria-labelledby="notes-heading">
+        <div class="section-head">
+          <h2 id="notes-heading">
+            <span class="ko">엔지니어링 노트</span>
+            <span class="en">Engineering Notes</span>
+          </h2>
+          <span class="section-meta">
+            <span class="ko">3편 공개</span>
+            <span class="en">3 published</span>
+          </span>
+        </div>
+
+        <ul class="notes-list">
+          <li>
+            <a class="note-row" href="./notes/elastic-timetable-layout.html">
+              <span class="note-tag">Layout</span>
+              <span class="note-title">
+                <span class="ko">예약이 몰려도 카드가 찌그러지는 것, 아래로 늘려서 solved</span>
+                <span class="en">Building a timetable that doesn't squish your bookings</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/konva-editable-text-ime.html">
+              <span class="note-tag">Canvas · IME</span>
+              <span class="note-title">
+                <span class="ko">캔버스 위에서 한글을 치면 왜 자꾸 글자가 꼬일까</span>
+                <span class="en">Why Korean typing breaks on HTML Canvas, and how I handled it</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/vault-mem-local-first.html">
+              <span class="note-tag">Local-First</span>
+              <span class="note-title">
+                <span class="ko">AI가 어제 한 결정을 기억하게 만드는 로컬 메모장</span>
+                <span class="en">A local notebook so your AI remembers yesterday's decisions</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+        </ul>
       </section>
 
       <section class="section" id="projects" aria-labelledby="projects-heading">
@@ -1327,52 +1375,6 @@
             </footer>
           </article>
         </div>
-      </section>
-
-      <section class="section" id="notes" aria-labelledby="notes-heading">
-        <div class="section-head">
-          <h2 id="notes-heading">
-            <span class="ko">엔지니어링 노트</span>
-            <span class="en">Engineering Notes</span>
-          </h2>
-          <span class="section-meta">
-            <span class="ko">3편 공개</span>
-            <span class="en">3 published</span>
-          </span>
-        </div>
-
-        <ul class="notes-list">
-          <li>
-            <a class="note-row" href="./notes/elastic-timetable-layout.html">
-              <span class="note-tag">Layout</span>
-              <span class="note-title">
-                <span class="ko">예약이 몰려도 카드가 안 찌그러지는 시간표 만들기</span>
-                <span class="en">Building a timetable that doesn't squish your bookings</span>
-              </span>
-              <span class="note-meta">2026.12 →</span>
-            </a>
-          </li>
-          <li>
-            <a class="note-row" href="./notes/konva-editable-text-ime.html">
-              <span class="note-tag">Canvas · IME</span>
-              <span class="note-title">
-                <span class="ko">캔버스 위에서 한글을 치면 왜 자꾸 글자가 꼬일까</span>
-                <span class="en">Why Korean typing breaks on HTML Canvas, and how I handled it</span>
-              </span>
-              <span class="note-meta">2026.12 →</span>
-            </a>
-          </li>
-          <li>
-            <a class="note-row" href="./notes/vault-mem-local-first.html">
-              <span class="note-tag">Local-First</span>
-              <span class="note-title">
-                <span class="ko">AI가 어제 한 결정을 기억하게 만드는 로컬 메모장</span>
-                <span class="en">A local notebook so your AI remembers yesterday's decisions</span>
-              </span>
-              <span class="note-meta">2026.12 →</span>
-            </a>
-          </li>
-        </ul>
       </section>
     </main>
 
