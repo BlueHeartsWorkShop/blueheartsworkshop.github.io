@@ -506,6 +506,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -580,6 +652,29 @@
               Here's what I learned building <code>@blueheartsworkshop/masonry</code>.
             </span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>300px</strong>
+              <span class="ko">가상화 기본 여유분</span>
+              <span class="en">default virtual overscan</span>
+            </div>
+            <div class="stat-card">
+              <strong>280px</strong>
+              <span class="ko">미측정 카드의 기본 추정 높이</span>
+              <span class="en">default height estimate for unmeasured cards</span>
+            </div>
+            <div class="stat-card">
+              <strong>1px</strong>
+              <span class="ko">이하면 스크롤 보정 생략</span>
+              <span class="en">scroll position at or below which correction is skipped</span>
+            </div>
+            <div class="stat-card">
+              <strong>3</strong>
+              <span class="ko">배치 경로 (네이티브 · 끌어올리기 · 가상화)</span>
+              <span class="en">layout paths (native · pull-up · virtual)</span>
+            </div>
+          </div>
 
           <h2>
             <span class="ko">벽돌 격자가 보기보다 까다로운 이유</span>
@@ -668,6 +763,15 @@
             </div>
           </div>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/masonry/packing-flow-ko.svg" alt="카드를 순서대로 놓고 윗 카드 밑까지 끌어올리는 배치 흐름" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/masonry/packing-flow-en.svg" alt="Packing flow: place cards in order and pull each up under the card above" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">순서는 그대로 두고, 각 카드를 윗 카드 바로 밑까지 끌어올립니다.</span>
+              <span class="en">Order stays as is, and each card is pulled up to sit right under the one above.</span>
+            </figcaption>
+          </figure>
+
           <h2>
             <span class="ko">빈틈은 끌어올리고, 보던 카드는 붙잡기</span>
             <span class="en">Pull cards up, and hold on to the one you're reading</span>
@@ -733,6 +837,15 @@ if (Math.abs(delta) &lt;= 0.5) return 0;
 if ("scrollY" in container) container.scrollBy(0, delta);
 else container.scrollTop += delta;</code></pre>
           </div>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/masonry/scroll-anchor-ko.svg" alt="여백을 바꾸기 전 앵커 카드를 기억하고 스크롤을 보정하는 과정" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/masonry/scroll-anchor-en.svg" alt="Remembering an anchor card before margin changes and correcting the scroll" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">여백을 바꾸기 직전의 앵커 카드가 움직인 만큼 스크롤을 옮깁니다.</span>
+              <span class="en">The scroll moves by exactly as far as the anchor card shifted.</span>
+            </figcaption>
+          </figure>
 
           <div class="callout">
             <span class="ko">
@@ -824,6 +937,54 @@ return "none";</code></pre>
               If you need the same behavior everywhere, set <code>native="off"</code>.
             </span>
           </p>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/masonry/progressive-enhancement-ko.svg" alt="브라우저 기능에 따라 네이티브, 끌어올리기, 가상화를 고르는 점진적 향상" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/masonry/progressive-enhancement-en.svg" alt="Progressive enhancement choosing native, pull-up, or virtual layout by browser support" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">브라우저가 지원하면 맡기고, 아니면 끌어올리기나 가상화로 처리합니다.</span>
+              <span class="en">Defer to the browser when it can, and fall back to pull-up or virtual layout otherwise.</span>
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">방식</span><span class="en">Approach</span></th>
+                  <th><span class="ko">카드 순서</span><span class="en">Card order</span></th>
+                  <th><span class="ko">빈틈</span><span class="en">Gaps</span></th>
+                  <th><span class="ko">스크롤 보정</span><span class="en">Scroll correction</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>CSS Grid</td>
+                  <td><span class="ko">왼쪽에서 오른쪽으로</span><span class="en">Left to right</span></td>
+                  <td><span class="ko">줄 아래에 남음</span><span class="en">Left under shorter cards</span></td>
+                  <td><span class="ko">해당 없음</span><span class="en">N/A</span></td>
+                </tr>
+                <tr>
+                  <td>CSS columns</td>
+                  <td><span class="ko">단을 위에서 아래로</span><span class="en">Down each column first</span></td>
+                  <td><span class="ko">없음</span><span class="en">None</span></td>
+                  <td><span class="ko">해당 없음</span><span class="en">N/A</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">끌어올리기 (기본)</span><span class="en">Pull-up (default)</span></td>
+                  <td><span class="ko">왼쪽에서 오른쪽으로 유지</span><span class="en">Left to right kept</span></td>
+                  <td><span class="ko">음수 여백으로 메움</span><span class="en">Closed with negative margins</span></td>
+                  <td><span class="ko">앵커로 보정</span><span class="en">Anchor-based</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">가상화</span><span class="en">Virtual</span></td>
+                  <td><span class="ko">가장 낮은 칸에 쌓음</span><span class="en">Onto the shortest column</span></td>
+                  <td><span class="ko">직접 계산한 위치</span><span class="en">Computed positions</span></td>
+                  <td><span class="ko">적용 안 됨</span><span class="en">Not applied</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h2>
             <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>

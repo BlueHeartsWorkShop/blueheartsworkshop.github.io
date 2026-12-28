@@ -542,6 +542,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -616,6 +688,29 @@
               Here are the problems <code>teeth-graph</code> takes on, one at a time.
             </span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>6</strong>
+              <span class="ko">패키지 (core · react · vue · svelte · wc · 3d)</span>
+              <span class="en">packages (core · react · vue · svelte · wc · 3d)</span>
+            </div>
+            <div class="stat-card">
+              <strong>32</strong>
+              <span class="ko">영구치 개수</span>
+              <span class="en">permanent teeth</span>
+            </div>
+            <div class="stat-card">
+              <strong>20</strong>
+              <span class="ko">유치(젖니) 개수</span>
+              <span class="en">primary teeth</span>
+            </div>
+            <div class="stat-card">
+              <strong>6</strong>
+              <span class="ko">테마</span>
+              <span class="en">themes</span>
+            </div>
+          </div>
 
           <h2>
             <span class="ko">같은 앞니인데 11번이기도, 8번이기도</span>
@@ -711,6 +806,15 @@
             </span>
           </p>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/teeth-graph/fdi-universal-map-ko.svg" alt="FDI 번호와 Universal 번호의 대응 지도" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/teeth-graph/fdi-universal-map-en.svg" alt="Map between FDI numbers and Universal numbers" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">FDI와 Universal 번호가 어떻게 대응되는지 한눈에 보는 지도.</span>
+              <span class="en">A one-glance map of how FDI and Universal numbers correspond.</span>
+            </figcaption>
+          </figure>
+
           <div class="code-block">
             <div class="code-header">
               <span>FDI → Universal · TypeScript (example)</span>
@@ -784,6 +888,15 @@ function fdiToUniversal(fdi: number): number {
             </span>
           </p>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/teeth-graph/architecture-ko.svg" alt="teeth-graph 패키지 구조: core를 중심으로 한 프레임워크·3D 패키지" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/teeth-graph/architecture-en.svg" alt="teeth-graph architecture: framework and 3D packages around the core" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">의존성 없는 core를 중심으로 각 프레임워크와 3D 패키지가 붙는 구조.</span>
+              <span class="en">The dependency-free core with framework and 3D packages built around it.</span>
+            </figcaption>
+          </figure>
+
           <h2>
             <span class="ko">평면 그림과 입체 치열</span>
             <span class="en">Flat drawings and a 3D arch</span>
@@ -810,6 +923,49 @@ function fdiToUniversal(fdi: number): number {
             <span class="ko">주변 화면과 분위기를 맞출 수 있도록 테마는 여섯 가지가 있습니다.</span>
             <span class="en">Six themes help the chart fit into the app around it.</span>
           </p>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/teeth-graph/theming-tokens-ko.svg" alt="테마 토큰이 차트 색상에 적용되는 방식" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/teeth-graph/theming-tokens-en.svg" alt="How theme tokens apply to the chart colors" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">테마 토큰으로 주변 화면과 분위기를 맞추는 방법.</span>
+              <span class="en">How theme tokens let the chart match the app around it.</span>
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">항목</span><span class="en">Item</span></th>
+                  <th>FDI</th>
+                  <th>Universal</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">세는 방식</span><span class="en">Counting</span></td>
+                  <td><span class="ko">구역 + 가운데에서 몇 번째</span><span class="en">Quarter + distance from the middle</span></td>
+                  <td><span class="ko">입안을 한 바퀴 돌며 차례로</span><span class="en">Sequential around the mouth</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">영구치 범위</span><span class="en">Permanent range</span></td>
+                  <td><code>11</code>–<code>48</code></td>
+                  <td><code>1</code>–<code>32</code></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">유치 범위</span><span class="en">Primary range</span></td>
+                  <td><code>51</code>–<code>85</code></td>
+                  <td><code>A</code>–<code>T</code></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">오른쪽 위 앞니</span><span class="en">Upper right central incisor</span></td>
+                  <td><code>11</code></td>
+                  <td><code>8</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h2>
             <span class="ko">마우스 없이도 고를 수 있게</span>

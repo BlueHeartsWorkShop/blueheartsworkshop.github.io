@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif">
+  <rect width="920" height="340" fill="#f8fafc" rx="14"/>
+  <text x="460" y="34" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">HSL (L=50%) vs OKLCH (L=0.72) — Perceptual Uniformity &amp; APCA/WCAG Contrast</text>
+
+  <!-- Left panel: HSL -->
+  <rect x="28" y="54" width="420" height="258" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="80" font-size="13" font-weight="700" fill="#b91c1c">HSL (Lightness = 50% fixed)</text>
+  <text x="48" y="98" font-size="11" fill="#64748b">Same numeric L, wildly different perceived brightness</text>
+
+  <rect x="48" y="114" width="118" height="72" rx="8" fill="#ffff00"/>
+  <text x="107" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Yellow H=60</text>
+  <text x="107" y="164" text-anchor="middle" font-size="10.5" fill="#334155">Y ≈ 0.93 (blinding)</text>
+
+  <rect x="178" y="114" width="118" height="72" rx="8" fill="#00ff00"/>
+  <text x="237" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Green H=120</text>
+  <text x="237" y="164" text-anchor="middle" font-size="10.5" fill="#334155">Y ≈ 0.72 (bright)</text>
+
+  <rect x="308" y="114" width="118" height="72" rx="8" fill="#0000ff"/>
+  <text x="367" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">Blue H=240</text>
+  <text x="367" y="164" text-anchor="middle" font-size="10.5" fill="#dbeafe">Y ≈ 0.07 (dark)</text>
+
+  <rect x="48" y="204" width="378" height="88" rx="8" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="64" y="228" font-size="12" font-weight="700" fill="#991b1b">Problem in UI Design Systems</text>
+  <text x="64" y="248" font-size="11.5" fill="#7f1d1d">• Swapping hue breaks text contrast (WCAG / APCA fail)</text>
+  <text x="64" y="268" font-size="11.5" fill="#7f1d1d">• Gradients pass through muddy gray midpoints</text>
+  <text x="64" y="284" font-size="11.5" fill="#7f1d1d">• Locked inside narrow sRGB gamut</text>
+
+  <!-- Right panel: OKLCH -->
+  <rect x="472" y="54" width="420" height="258" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="492" y="80" font-size="13" font-weight="700" fill="#0369a1">OKLCH (L = 0.72, C = 0.14)</text>
+  <text x="492" y="98" font-size="11" fill="#64748b">Constant perceptual lightness across every hue + Display P3</text>
+
+  <rect x="492" y="114" width="118" height="72" rx="8" fill="#bfa12c"/>
+  <text x="551" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Yellow H=95</text>
+  <text x="551" y="164" text-anchor="middle" font-size="10.5" fill="#1e293b">L = 0.72 (balanced)</text>
+
+  <rect x="622" y="114" width="118" height="72" rx="8" fill="#4cb963"/>
+  <text x="681" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Green H=145</text>
+  <text x="681" y="164" text-anchor="middle" font-size="10.5" fill="#1e293b">L = 0.72 (balanced)</text>
+
+  <rect x="752" y="114" width="118" height="72" rx="8" fill="#5aa2f8"/>
+  <text x="811" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Blue H=255</text>
+  <text x="811" y="164" text-anchor="middle" font-size="10.5" fill="#1e293b">L = 0.72 (balanced)</text>
+
+  <rect x="492" y="204" width="378" height="88" rx="8" fill="#f0f9ff" stroke="#bae6fd"/>
+  <text x="508" y="228" font-size="12" font-weight="700" fill="#0369a1">color-picker Core Architecture</text>
+  <text x="508" y="248" font-size="11.5" fill="#0c4a6e">• Internal OKLCH math with binary-search gamut mapping</text>
+  <text x="508" y="268" font-size="11.5" fill="#0c4a6e">• Real-time WCAG 2.1 + APCA Lc contrast badges</text>
+  <text x="508" y="284" font-size="11.5" fill="#0c4a6e">• Display P3 wide-gamut + EyeDropper + React/Vue/Svelte/WC</text>
+</svg>

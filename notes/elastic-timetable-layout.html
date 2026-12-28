@@ -506,6 +506,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -578,6 +650,29 @@
               Here's how I dealt with it while building <code>elastic-timetable</code>, from the beginning.
             </span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>160px</strong>
+              <span class="ko">컬럼 한 칸의 너비</span>
+              <span class="en">width of one column</span>
+            </div>
+            <div class="stat-card">
+              <strong>~35px</strong>
+              <span class="ko">같은 시간 4건일 때 쪼갠 카드 폭</span>
+              <span class="en">card width when 4 overlap and split sideways</span>
+            </div>
+            <div class="stat-card">
+              <strong>3</strong>
+              <span class="ko">9시에 3건이면 늘어나는 줄 수</span>
+              <span class="en">lines the 9:00 row grows to for 3 bookings</span>
+            </div>
+            <div class="stat-card">
+              <strong>1</strong>
+              <span class="ko">긴 예약 카드가 보이는 횟수</span>
+              <span class="en">times a long booking's card is shown</span>
+            </div>
+          </div>
 
           <h2>
             <span class="ko">캘린더에서는 멀쩡했는데</span>
@@ -710,6 +805,15 @@
             </div>
           </div>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/elastic-timetable/comparison-elastic-vs-fixed-ko.svg" alt="고정 높이 캘린더와 탄력 높이 시간표 비교" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/elastic-timetable/comparison-elastic-vs-fixed-en.svg" alt="Fixed-height calendar versus elastic-height timetable" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">옆으로 쪼개는 고정 높이 방식과 아래로 늘리는 탄력 방식의 비교.</span>
+              <span class="en">Fixed-height sideways splitting compared with elastic downward growth.</span>
+            </figcaption>
+          </figure>
+
           <h2>
             <span class="ko">칸 높이는 어떻게 정할까</span>
             <span class="en">How tall should each row be?</span>
@@ -828,6 +932,15 @@ for (const span of list) {
             </span>
           </p>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/elastic-timetable/performance-virtual-2d-ko.svg" alt="예약이 있는 칸만 계산하는 2차원 가상화" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/elastic-timetable/performance-virtual-2d-en.svg" alt="Two-dimensional virtualization that only computes cells holding bookings" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">예약이 실제로 들어온 칸만 챙기는 2차원 가상화.</span>
+              <span class="en">Two-dimensional virtualization that tracks only cells with bookings.</span>
+            </figcaption>
+          </figure>
+
           <h2>
             <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>
             <span class="en">Three things that bite you in real use</span>
@@ -867,6 +980,49 @@ for (const span of list) {
               Each framework does the drawing, so React, Vue 3, Svelte 5, and Web Components all end up with the same layout.
             </span>
           </p>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/elastic-timetable/api-core-flow-ko.svg" alt="computeLayout 코어에서 프레임워크 렌더링까지의 흐름" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/elastic-timetable/api-core-flow-en.svg" alt="Flow from the computeLayout core to framework rendering" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">computeLayout()이 좌표를 돌려주면 각 프레임워크가 그립니다.</span>
+              <span class="en">computeLayout() returns positions, and each framework draws them.</span>
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">항목</span><span class="en">Aspect</span></th>
+                  <th><span class="ko">옆으로 쪼개기</span><span class="en">Split sideways</span></th>
+                  <th><span class="ko">아래로 늘리기</span><span class="en">Grow downward</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">카드 너비</span><span class="en">Card width</span></td>
+                  <td><span class="ko">겹친 수만큼 나뉨</span><span class="en">Divided by the overlap count</span></td>
+                  <td><span class="ko">항상 칸 너비 전체</span><span class="en">Always the full column width</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">시간 줄 높이</span><span class="en">Row height</span></td>
+                  <td><span class="ko">어디든 동일</span><span class="en">Same everywhere</span></td>
+                  <td><span class="ko">가장 많이 쌓인 칸에 맞춤</span><span class="en">Fits the tallest stack</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">긴 예약</span><span class="en">Long bookings</span></td>
+                  <td><span class="ko">여러 줄에 걸쳐 그림</span><span class="en">Drawn across several rows</span></td>
+                  <td><span class="ko">카드 한 장 + 왼쪽 막대</span><span class="en">One card plus a left bar</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">계산 대상</span><span class="en">What is computed</span></td>
+                  <td><span class="ko">겹침 그룹별 폭</span><span class="en">Width per overlap group</span></td>
+                  <td><span class="ko">예약이 있는 칸만</span><span class="en">Only cells holding bookings</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <div class="callout">
             <span class="ko">

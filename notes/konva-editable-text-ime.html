@@ -506,6 +506,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -578,6 +650,29 @@
               Here's what I ran into while making <code>konva-editable-text</code>, written so you can follow along even if this is new to you.
             </span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>6</strong>
+              <span class="ko">입력창에 옮기는 변환 숫자 수</span>
+              <span class="en">transform numbers copied to the box</span>
+            </div>
+            <div class="stat-card">
+              <strong>4</strong>
+              <span class="ko">“조합 중” 판정 조건</span>
+              <span class="en">checks that mean “composing”</span>
+            </div>
+            <div class="stat-card">
+              <strong>50ms</strong>
+              <span class="ko">조합 종료 직후 키 보호 구간</span>
+              <span class="en">key guard window after composition ends</span>
+            </div>
+            <div class="stat-card">
+              <strong>3</strong>
+              <span class="ko">실제로 걸리는 함정</span>
+              <span class="en">real-world pitfalls covered</span>
+            </div>
+          </div>
 
           <h2>
             <span class="ko">캔버스는 그림판이라서</span>
@@ -672,6 +767,15 @@
               </svg>
             </div>
           </div>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/konva-editable-text/architecture-flow-ko.svg" alt="캔버스 글자, 입력창 겹치기, 캔버스 반영으로 이어지는 구조" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/konva-editable-text/architecture-flow-en.svg" alt="Architecture from canvas text to overlay textarea and back to the canvas" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">편집하는 동안만 입력창을 겹치고, 끝나면 캔버스에 다시 그립니다.</span>
+              <span class="en">The input box overlays only while editing, then the result is drawn back on the canvas.</span>
+            </figcaption>
+          </figure>
 
           <h2>
             <span class="ko">‘한’ 한 글자를 치는 동안 벌어지는 일</span>
@@ -774,6 +878,15 @@
             </span>
           </p>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/konva-editable-text/gesture-pipeline-ko.svg" alt="키 입력이 조합 가드를 거쳐 저장 또는 취소로 가는 파이프라인" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/konva-editable-text/gesture-pipeline-en.svg" alt="Pipeline from key press through the composition guard to save or cancel" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">키는 먼저 조합 가드를 통과하고, 그다음에야 저장·취소로 처리됩니다.</span>
+              <span class="en">Every key passes the composition guard first, and only then is handled as save or cancel.</span>
+            </figcaption>
+          </figure>
+
           <h2>
             <span class="ko">돌리고 확대한 글자 위에 입력창 맞추기</span>
             <span class="en">Fitting the box onto rotated, zoomed text</span>
@@ -860,6 +973,58 @@ transform:
               <span class="en"><strong>Cancelling with Esc.</strong> The box's size and position on the canvas change live as you type, so restoring the text alone isn't enough. Content, position, size, and visibility are noted when editing starts and restored together.</span>
             </li>
           </ul>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/konva-editable-text/rotation-center-lock-ko.svg" alt="돌아간 글자가 길어져도 가운데를 고정하는 방식" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/konva-editable-text/rotation-center-lock-en.svg" alt="Keeping the center fixed when rotated text grows longer" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">크기를 잰 뒤 왼쪽 위 좌표를 다시 계산해 가운데를 제자리에 둡니다.</span>
+              <span class="en">After measuring, the top-left position is recalculated so the center stays put.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/konva-editable-text/bounds-clamping-ko.svg" alt="휴대폰 키보드가 올라올 때 입력창을 보이는 영역 안으로 밀어 올리는 모습" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/konva-editable-text/bounds-clamping-en.svg" alt="Nudging the input box back into the visible area when the phone keyboard opens" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">visualViewport 안쪽으로 입력창을 밀어 키보드에 가려지지 않게 합니다.</span>
+              <span class="en">The box is clamped inside the visualViewport so the keyboard never hides it.</span>
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">상황</span><span class="en">Situation</span></th>
+                  <th><span class="ko">대충 겹칠 때</span><span class="en">Naive overlay</span></th>
+                  <th><span class="ko">이 라이브러리</span><span class="en">This library</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">조합 중 Enter</span><span class="en">Enter while composing</span></td>
+                  <td><span class="ko">글자가 중복되거나 먼저 닫힘</span><span class="en">Duplicated character or early close</span></td>
+                  <td><span class="ko">조합 가드가 입력기에 맡김</span><span class="en">Guard leaves it to the IME</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">돌리고 확대한 글자</span><span class="en">Rotated, zoomed text</span></td>
+                  <td><span class="ko">입력창이 어긋남</span><span class="en">Box drifts out of place</span></td>
+                  <td><span class="ko">변환 행렬을 CSS로 복사</span><span class="en">Transform matrix copied to CSS</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">돌아간 글자가 길어질 때</span><span class="en">Rotated text growing</span></td>
+                  <td><span class="ko">가운데가 밀려남</span><span class="en">Visible center drifts</span></td>
+                  <td><span class="ko">가운데 고정으로 좌표 재계산</span><span class="en">Position recalculated to lock the center</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">Esc 취소</span><span class="en">Cancel with Esc</span></td>
+                  <td><span class="ko">글자만 되돌림</span><span class="en">Only the text is restored</span></td>
+                  <td><span class="ko">내용·위치·크기·보임 여부 복원</span><span class="en">Content, position, size, visibility restored</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h2>
             <span class="ko">마무리</span>

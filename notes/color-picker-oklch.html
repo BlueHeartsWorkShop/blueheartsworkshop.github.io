@@ -506,6 +506,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -578,6 +650,29 @@
               Your eyes are fine. That number just counts differently from how you see. Here is what I sorted out while building <code>color-picker</code>.
             </span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>50%</strong>
+              <span class="ko">노랑·파랑 모두 똑같은 HSL 밝기 값</span>
+              <span class="en">same HSL lightness for yellow and blue</span>
+            </div>
+            <div class="stat-card">
+              <strong>0.97 / 0.45</strong>
+              <span class="ko">노랑 / 파랑의 OKLCH L</span>
+              <span class="en">OKLCH L of yellow / blue</span>
+            </div>
+            <div class="stat-card">
+              <strong>4.5 : 1</strong>
+              <span class="ko">WCAG AA 본문 대비 기준</span>
+              <span class="en">WCAG AA body-text contrast</span>
+            </div>
+            <div class="stat-card">
+              <strong>20</strong>
+              <span class="ko">React·Vue·Svelte 컴포넌트 수</span>
+              <span class="en">components in React, Vue, Svelte</span>
+            </div>
+          </div>
 
           <h2>
             <span class="ko">“밝기 50%”인데 왜 하나도 안 비슷할까</span>
@@ -689,6 +784,14 @@
               </svg>
             </div>
           </div>
+
+          <figure class="note-figure">
+            <img src="../assets/notes/color-picker/oklch-vs-hsl-perceptual.svg" alt="HSL과 OKLCH에서 같은 밝기 값이 눈에 보이는 밝기로 이어지는지 비교 / Comparison of how equal lightness values look in HSL versus OKLCH" loading="lazy" />
+            <figcaption>
+              <span class="ko">HSL은 같은 L이어도 눈에 보이는 밝기가 제각각이고, OKLCH는 L이 같으면 비슷하게 밝아 보입니다.</span>
+              <span class="en">In HSL, equal L can look very different; in OKLCH, equal L looks about equally bright.</span>
+            </figcaption>
+          </figure>
 
           <h2>
             <span class="ko">OKLCH로 바꾸고, 화면이 못 내는 색은 맞춰 주기</span>
@@ -827,6 +930,35 @@ return Math.round(output * 10000) / 100;</code></pre>
               When the WCAG ratio falls short, <code>findNearestAccessibleColor()</code> suggests another color: it keeps the hue, nudges OKLCH lightness up and down to find the closest passing one, and lowers chroma in steps only if it has to.
             </span>
           </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">항목</span><span class="en">Item</span></th>
+                  <th>HSL</th>
+                  <th>OKLCH</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">밝기 계산</span><span class="en">Lightness</span></td>
+                  <td><span class="ko">R·G·B 중 최댓값과 최솟값의 평균</span><span class="en">Average of the largest and smallest of R, G, B</span></td>
+                  <td><span class="ko">사람 눈이 느끼는 밝기에 맞춤</span><span class="en">Follows perceived brightness</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">노랑 · 파랑</span><span class="en">Yellow · blue</span></td>
+                  <td><span class="ko">둘 다 50%인데 밝기 차가 큼</span><span class="en">Both 50%, yet very different looks</span></td>
+                  <td><span class="ko">L 약 0.97 / 0.45로 차이가 숫자에 드러남</span><span class="en">L about 0.97 / 0.45, the gap shows in the numbers</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">흰 글씨 WCAG 대비</span><span class="en">White-text WCAG contrast</span></td>
+                  <td><span class="ko">1.07:1 ~ 8.59:1로 들쫑날쫑</span><span class="en">Ranges from 1.07:1 to 8.59:1</span></td>
+                  <td><span class="ko">L 0.55이면 약 5:1 안팔</span><span class="en">Around 5:1 at L 0.55</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h2>
             <span class="ko">실제로 써 보면 꼭 걸리는 세 가지</span>

@@ -506,6 +506,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -572,6 +644,29 @@
             <span class="ko">처음엔 JavaScript의 <code>Date</code> 하나면 끝날 줄 알았어요. 그런데 미국에서 서머타임이 시작되는 날에는 새벽 2시가 통째로 사라지고, 아랍어 화면에서는 달력이 오른쪽에서 왼쪽으로 흐르고, 태국에서는 2026년이 2569년입니다. <strong>날짜를 고르는 작은 칸 하나</strong>를 만들며 배운 것들을 적어봅니다.</span>
             <span class="en">I thought JavaScript's <code>Date</code> would be all I needed. Then I learned that 2 a.m. simply doesn't exist on the day US daylight saving time begins, that calendars run right to left in Arabic, and that in Thailand 2026 is the year 2569. Here's what <strong>one small date field</strong> taught me.</span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>15</strong>
+              <span class="ko">지원 역법(calendar 옵션)</span>
+              <span class="en">supported calendar systems</span>
+            </div>
+            <div class="stat-card">
+              <strong>3</strong>
+              <span class="ko">순간 · 타임존 · 달력, 나눠야 할 질문</span>
+              <span class="en">questions to separate: instant, zone, calendar</span>
+            </div>
+            <div class="stat-card">
+              <strong>12:00</strong>
+              <span class="ko">날짜 표시에 쓰는 UTC 정오</span>
+              <span class="en">UTC noon used to format a day</span>
+            </div>
+            <div class="stat-card">
+              <strong>2569</strong>
+              <span class="ko">태국 불기로 2026년</span>
+              <span class="en">2026 in the Thai Buddhist calendar</span>
+            </div>
+          </div>
 
           <h2>
             <span class="ko">날짜 선택기 하나가 생각보다 거대한 이유</span>
@@ -661,6 +756,14 @@
             <span class="ko">밖으로 주고받는 값은 그냥 <code>Date</code>입니다. 화면에 그릴 때만 “그 지역 벽에 걸린 시계에는 뭐라고 적혀 있나”로 바꾸고, 그 날짜를 원하는 달력으로 다시 셉니다.</span>
             <span class="en">What goes in and out is still a plain <code>Date</code>. Only for drawing is it turned into “what does the clock on the wall over there say?”, and that day is then counted on whichever calendar you chose.</span>
           </p>
+
+          <figure class="note-figure">
+            <img src="../assets/notes/date-time-picker/calendar-systems-pipeline.svg" alt="순간(Date), 타임존, 달력 체계를 차례로 거치는 날짜 변환 파이프라인 / Date conversion pipeline passing through instant (Date), time zone, and calendar system" loading="lazy" />
+            <figcaption>
+              <span class="ko">하나의 순간을 타임존의 벽시계로 읽고, 원하는 역법으로 다시 세는 흐름.</span>
+              <span class="en">One instant, read on a time zone's wall clock, then counted on the chosen calendar.</span>
+            </figcaption>
+          </figure>
 
           <h2>
             <span class="ko">15개 달력과 날짜 칸 계산</span>
@@ -860,6 +963,35 @@ const steps: Record&lt;string, number&gt; = {
               <span class="en"><strong>The Hebrew leap month.</strong> A leap year has two months of Adar (I and II), a common year just one. Move from a leap-year Adar to a common year and there's no month with the same name, so it lands on that year's Adar.</span>
             </li>
           </ul>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">질문</span><span class="en">Question</span></th>
+                  <th><span class="ko">담당</span><span class="en">Handled by</span></th>
+                  <th><span class="ko">예시</span><span class="en">Example</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">어느 순간인가</span><span class="en">Which instant</span></td>
+                  <td><code>Date</code></td>
+                  <td><span class="ko">지구 어디서나 같은 한 순간</span><span class="en">One instant, the same everywhere</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">어느 지역 시계로 읽는가</span><span class="en">Read on whose clock</span></td>
+                  <td><span class="ko">타임존</span><span class="en">Time zone</span></td>
+                  <td><span class="ko">서머타임 때 02:30은 03:30으로</span><span class="en">02:30 becomes 03:30 when clocks jump</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">어느 달력으로 세는가</span><span class="en">Counted on which calendar</span></td>
+                  <td><code>calendar</code> / <code>Intl</code></td>
+                  <td><span class="ko">불기로는 2026년이 2569년</span><span class="en">2026 is 2569 in the Buddhist calendar</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h2>
             <span class="ko">React, Vue, Svelte, Web Components</span>
