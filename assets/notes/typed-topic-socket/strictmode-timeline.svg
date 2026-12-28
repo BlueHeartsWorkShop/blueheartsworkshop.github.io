@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img" font-family="system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif">
+  <title>React StrictMode Double-Mount Timeline</title>
+  <desc>Two parallel timelines of Mount 1, Unmount 1, Remount 2 within about 1ms. The naive synchronous disconnect kills the socket and forces a reconnect. The mount-counted microtask deferred disconnect keeps the socket live.</desc>
+  <defs>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+      .h { font-size: 22px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 13px; fill: #64748b; }
+      .lbl { font-size: 12px; fill: #0f172a; }
+      .mut { font-size: 11px; fill: #64748b; }
+      .sec { font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+    </style>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+    <marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="460" rx="20" fill="#f8fafc"/>
+  <rect x="0.5" y="0.5" width="959" height="459" rx="20" fill="none" stroke="#e2e8f0"/>
+  <path d="M20,0 H940 A20,20 0 0 1 960,20 V24 H0 V20 A20,20 0 0 1 20,0 z" fill="#7c3aed"/>
+  <rect x="0" y="20" width="960" height="4" fill="#7c3aed"/>
+  <text x="32" y="56" class="h">React StrictMode Double-Mount Timeline</text>
+  <text x="32" y="76" class="sub">Mount 1 → Unmount 1 → Remount 2 happen within ~1 ms in development. Same events, very different outcomes.</text>
+
+  <!-- shared time ticks -->
+  <g class="mut" text-anchor="middle">
+    <text x="210" y="100">t = 0</text><text x="470" y="100">t ≈ 0.3 ms</text><text x="730" y="100">t ≈ 0.9 ms</text>
+  </g>
+
+  <!-- Top lane naive -->
+  <rect x="24" y="108" width="912" height="156" rx="12" fill="#fef2f2" stroke="#fecaca"/>
+  <text x="40" y="128" class="sec" fill="#dc2626">NAIVE  ·  synchronous disconnect in cleanup</text>
+  <line x1="60" y1="172" x2="920" y2="172" stroke="#64748b" stroke-width="2" marker-end="url(#am)"/>
+  <g>
+    <circle cx="210" cy="172" r="9" fill="#2563eb"/><circle cx="470" cy="172" r="9" fill="#dc2626"/><circle cx="730" cy="172" r="9" fill="#7c3aed"/>
+  </g>
+  <g class="lbl" text-anchor="middle" font-weight="700">
+    <text x="210" y="154">Mount 1</text><text x="470" y="154">Unmount 1</text><text x="730" y="154">Remount 2</text>
+  </g>
+  <!-- socket bar -->
+  <text x="40" y="214" class="lbl">socket</text>
+  <rect x="210" y="202" width="260" height="18" rx="9" fill="#0f766e"/>
+  <text x="340" y="215" text-anchor="middle" font-size="11" fill="#ffffff" class="mono">OPEN</text>
+  <rect x="470" y="202" width="260" height="18" rx="9" fill="#dc2626" opacity="0.35" stroke="#dc2626" stroke-dasharray="4 3"/>
+  <text x="600" y="215" text-anchor="middle" font-size="11" fill="#dc2626" class="mono">CLOSED</text>
+  <rect x="730" y="202" width="170" height="18" rx="9" fill="#d97706" opacity="0.85"/>
+  <text x="815" y="215" text-anchor="middle" font-size="11" fill="#ffffff" class="mono">CONNECTING…</text>
+  <g font-size="11" fill="#dc2626" font-weight="700">
+    <text x="478" y="240">✗ ws.close() — kills socket</text>
+    <text x="640" y="240">✗ in-flight frames dropped</text>
+    <text x="742" y="256">✗ forced reconnect + resubscribe</text>
+  </g>
+
+  <!-- Bottom lane safe -->
+  <rect x="24" y="276" width="912" height="168" rx="12" fill="#f0fdfa" stroke="#99f6e4"/>
+  <text x="40" y="296" class="sec" fill="#0f766e">MOUNT-COUNTED  ·  microtask-deferred disconnect</text>
+  <line x1="60" y1="336" x2="920" y2="336" stroke="#64748b" stroke-width="2" marker-end="url(#am)"/>
+  <g>
+    <circle cx="210" cy="336" r="9" fill="#2563eb"/><circle cx="470" cy="336" r="9" fill="#d97706"/><circle cx="730" cy="336" r="9" fill="#7c3aed"/>
+  </g>
+  <g class="lbl" text-anchor="middle" font-weight="700">
+    <text x="210" y="318">Mount 1</text><text x="470" y="318">Unmount 1</text><text x="730" y="318">Remount 2</text>
+  </g>
+  <g class="mono" font-size="11" text-anchor="middle" fill="#0f172a">
+    <rect x="160" y="350" width="100" height="20" rx="5" fill="#ffffff" stroke="#bfdbfe"/><text x="210" y="364">mountCount 0→1</text>
+    <rect x="410" y="350" width="120" height="20" rx="5" fill="#ffffff" stroke="#fde68a"/><text x="470" y="364">mountCount 1→0</text>
+    <rect x="680" y="350" width="100" height="20" rx="5" fill="#ffffff" stroke="#ddd6fe"/><text x="730" y="364">mountCount 0→1</text>
+  </g>
+  <!-- microtask -->
+  <rect x="480" y="378" width="270" height="22" rx="6" fill="#fffbeb" stroke="#d97706" stroke-dasharray="4 3"/>
+  <text x="615" y="393" text-anchor="middle" class="mono" font-size="11" fill="#d97706">queueMicrotask(() =&gt; count === 0 &amp;&amp; close())</text>
+  <line x1="470" y1="346" x2="480" y2="378" stroke="#d97706" stroke-width="1.5" marker-end="url(#am)"/>
+  <text x="770" y="393" class="mut" font-weight="700">runs later → count is 1 → no-op</text>
+  <!-- live socket bar -->
+  <text x="40" y="412" class="lbl">socket</text>
+  <rect x="210" y="404" width="690" height="16" rx="8" fill="#0f766e"/>
+  <text x="555" y="416" text-anchor="middle" font-size="11" fill="#ffffff" class="mono">OPEN — uninterrupted, zero dropped frames</text>
+  <text x="40" y="436" class="mut">✓ Remount bumps the count before the microtask runs, so the pending disconnect cancels itself.</text>
+</svg>

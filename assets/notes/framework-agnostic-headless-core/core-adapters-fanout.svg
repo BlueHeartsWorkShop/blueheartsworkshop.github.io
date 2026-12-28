@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img">
+  <title>One Zero-Dependency Headless Core → 4 Thin Adapters</title>
+  <desc>A pure TypeScript core with zero runtime dependencies exposes subscribe, getSnapshot and dispose, and fans out to four thin adapters: React, Vue 3, Svelte 5 and Web Components. A bottom strip lists libraries using this pattern.</desc>
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+    <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <marker id="aTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f766e"/></marker>
+    <marker id="aAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d97706"/></marker>
+    <marker id="aPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/></marker>
+    <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#0f766e"/></linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="460" rx="20" fill="#f8fafc"/>
+  <rect x="0.5" y="0.5" width="959" height="459" rx="20" fill="none" stroke="#e2e8f0"/>
+  <path d="M20,0 H940 A20,20 0 0 1 960,20 V24 H0 V20 A20,20 0 0 1 20,0 z" fill="#2563eb"/>
+  <rect x="320" y="0" width="160" height="4" fill="#0f766e"/>
+  <rect x="480" y="0" width="160" height="4" fill="#7c3aed"/>
+
+  <text x="40" y="58" font-size="24" font-weight="800" fill="#0f172a">One Zero-Dependency Headless Core → 4 Thin Adapters</text>
+  <text x="40" y="82" font-size="13" fill="#64748b">Write state, math, layout and protocol once; each framework only needs a tiny binding layer.</text>
+
+  <!-- Hero -->
+  <rect x="40" y="108" width="290" height="270" rx="16" fill="url(#heroGrad)"/>
+  <rect x="40" y="108" width="290" height="270" rx="16" fill="none" stroke="#0f172a" stroke-opacity="0.15"/>
+  <circle cx="72" cy="140" r="14" fill="#ffffff" fill-opacity="0.2"/>
+  <path d="M66,140 L71,145 L79,135" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="96" y="137" font-size="17" font-weight="800" fill="#ffffff">Pure TypeScript Core</text>
+  <text x="96" y="154" font-size="12" fill="#dbeafe">0 runtime deps · no DOM · no framework</text>
+
+  <rect x="58" y="172" width="254" height="86" rx="10" fill="#ffffff" fill-opacity="0.14"/>
+  <g font-size="12" fill="#ffffff" font-weight="700">
+    <rect x="70" y="184" width="108" height="26" rx="13" fill="#ffffff" fill-opacity="0.2"/><text x="124" y="201" text-anchor="middle">state</text>
+    <rect x="190" y="184" width="108" height="26" rx="13" fill="#ffffff" fill-opacity="0.2"/><text x="244" y="201" text-anchor="middle">math</text>
+    <rect x="70" y="218" width="108" height="26" rx="13" fill="#ffffff" fill-opacity="0.2"/><text x="124" y="235" text-anchor="middle">layout</text>
+    <rect x="190" y="218" width="108" height="26" rx="13" fill="#ffffff" fill-opacity="0.2"/><text x="244" y="235" text-anchor="middle">protocol</text>
+  </g>
+
+  <text x="58" y="282" font-size="11" font-weight="700" fill="#bfdbfe" letter-spacing="1">PUBLIC CONTRACT</text>
+  <g class="mono" font-size="13" fill="#ffffff">
+    <rect x="58" y="292" width="254" height="24" rx="6" fill="#0f172a" fill-opacity="0.35"/><text class="mono" x="70" y="309">subscribe(listener)</text>
+    <rect x="58" y="321" width="254" height="24" rx="6" fill="#0f172a" fill-opacity="0.35"/><text class="mono" x="70" y="338">getSnapshot()</text>
+    <rect x="58" y="350" width="254" height="22" rx="6" fill="#0f172a" fill-opacity="0.35"/><text class="mono" x="70" y="366">dispose()</text>
+  </g>
+
+  <!-- Fan-out arrows -->
+  <g fill="none" stroke-width="2.5" stroke-linecap="round">
+    <path d="M330,243 C440,243 450,131 552,131" stroke="#2563eb" marker-end="url(#aBlue)"/>
+    <path d="M330,243 C440,243 450,203 552,203" stroke="#0f766e" marker-end="url(#aTeal)"/>
+    <path d="M330,243 C440,243 450,275 552,275" stroke="#d97706" marker-end="url(#aAmber)"/>
+    <path d="M330,243 C440,243 450,347 552,347" stroke="#7c3aed" marker-end="url(#aPurple)"/>
+  </g>
+  <circle cx="330" cy="243" r="6" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <text x="440" y="244" font-size="11" font-weight="700" fill="#64748b" text-anchor="middle">thin bindings</text>
+
+  <!-- Adapter cards -->
+  <rect x="560" y="100" width="360" height="62" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <rect x="560" y="100" width="8" height="62" rx="4" fill="#2563eb"/>
+  <text x="582" y="124" font-size="15" font-weight="800" fill="#1d4ed8">React</text>
+  <text class="mono" x="582" y="144" font-size="12" fill="#0f172a">useSyncExternalStore</text>
+  <text x="582" y="157" font-size="11" fill="#64748b">+ StrictMode microtask cleanup</text>
+
+  <rect x="560" y="172" width="360" height="62" rx="12" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+  <rect x="560" y="172" width="8" height="62" rx="4" fill="#0f766e"/>
+  <text x="582" y="196" font-size="15" font-weight="800" fill="#0f766e">Vue 3</text>
+  <text class="mono" x="582" y="216" font-size="12" fill="#0f172a">onBeforeMount</text>
+  <text x="582" y="229" font-size="11" fill="#64748b">SSR deferral + effectScope guard</text>
+
+  <rect x="560" y="244" width="360" height="62" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <rect x="560" y="244" width="8" height="62" rx="4" fill="#d97706"/>
+  <text x="582" y="268" font-size="15" font-weight="800" fill="#b45309">Svelte 5</text>
+  <text class="mono" x="582" y="288" font-size="12" fill="#0f172a">Store adapter</text>
+  <text x="582" y="301" font-size="11" fill="#64748b">+ error cleanup path</text>
+
+  <rect x="560" y="316" width="360" height="62" rx="12" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+  <rect x="560" y="316" width="8" height="62" rx="4" fill="#7c3aed"/>
+  <text x="582" y="340" font-size="15" font-weight="800" fill="#6d28d9">Web Components</text>
+  <text class="mono" x="582" y="360" font-size="12" fill="#0f172a">Custom Elements wrapper</text>
+  <text x="582" y="373" font-size="11" fill="#64748b">connectedCallback / disconnectedCallback</text>
+
+  <!-- Pill strip -->
+  <text x="44" y="398" font-size="11" font-weight="700" fill="#64748b" letter-spacing="1">LIBRARIES USING THIS PATTERN</text>
+  <g class="mono" font-size="11" font-weight="600" text-anchor="middle">
+    <rect x="44" y="408" width="132" height="28" rx="14" fill="#eff6ff" stroke="#2563eb"/><text class="mono" x="110" y="426" fill="#1d4ed8">elastic-timetable</text>
+    <rect x="186" y="408" width="126" height="28" rx="14" fill="#f0fdfa" stroke="#0f766e"/><text class="mono" x="249" y="426" fill="#0f766e">date-time-picker</text>
+    <rect x="322" y="408" width="100" height="28" rx="14" fill="#f5f3ff" stroke="#7c3aed"/><text class="mono" x="372" y="426" fill="#6d28d9">color-picker</text>
+    <rect x="432" y="408" width="75" height="28" rx="14" fill="#fffbeb" stroke="#d97706"/><text class="mono" x="469" y="426" fill="#b45309">masonry</text>
+    <rect x="517" y="408" width="94" height="28" rx="14" fill="#fef2f2" stroke="#dc2626"/><text class="mono" x="564" y="426" fill="#dc2626">teeth-graph</text>
+    <rect x="621" y="408" width="145" height="28" rx="14" fill="#eff6ff" stroke="#2563eb"/><text class="mono" x="693" y="426" fill="#1d4ed8">editor-command-core</text>
+    <rect x="776" y="408" width="140" height="28" rx="14" fill="#f0fdfa" stroke="#0f766e"/><text class="mono" x="846" y="426" fill="#0f766e">typed-topic-socket</text>
+  </g>
+</svg>

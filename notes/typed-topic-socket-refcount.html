@@ -542,6 +542,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -614,6 +686,29 @@
               <code>typed-topic-socket</code> fixes this by counting listeners per topic. Here is what we polished in v0.1.1–0.1.2, step by step.
             </span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>1</strong>
+              <span class="ko">참조 카운팅</span>
+              <span class="en">ref-counted</span>
+            </div>
+            <div class="stat-card">
+              <strong>0</strong>
+              <span class="ko">런타임 의존성</span>
+              <span class="en">zero runtime deps</span>
+            </div>
+            <div class="stat-card">
+              <strong>4</strong>
+              <span class="ko">진입점</span>
+              <span class="en">entry points</span>
+            </div>
+            <div class="stat-card">
+              <strong>Node 20</strong>
+              <span class="ko">에러 리스너</span>
+              <span class="en">error listener</span>
+            </div>
+          </div>
 
           <h2>
             <span class="ko">토픽마다 구독자를 센다</span>
@@ -697,6 +792,15 @@
               </svg>
             </div>
           </div>
+
+            <figure class="note-figure">
+              <div class="ko"><img src="../assets/notes/typed-topic-socket/refcount-fanout.svg" alt="토픽별 참조 카운팅으로 중복 구독 방지" loading="lazy" /></div>
+              <div class="en"><img src="../assets/notes/typed-topic-socket/refcount-fanout.svg" alt="Ref-counted topic subscriptions prevent duplicate listeners" loading="lazy" /></div>
+              <figcaption>
+                <span class="ko">토픽별 구독자 수 카운팅</span>
+                <span class="en">Per-topic listener counting</span>
+              </figcaption>
+            </figure>
 
           <div class="code-block">
             <div class="code-header">
@@ -838,6 +942,15 @@ const socket = createTopicSocket({
             </div>
           </div>
 
+            <figure class="note-figure">
+              <div class="ko"><img src="../assets/notes/typed-topic-socket/strictmode-timeline.svg" alt="React StrictMode 마운트 카운팅으로 한 번만 연결" loading="lazy" /></div>
+              <div class="en"><img src="../assets/notes/typed-topic-socket/strictmode-timeline.svg" alt="React StrictMode: count mounts, defer disconnect" loading="lazy" /></div>
+              <figcaption>
+                <span class="ko">React StrictMode 마운트 카운팅</span>
+                <span class="en">React StrictMode mount counting</span>
+              </figcaption>
+            </figure>
+
           <h2>
             <span class="ko">URL이 바뀌면 소켓도 새로, 낡은 메시지는 흘려보내지 않는다</span>
             <span class="en">New URL, new socket, no stale forwarding</span>
@@ -869,6 +982,40 @@ function OrderStatus({ id }: { id: number }) {
   const msg = useTopic("orders:" + id);
   return &lt;span&gt;{msg?.status ?? "…"}&lt;/span&gt;;
 }</code></pre>
+          </div>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">상황</span><span class="en">Situation</span></th>
+                  <th><span class="ko">처리 방식</span><span class="en">Handling</span></th>
+                  <th><span class="ko">서버 프레임</span><span class="en">Server frame</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">첫 리스너 등록</span><span class="en">First listener added</span></td>
+                  <td><span class="ko">카운트 0 → 1, subscribe 전송</span><span class="en">Count 0 → 1, send subscribe</span></td>
+                  <td>subscribe ×1</td>
+                </tr>
+                <tr>
+                  <td><span class="ko">추가 리스너 등록·해제</span><span class="en">Extra listeners come and go</span></td>
+                  <td><span class="ko">카운트만 증감</span><span class="en">Only the count changes</span></td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <td><span class="ko">마지막 리스너 해제</span><span class="en">Last listener removed</span></td>
+                  <td><span class="ko">카운트 1 → 0, unsubscribe 전송</span><span class="en">Count 1 → 0, send unsubscribe</span></td>
+                  <td>unsubscribe ×1</td>
+                </tr>
+                <tr>
+                  <td><span class="ko">StrictMode 재마운트</span><span class="en">StrictMode remount</span></td>
+                  <td><span class="ko">해제를 마이크로태스크로 미룸</span><span class="en">Disconnect deferred to a microtask</span></td>
+                  <td>0</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="callout">

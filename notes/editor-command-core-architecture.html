@@ -543,6 +543,92 @@
         text-decoration: underline;
       }
     </style>
+
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+      }
+
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
+    </style>
   </head>
   <body data-lang="ko">
     <header class="navbar">
@@ -612,6 +698,63 @@
               editor-command-core is a zero-dependency lightweight core that solves nested transaction rollback propagation, AggregateError handling, savedCursor integrity, macOS Alt dead-key code fallback, and ArrayBufferView freeze safety.
             </span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card"><strong>0</strong><span class="ko">코어 런타임 의존성</span><span class="en">core runtime deps</span></div>
+            <div class="stat-card"><strong>4</strong><span class="ko">대상 프레임워크</span><span class="en">target frameworks</span></div>
+            <div class="stat-card"><strong>7+</strong><span class="ko">패턴 적용 저장소</span><span class="en">repos using the pattern</span></div>
+            <div class="stat-card"><strong>1</strong><span class="ko">공유 테스트 스위트</span><span class="en">shared test suite</span></div>
+          </div>
+
+          <figure class="note-figure">
+            <img src="../assets/notes/editor-command-core/architecture-pipeline.svg" alt="Priority command queue and architecture pipeline" loading="lazy" />
+            <figcaption>
+              <span class="ko">우선순위 커맨드 큐와 아키텍처 파이프라인.</span>
+              <span class="en">Priority command queue and architecture pipeline.</span>
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">설계 선택</span><span class="en">Design Choice</span></th>
+                  <th><span class="ko">트레이드오프</span><span class="en">Tradeoff</span></th>
+                  <th><span class="ko">해결책</span><span class="en">Resolution</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>제로 의존성</td>
+                  <td><span class="ko">프레임워크 기능 직접 사용 불가</span><span class="en">No direct framework features</span></td>
+                  <td><span class="ko">얇은 어댑터로 각 프레임워크에 연결</span><span class="en">Thin adapters wire to each framework</span></td>
+                </tr>
+                <tr>
+                  <td>우선순위 큐</td>
+                  <td><span class="ko">Abort 신호 처리 수동 조율 필요</span><span class="en">Manual abort signal coordination needed</span></td>
+                  <td><span class="ko">핸들러에서 abort 전 reject</span><span class="en">Reject before abort to prevent polyfill hang</span></td>
+                </tr>
+                <tr>
+                  <td>트랜잭션 롤백</td>
+                  <td>AggregateError 전파로 커밋 차단</td>
+                  <td>롤백 시 corrupted state 비허용</td>
+                  <td>Enclosing tx가 corrupted commit 불가</td>
+                </tr>
+                <tr>
+                  <td>PDA 툴스택</td>
+                  <td>일시적 푸시·풀 필요성</td>
+                  <td>Object.hasOwn로 프로토 충돌 회피</td>
+                  <td>physical code로 dead-key 폴백</td>
+                </tr>
+                <tr>
+                  <td>ArrayBufferView</td>
+                  <td>freeze 시 TypeError 발생</td>
+                  <td>Object.freeze 스킵, 읽기전용 랩핑</td>
+                  <td>명시적 freeze 권장 시점 제공</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h2>
             <span class="ko">우선순위 커맨드 큐</span>
@@ -736,6 +879,14 @@
             </span>
           </p>
 
+          <figure class="note-figure">
+            <img src="../assets/notes/editor-command-core/nested-tx-rollback.svg" alt="Nested transaction rollback propagation with AggregateError" loading="lazy" />
+            <figcaption>
+              <span class="ko">중첩 트랜잭션 롤백 실패를 AggregateError와 함께 전파.</span>
+              <span class="en">Propagate nested transaction rollback failures with AggregateError.</span>
+            </figcaption>
+          </figure>
+
           <div class="code-block">
             <div class="code-header">
               <span>트랜잭션 히스토리 · TypeScript (example)</span>
@@ -826,6 +977,14 @@ class HistoryManager {
               ToolsetManager temporarily pushes/pops tools (e.g., holding Space for pan). It uses Object.hasOwn for transition map lookups to avoid Object.prototype collisions. macOS Alt dead-key shortcut fallback uses physical code. Synthetic keyboard events work without event.key. canActivate guards are serialized via run(). Lifecycle hooks are aborted after dispose().
             </span>
           </p>
+
+          <figure class="note-figure">
+            <img src="../assets/notes/editor-command-core/pda-tool-stack.svg" alt="PDA toolstack push/pop with temporary tool management" loading="lazy" />
+            <figcaption>
+              <span class="ko">PDA 툴스택 매니저의 일시적 푸시·풀.</span>
+              <span class="en">PDA toolset manager temporary push/pop.</span>
+            </figcaption>
+          </figure>
 
           <div class="diagram-grid" aria-label="PDA tool stack push/pop diagram">
             <div class="diagram-card">

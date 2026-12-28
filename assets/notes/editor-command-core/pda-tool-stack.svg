@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img">
+<title>PDA / FSM Toolset Stack &amp; Input Safety</title>
+<desc>Tool stack states: Select is base, holding Space pushes Pan with onSuspend and onActivate, releasing Space pops Pan and calls onResume on Select. Bottom strip shows Object.hasOwn lookup and macOS Alt dead-key fallback to event.code.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f172a"/></marker>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Apple SD Gothic Neo','Noto Sans KR',sans-serif}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}</style>
+</defs>
+<rect x="0" y="0" width="960" height="460" rx="20" fill="#f8fafc"/>
+<rect x="0.5" y="0.5" width="959" height="459" rx="20" fill="none" stroke="#e2e8f0"/>
+<path d="M20,0 H940 A20,20 0 0 1 960,20 V24 H0 V20 A20,20 0 0 1 20,0 z" fill="#7c3aed"/>
+<text x="40" y="62" font-size="26" font-weight="700" fill="#0f172a">PDA / FSM Toolset Stack &amp; Input Safety</text>
+<text x="40" y="86" font-size="14" fill="#64748b">Temporary tools push onto a stack and hand control back on release</text>
+
+<text x="150" y="118" font-size="13" font-weight="700" text-anchor="middle" fill="#64748b">1. Initial</text>
+<text x="480" y="118" font-size="13" font-weight="700" text-anchor="middle" fill="#64748b">2. Hold Space → push</text>
+<text x="810" y="118" font-size="13" font-weight="700" text-anchor="middle" fill="#64748b">3. Release Space → pop</text>
+
+<rect x="60" y="270" width="180" height="46" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="150" y="299" font-size="15" font-weight="700" text-anchor="middle" fill="#2563eb" class="mono">Select</text>
+<text x="150" y="338" font-size="11" text-anchor="middle" fill="#64748b">base / active</text>
+
+<rect x="390" y="270" width="180" height="46" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 3"/><text x="480" y="293" font-size="15" font-weight="700" text-anchor="middle" fill="#2563eb" class="mono">Select</text><text x="480" y="308" font-size="11" text-anchor="middle" fill="#64748b" class="mono">onSuspend()</text>
+<rect x="390" y="216" width="180" height="46" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/><text x="480" y="239" font-size="15" font-weight="700" text-anchor="middle" fill="#7c3aed" class="mono">Pan</text><text x="480" y="254" font-size="11" text-anchor="middle" fill="#64748b" class="mono">onActivate()</text>
+<text x="480" y="338" font-size="11" text-anchor="middle" fill="#64748b">top = Pan</text>
+
+<rect x="720" y="270" width="180" height="46" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="810" y="293" font-size="15" font-weight="700" text-anchor="middle" fill="#2563eb" class="mono">Select</text><text x="810" y="308" font-size="11" text-anchor="middle" fill="#0f766e" class="mono">onResume()</text>
+<rect x="720" y="216" width="180" height="46" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3"/><text x="810" y="244" font-size="15" text-anchor="middle" fill="#dc2626" class="mono">Pan (popped)</text>
+<path d="M810,200 V170" stroke="#dc2626" stroke-width="2" marker-end="url(#a)"/>
+<text x="810" y="338" font-size="11" text-anchor="middle" fill="#64748b">top = Select</text>
+
+<path d="M250,255 H380" stroke="#0f172a" stroke-width="2.5" marker-end="url(#a)"/><text x="315" y="190" font-size="0"> </text>
+<rect x="262" y="198" width="106" height="24" rx="12" fill="#fffbeb" stroke="#d97706"/><text x="315" y="214" font-size="12" font-weight="700" text-anchor="middle" fill="#d97706" class="mono">keydown Space</text>
+<path d="M580,255 H710" stroke="#0f172a" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="592" y="198" width="106" height="24" rx="12" fill="#fffbeb" stroke="#d97706"/><text x="645" y="214" font-size="12" font-weight="700" text-anchor="middle" fill="#d97706" class="mono">keyup Space</text>
+
+<rect x="40" y="360" width="425" height="48" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+<text x="56" y="380" font-size="13" font-weight="700" fill="#0f766e">Safe transition lookup</text>
+<text x="56" y="398" font-size="12" fill="#0f172a" class="mono">Object.hasOwn(table, key)</text>
+<text x="250" y="398" font-size="11" fill="#64748b">ignores __proto__ / toString</text>
+<rect x="495" y="360" width="425" height="48" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<text x="511" y="380" font-size="13" font-weight="700" fill="#d97706">macOS Alt dead-key</text>
+<text x="511" y="398" font-size="12" fill="#0f172a">key = "Dead" → use physical</text>
+<text x="700" y="398" font-size="12" fill="#0f172a" class="mono">event.code</text>
+
+<rect x="30" y="418" width="900" height="30" rx="10" fill="#fff" stroke="#e2e8f0"/>
+<rect x="50" y="426" width="14" height="14" rx="3" fill="#eff6ff" stroke="#2563eb"/><text x="72" y="437" font-size="12" fill="#0f172a">base tool</text>
+<rect x="170" y="426" width="14" height="14" rx="3" fill="#f5f3ff" stroke="#7c3aed"/><text x="192" y="437" font-size="12" fill="#0f172a">pushed tool</text>
+<rect x="300" y="426" width="14" height="14" rx="3" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="3 2"/><text x="322" y="437" font-size="12" fill="#0f172a">popped</text>
+<rect x="410" y="426" width="14" height="14" rx="7" fill="#fffbeb" stroke="#d97706"/><text x="432" y="437" font-size="12" fill="#0f172a">input event</text>
+</svg>

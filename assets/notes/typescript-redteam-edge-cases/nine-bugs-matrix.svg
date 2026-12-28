@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img">
+  <title>9 Real Bugs Caught in Multi-Round Red-Team Audits</title>
+  <desc>A 3 by 3 grid of nine real bugs, each with a category badge, title, repository tag and one-line fix.</desc>
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="460" rx="20" fill="#f8fafc"/>
+  <rect x="0.5" y="0.5" width="959" height="459" rx="20" fill="none" stroke="#e2e8f0"/>
+  <path d="M20,0 H940 A20,20 0 0 1 960,20 V24 H0 V20 A20,20 0 0 1 20,0 z" fill="#dc2626"/>
+  <rect x="0" y="0" width="320" height="4" fill="#2563eb"/>
+  <rect x="320" y="0" width="320" height="4" fill="#7c3aed"/>
+  <rect x="640" y="0" width="320" height="4" fill="#0f766e"/>
+
+  <text x="40" y="54" font-size="24" font-weight="800" fill="#0f172a">9 Real Bugs Caught in Multi-Round Red-Team Audits</text>
+  <text x="40" y="76" font-size="13" fill="#64748b">Category · bug · repository · fix</text>
+
+  <!-- Row 1 y=92 -->
+  <rect x="40" y="92" width="280" height="108" rx="12" fill="#eff6ff" stroke="#2563eb"/>
+  <rect x="54" y="104" width="76" height="18" rx="9" fill="#2563eb"/><text x="92" y="117" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">RUNTIME</text>
+  <text x="306" y="118" font-size="20" font-weight="800" fill="#bfdbfe" text-anchor="end">1</text>
+  <text class="mono" x="54" y="144" font-size="14" font-weight="800" fill="#0f172a">Cross-realm / toStringTag</text>
+  <text class="mono" x="54" y="162" font-size="11" fill="#64748b">typed-query-keys</text>
+  <text x="54" y="184" font-size="12" font-weight="600" fill="#1d4ed8">Fix: Internal-slot check</text>
+
+  <rect x="340" y="92" width="280" height="108" rx="12" fill="#eff6ff" stroke="#2563eb"/>
+  <rect x="354" y="104" width="76" height="18" rx="9" fill="#2563eb"/><text x="392" y="117" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">RUNTIME</text>
+  <text x="606" y="118" font-size="20" font-weight="800" fill="#bfdbfe" text-anchor="end">2</text>
+  <text class="mono" x="354" y="144" font-size="14" font-weight="800" fill="#0f172a">DOMRect getters</text>
+  <text class="mono" x="354" y="162" font-size="11" fill="#64748b">canvas-viewport-cropper</text>
+  <text x="354" y="184" font-size="12" font-weight="600" fill="#1d4ed8">Fix: Explicit field copy</text>
+
+  <rect x="640" y="92" width="280" height="108" rx="12" fill="#eff6ff" stroke="#2563eb"/>
+  <rect x="654" y="104" width="76" height="18" rx="9" fill="#2563eb"/><text x="692" y="117" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">RUNTIME</text>
+  <text x="906" y="118" font-size="20" font-weight="800" fill="#bfdbfe" text-anchor="end">3</text>
+  <text class="mono" x="654" y="144" font-size="14" font-weight="800" fill="#0f172a">Uint8Array freeze</text>
+  <text class="mono" x="654" y="162" font-size="11" fill="#64748b">editor-command-core</text>
+  <text x="654" y="184" font-size="12" font-weight="600" fill="#1d4ed8">Fix: Skip ArrayBufferView</text>
+
+  <!-- Row 2 y=212 -->
+  <rect x="40" y="212" width="280" height="108" rx="12" fill="#fffbeb" stroke="#d97706"/>
+  <rect x="54" y="224" width="76" height="18" rx="9" fill="#d97706"/><text x="92" y="237" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">PROTOTYPE</text>
+  <text x="306" y="238" font-size="20" font-weight="800" fill="#fde68a" text-anchor="end">4</text>
+  <text class="mono" x="54" y="264" font-size="14" font-weight="800" fill="#0f172a">Object.prototype keys</text>
+  <text class="mono" x="54" y="282" font-size="11" fill="#64748b">editor-command-core</text>
+  <text x="54" y="304" font-size="12" font-weight="600" fill="#b45309">Fix: Object.hasOwn</text>
+
+  <rect x="340" y="212" width="280" height="108" rx="12" fill="#fef2f2" stroke="#dc2626"/>
+  <rect x="354" y="224" width="76" height="18" rx="9" fill="#dc2626"/><text x="392" y="237" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">SECURITY</text>
+  <text x="606" y="238" font-size="20" font-weight="800" fill="#fecaca" text-anchor="end">5</text>
+  <text x="354" y="264" font-size="14" font-weight="800" fill="#0f172a">JSON sentinel spoof</text>
+  <text class="mono" x="354" y="282" font-size="11" fill="#64748b">typed-firestore-odm</text>
+  <text x="354" y="304" font-size="12" font-weight="600" fill="#b91c1c">Fix: <tspan class="mono">Symbol.for</tspan> brand</text>
+
+  <rect x="640" y="212" width="280" height="108" rx="12" fill="#f0fdfa" stroke="#0f766e"/>
+  <rect x="654" y="224" width="76" height="18" rx="9" fill="#0f766e"/><text x="692" y="237" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">LIFECYCLE</text>
+  <text x="906" y="238" font-size="20" font-weight="800" fill="#99f6e4" text-anchor="end">6</text>
+  <text class="mono" x="654" y="264" font-size="14" font-weight="800" fill="#0f172a">Node ws uncaught error</text>
+  <text class="mono" x="654" y="282" font-size="11" fill="#64748b">typed-topic-socket</text>
+  <text x="654" y="304" font-size="12" font-weight="600" fill="#0f766e">Fix: Persistent listener</text>
+
+  <!-- Row 3 y=332 -->
+  <rect x="40" y="332" width="280" height="108" rx="12" fill="#f0fdfa" stroke="#0f766e"/>
+  <rect x="54" y="344" width="76" height="18" rx="9" fill="#0f766e"/><text x="92" y="357" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">LIFECYCLE</text>
+  <text x="306" y="358" font-size="20" font-weight="800" fill="#99f6e4" text-anchor="end">7</text>
+  <text x="54" y="384" font-size="14" font-weight="800" fill="#0f172a">StrictMode teardown</text>
+  <text class="mono" x="54" y="402" font-size="11" fill="#64748b">typed-topic-socket</text>
+  <text x="54" y="424" font-size="12" font-weight="600" fill="#0f766e">Fix: Deferred microtask</text>
+
+  <rect x="340" y="332" width="280" height="108" rx="12" fill="#f5f3ff" stroke="#7c3aed"/>
+  <rect x="354" y="344" width="76" height="18" rx="9" fill="#7c3aed"/><text x="392" y="357" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">ERRORS</text>
+  <text x="606" y="358" font-size="20" font-weight="800" fill="#ddd6fe" text-anchor="end">8</text>
+  <text x="354" y="384" font-size="14" font-weight="800" fill="#0f172a">Caught rollback error</text>
+  <text class="mono" x="354" y="402" font-size="11" fill="#64748b">editor-command-core</text>
+  <text class="mono" x="354" y="424" font-size="12" font-weight="600" fill="#6d28d9">Fix: AggregateError</text>
+
+  <rect x="640" y="332" width="280" height="108" rx="12" fill="#fffbeb" stroke="#d97706"/>
+  <rect x="654" y="344" width="76" height="18" rx="9" fill="#d97706"/><text x="692" y="357" font-size="10" font-weight="700" fill="#ffffff" text-anchor="middle">INPUT</text>
+  <text x="906" y="358" font-size="20" font-weight="800" fill="#fde68a" text-anchor="end">9</text>
+  <text x="654" y="384" font-size="14" font-weight="800" fill="#0f172a">macOS <tspan class="mono">Alt</tspan> dead-key</text>
+  <text class="mono" x="654" y="402" font-size="11" fill="#64748b">editor-command-core</text>
+  <text x="654" y="424" font-size="12" font-weight="600" fill="#b45309">Fix: Physical <tspan class="mono">event.code</tspan></text>
+</svg>

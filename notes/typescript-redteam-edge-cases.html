@@ -542,6 +542,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -617,6 +689,13 @@
             </span>
           </p>
 
+          <div class="stat-strip">
+            <div class="stat-card"><strong>9</strong><span class="ko">수정한 실제 버그</span><span class="en">real bugs fixed</span></div>
+            <div class="stat-card"><strong>4</strong><span class="ko">방어 계층</span><span class="en">defense layers</span></div>
+            <div class="stat-card"><strong>5</strong><span class="ko">보강한 저장소</span><span class="en">repos hardened</span></div>
+            <div class="stat-card"><strong>0</strong><span class="ko">호환성 깨는 꼼수</span><span class="en">breaking hacks</span></div>
+          </div>
+
           <h2>
             <span class="ko">방어는 한 겹이 아니라 여러 겹</span>
             <span class="en">Defense comes in layers, not one wall</span>
@@ -631,6 +710,14 @@
               One solid layer can't cover holes in another.
             </span>
           </p>
+
+          <figure class="note-figure">
+            <img src="../assets/notes/typescript-redteam-edge-cases/defense-layers.svg" alt="Four defense layers: JS runtime, types and state, framework, security" loading="lazy" />
+            <figcaption>
+              <span class="ko">네 겹의 방어 계층: JS 런타임, 타입·상태, 프레임워크, 보안.</span>
+              <span class="en">Four defense layers: JS runtime, types/state, framework, security.</span>
+            </figcaption>
+          </figure>
 
           <div class="diagram-grid" style="grid-template-columns: 1fr" aria-label="Layered defense matrix across JS runtime, types and state, framework, and security">
             <div class="diagram-card">
@@ -741,6 +828,74 @@
                 </g>
               </svg>
             </div>
+          </div>
+
+          <figure class="note-figure">
+            <img src="../assets/notes/typescript-redteam-edge-cases/nine-bugs-matrix.svg" alt="Matrix of the nine bugs by layer and repository" loading="lazy" />
+            <figcaption>
+              <span class="ko">아홉 가지 버그를 계층과 저장소별로 정리한 매트릭스.</span>
+              <span class="en">Matrix of the nine bugs by layer and repository.</span>
+            </figcaption>
+          </figure>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th>Bug</th>
+                  <th>Repo</th>
+                  <th><span class="ko">근본 원인</span><span class="en">Root Cause</span></th>
+                  <th><span class="ko">해결</span><span class="en">Fix</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>#1</td><td><code>typed-query-keys</code></td>
+                  <td><span class="ko">교차 realm 값에서 instanceof 실패, toStringTag 위조</span><span class="en">instanceof fails across realms; toStringTag spoofing</span></td>
+                  <td><span class="ko">내부 슬롯 검사</span><span class="en">Internal-slot checks</span></td>
+                </tr>
+                <tr>
+                  <td>#2</td><td><code>canvas-viewport-cropper</code></td>
+                  <td><span class="ko">DOMRect/DOMPoint가 프로토타입 getter라 스프레드 시 비어 버림</span><span class="en">DOMRect/DOMPoint use prototype getters, so spread yields empty objects</span></td>
+                  <td><span class="ko">필드를 명시적으로 복사</span><span class="en">Copy fields explicitly</span></td>
+                </tr>
+                <tr>
+                  <td>#3</td><td><code>editor-command-core</code></td>
+                  <td><span class="ko">타입 배열에 Object.freeze 시 TypeError</span><span class="en">Object.freeze on typed arrays throws TypeError</span></td>
+                  <td><span class="ko">ArrayBufferView는 얼리지 않음</span><span class="en">Skip freezing ArrayBufferView</span></td>
+                </tr>
+                <tr>
+                  <td>#4</td><td><code>editor-command-core</code></td>
+                  <td><span class="ko">전이 맵에서 "constructor" 같은 키가 프로토타입으로 새어 나옴</span><span class="en">Keys like "constructor" leak from the prototype in transition maps</span></td>
+                  <td><span class="ko">Object.hasOwn으로만 조회</span><span class="en">Look up via Object.hasOwn only</span></td>
+                </tr>
+                <tr>
+                  <td>#5</td><td><code>typed-firestore-odm</code></td>
+                  <td><span class="ko">평범한 JSON이 FieldValue 센티널을 흉내</span><span class="en">Plain JSON spoofing FieldValue sentinels</span></td>
+                  <td><span class="ko">Symbol.for 브랜딩으로 진짜만 인정</span><span class="en">Accept only Symbol.for-branded values</span></td>
+                </tr>
+                <tr>
+                  <td>#6</td><td><code>typed-topic-socket</code></td>
+                  <td><span class="ko">Node 20 ws의 처리되지 않은 error 이벤트로 프로세스 종료</span><span class="en">Unhandled Node 20 ws error event crashes the process</span></td>
+                  <td><span class="ko">상시 리스너 + onError 콜백</span><span class="en">Persistent listener + onError callback</span></td>
+                </tr>
+                <tr>
+                  <td>#7</td><td><code>typed-topic-socket</code></td>
+                  <td><span class="ko">StrictMode 이중 마운트가 WebSocket을 끊음</span><span class="en">StrictMode double mount tears down the WebSocket</span></td>
+                  <td><span class="ko">마운트 카운트 + 마이크로태스크로 해제 지연</span><span class="en">Mount counting + microtask-deferred disconnect</span></td>
+                </tr>
+                <tr>
+                  <td>#8</td><td><code>editor-command-core</code></td>
+                  <td><span class="ko">중첩 트랜잭션 롤백 실패가 catch에서 삼켜짐</span><span class="en">Nested rollback failure swallowed by a catch</span></td>
+                  <td><span class="ko">AggregateError로 전파, savedCursor 초기화</span><span class="en">Propagate AggregateError; reset savedCursor</span></td>
+                </tr>
+                <tr>
+                  <td>#9</td><td><code>editor-command-core</code></td>
+                  <td><span class="ko">macOS Option 키에서 event.key가 다른 문자로 바뀜</span><span class="en">macOS Option changes event.key to another character</span></td>
+                  <td><span class="ko">event.code로 폴백 비교</span><span class="en">Fall back to event.code</span></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <h2>

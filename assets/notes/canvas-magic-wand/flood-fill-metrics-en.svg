@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" width="1200" height="527" viewBox="0 0 1200 527" role="img" aria-labelledby="title description">
+<title id="title">Connectivity and color distance</title>
+<desc id="description">Connectivity controls the search path. The color metric decides which pixels meet the tolerance.</desc>
+<defs>
+    <style>
+      text { font-family: system-ui, -apple-system, 'Segoe UI', 'Noto Sans CJK KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; }
+    </style>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#2559cb"/></marker>
+<marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#08776d"/></marker>
+  </defs>
+  <rect x="0" y="0" width="1200" height="527" fill="#f2f6fc" rx="24"/>
+  <rect x="38" y="32" width="42" height="5" fill="#2559cb" rx="2.5"/>
+  <text x="38" y="85" fill="#142440" font-size="37" font-weight="740" text-anchor="start">Connectivity and color distance</text>
+  <text x="39" y="117" fill="#4d607a" font-size="18" font-weight="400" text-anchor="start">Connectivity controls the search path. The color metric decides which pixels meet the tolerance.</text>
+  
+    <rect x="38" y="152" width="375" height="337" fill="#ffffff" rx="16" stroke="#cbd8ea"/>
+    <rect x="430" y="152" width="732" height="337" fill="#ffffff" rx="16" stroke="#cbd8ea"/>
+    <text x="62" y="190" fill="#142440" font-size="23" font-weight="720" text-anchor="start">Neighbor traversal</text>
+    <text x="454" y="190" fill="#142440" font-size="23" font-weight="720" text-anchor="start">Color metric</text>
+    <text x="1136" y="189" fill="#2559cb" font-size="15" font-weight="400" text-anchor="end" class="mono">tolerance = 28</text>
+    
+      <text x="66" y="239" fill="#142440" font-size="19" font-weight="700" text-anchor="start">4-way</text>
+      <g transform="translate(66 253)" shape-rendering="crispEdges">
+    <rect x="-1" y="-1" width="141" height="141" fill="#d9e3f1" />
+    <rect x="0" y="0" width="27" height="27" fill="#5686ed" /><rect x="28" y="0" width="27" height="27" fill="#5686ed" /><rect x="56" y="0" width="27" height="27" fill="#f7faff" /><rect x="84" y="0" width="27" height="27" fill="#f7faff" /><rect x="112" y="0" width="27" height="27" fill="#f7faff" /><rect x="0" y="28" width="27" height="27" fill="#f7faff" /><rect x="28" y="28" width="27" height="27" fill="#5686ed" /><rect x="56" y="28" width="27" height="27" fill="#f7faff" /><rect x="84" y="28" width="27" height="27" fill="#f7faff" /><rect x="112" y="28" width="27" height="27" fill="#f7faff" /><rect x="0" y="56" width="27" height="27" fill="#f7faff" /><rect x="28" y="56" width="27" height="27" fill="#f7faff" /><rect x="56" y="56" width="27" height="27" fill="#b8c8e0" /><rect x="84" y="56" width="27" height="27" fill="#f7faff" /><rect x="112" y="56" width="27" height="27" fill="#f7faff" /><rect x="0" y="84" width="27" height="27" fill="#f7faff" /><rect x="28" y="84" width="27" height="27" fill="#f7faff" /><rect x="56" y="84" width="27" height="27" fill="#f7faff" /><rect x="84" y="84" width="27" height="27" fill="#b8c8e0" /><rect x="112" y="84" width="27" height="27" fill="#b8c8e0" /><rect x="0" y="112" width="27" height="27" fill="#f7faff" /><rect x="28" y="112" width="27" height="27" fill="#f7faff" /><rect x="56" y="112" width="27" height="27" fill="#f7faff" /><rect x="84" y="112" width="27" height="27" fill="#f7faff" /><rect x="112" y="112" width="27" height="27" fill="#b8c8e0" />
+  </g>
+      <circle cx="79.5" cy="266.5" r="5" fill="#ffffff" stroke="#142440" stroke-width="1.5"/>
+      <text x="66" y="424" fill="#4d607a" font-size="16" font-weight="400" text-anchor="start">3 pixels selected</text>
+    
+      <text x="245" y="239" fill="#142440" font-size="19" font-weight="700" text-anchor="start">8-way</text>
+      <g transform="translate(245 253)" shape-rendering="crispEdges">
+    <rect x="-1" y="-1" width="141" height="141" fill="#d9e3f1" />
+    <rect x="0" y="0" width="27" height="27" fill="#5686ed" /><rect x="28" y="0" width="27" height="27" fill="#5686ed" /><rect x="56" y="0" width="27" height="27" fill="#f7faff" /><rect x="84" y="0" width="27" height="27" fill="#f7faff" /><rect x="112" y="0" width="27" height="27" fill="#f7faff" /><rect x="0" y="28" width="27" height="27" fill="#f7faff" /><rect x="28" y="28" width="27" height="27" fill="#5686ed" /><rect x="56" y="28" width="27" height="27" fill="#f7faff" /><rect x="84" y="28" width="27" height="27" fill="#f7faff" /><rect x="112" y="28" width="27" height="27" fill="#f7faff" /><rect x="0" y="56" width="27" height="27" fill="#f7faff" /><rect x="28" y="56" width="27" height="27" fill="#f7faff" /><rect x="56" y="56" width="27" height="27" fill="#5686ed" /><rect x="84" y="56" width="27" height="27" fill="#f7faff" /><rect x="112" y="56" width="27" height="27" fill="#f7faff" /><rect x="0" y="84" width="27" height="27" fill="#f7faff" /><rect x="28" y="84" width="27" height="27" fill="#f7faff" /><rect x="56" y="84" width="27" height="27" fill="#f7faff" /><rect x="84" y="84" width="27" height="27" fill="#5686ed" /><rect x="112" y="84" width="27" height="27" fill="#5686ed" /><rect x="0" y="112" width="27" height="27" fill="#f7faff" /><rect x="28" y="112" width="27" height="27" fill="#f7faff" /><rect x="56" y="112" width="27" height="27" fill="#f7faff" /><rect x="84" y="112" width="27" height="27" fill="#f7faff" /><rect x="112" y="112" width="27" height="27" fill="#5686ed" />
+  </g>
+      <circle cx="258.5" cy="266.5" r="5" fill="#ffffff" stroke="#142440" stroke-width="1.5"/>
+      <text x="245" y="424" fill="#4d607a" font-size="16" font-weight="400" text-anchor="start">7 pixels selected</text>
+    
+    <text x="66" y="466" fill="#4d607a" font-size="14" font-weight="400" text-anchor="start">● Seed   ·   pale blue is an unreached match</text>
+    
+      <rect x="617" y="218" width="50" height="28" fill="#ffffff" rx="5" stroke="#cbd8ea"/>
+      <rect x="618" y="219" width="48" height="26" fill="rgb(110,128,160)" rx="4" opacity="1"/>
+      <text x="642" y="265" fill="#4d607a" font-size="13" font-weight="400" text-anchor="middle">Seed</text>
+      <rect x="696" y="218" width="50" height="28" fill="#ffffff" rx="5" stroke="#cbd8ea"/>
+      <rect x="697" y="219" width="48" height="26" fill="rgb(126,151,175)" rx="4" opacity="1"/>
+      <text x="721" y="265" fill="#4d607a" font-size="13" font-weight="400" text-anchor="middle">Near</text>
+      <rect x="775" y="218" width="50" height="28" fill="#ffffff" rx="5" stroke="#cbd8ea"/>
+      <rect x="776" y="219" width="48" height="26" fill="rgb(158,128,160)" rx="4" opacity="1"/>
+      <text x="800" y="265" fill="#4d607a" font-size="13" font-weight="400" text-anchor="middle">R +48</text>
+      <rect x="854" y="218" width="50" height="28" fill="#ffffff" rx="5" stroke="#cbd8ea"/>
+      <rect x="855" y="219" width="48" height="26" fill="rgb(110,174,160)" rx="4" opacity="1"/>
+      <text x="879" y="265" fill="#4d607a" font-size="13" font-weight="400" text-anchor="middle">G +46</text>
+      <rect x="933" y="218" width="50" height="28" fill="#ffffff" rx="5" stroke="#cbd8ea"/>
+      <rect x="934" y="219" width="48" height="26" fill="rgb(139,157,189)" rx="4" opacity="1"/>
+      <text x="958" y="265" fill="#4d607a" font-size="13" font-weight="400" text-anchor="middle">RGB +29</text>
+      <rect x="1012" y="218" width="50" height="28" fill="#ffffff" rx="5" stroke="#cbd8ea"/>
+      <rect x="1013" y="219" width="48" height="26" fill="rgb(110,128,160)" rx="4" opacity="0.8117647058823529"/>
+      <text x="1037" y="265" fill="#4d607a" font-size="13" font-weight="400" text-anchor="middle">α −48</text>
+    
+      <rect x="452" y="279" width="684" height="34" fill="#f2f6fc" rx="6"/>
+      <text x="464" y="301" fill="#142440" font-size="16" font-weight="600" text-anchor="start" class="mono">max-channel</text>
+      <circle cx="642" cy="296" r="10" fill="#d5f4ec"/><path d="M638 296l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="721" cy="296" r="10" fill="#d5f4ec"/><path d="M717 296l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M796 296h8" fill="none" stroke="#4d607a" stroke-width="1.5"/><path d="M875 296h8" fill="none" stroke="#4d607a" stroke-width="1.5"/><path d="M954 296h8" fill="none" stroke="#4d607a" stroke-width="1.5"/><path d="M1033 296h8" fill="none" stroke="#4d607a" stroke-width="1.5"/>
+      <rect x="452" y="317" width="684" height="34" fill="#f7faff" rx="6"/>
+      <text x="464" y="339" fill="#142440" font-size="16" font-weight="600" text-anchor="start" class="mono">euclidean</text>
+      <circle cx="642" cy="334" r="10" fill="#d5f4ec"/><path d="M638 334l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="721" cy="334" r="10" fill="#d5f4ec"/><path d="M717 334l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="800" cy="334" r="10" fill="#d5f4ec"/><path d="M796 334l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="879" cy="334" r="10" fill="#d5f4ec"/><path d="M875 334l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="958" cy="334" r="10" fill="#d5f4ec"/><path d="M954 334l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1037" cy="334" r="10" fill="#d5f4ec"/><path d="M1033 334l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="452" y="355" width="684" height="34" fill="#f2f6fc" rx="6"/>
+      <text x="464" y="377" fill="#142440" font-size="16" font-weight="600" text-anchor="start" class="mono">weighted-rgb</text>
+      <circle cx="642" cy="372" r="10" fill="#d5f4ec"/><path d="M638 372l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="721" cy="372" r="10" fill="#d5f4ec"/><path d="M717 372l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="800" cy="372" r="10" fill="#d5f4ec"/><path d="M796 372l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M875 372h8" fill="none" stroke="#4d607a" stroke-width="1.5"/><path d="M954 372h8" fill="none" stroke="#4d607a" stroke-width="1.5"/><path d="M1033 372h8" fill="none" stroke="#4d607a" stroke-width="1.5"/>
+      <rect x="452" y="393" width="684" height="34" fill="#f7faff" rx="6"/>
+      <text x="464" y="415" fill="#142440" font-size="16" font-weight="600" text-anchor="start" class="mono">alpha</text>
+      <circle cx="642" cy="410" r="10" fill="#d5f4ec"/><path d="M638 410l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="721" cy="410" r="10" fill="#d5f4ec"/><path d="M717 410l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="800" cy="410" r="10" fill="#d5f4ec"/><path d="M796 410l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="879" cy="410" r="10" fill="#d5f4ec"/><path d="M875 410l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="958" cy="410" r="10" fill="#d5f4ec"/><path d="M954 410l3 3 5-6" fill="none" stroke="#08776d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M1033 410h8" fill="none" stroke="#4d607a" stroke-width="1.5"/>
+    <text x="464" y="465" fill="#4d607a" font-size="14" font-weight="400" text-anchor="start">✓ Selected   ·   − Excluded   ·   compared without a connectivity constraint</text>
+  
+</svg>

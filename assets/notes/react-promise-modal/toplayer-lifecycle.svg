@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img">
+<title>Native &lt;dialog&gt; Top Layer &amp; Fault-Tolerant Lifecycle</title>
+<desc>Left: a z-index portal trapped under an overflow hidden stacking context (red X). Right: native dialog showModal in the top layer above everything (green check) with nested pipeline of error boundary, suspense, autofocus and alertdialog role with WCAG 3:1 border contrast.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f172a"/></marker>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Apple SD Gothic Neo','Noto Sans KR',sans-serif}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}</style>
+</defs>
+<rect x="0" y="0" width="960" height="460" rx="20" fill="#f8fafc"/>
+<rect x="0.5" y="0.5" width="959" height="459" rx="20" fill="none" stroke="#e2e8f0"/>
+<path d="M20,0 H940 A20,20 0 0 1 960,20 V24 H0 V20 A20,20 0 0 1 20,0 z" fill="#7c3aed"/>
+<text x="40" y="62" font-size="26" font-weight="700" fill="#0f172a">Native &lt;dialog&gt; Top Layer &amp; Fault-Tolerant Lifecycle</text>
+<text x="40" y="86" font-size="14" fill="#64748b">The browser top layer escapes stacking contexts; each dialog isolates its own failures</text>
+
+<rect x="30" y="104" width="380" height="290" rx="12" fill="#fff" stroke="#fecaca" stroke-width="2"/>
+<text x="50" y="128" font-size="14" font-weight="700" fill="#dc2626">Traditional z-index portal</text>
+<rect x="55" y="145" width="330" height="200" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-dasharray="6 4" stroke-width="2"/>
+<text x="65" y="163" font-size="11" fill="#dc2626" class="mono">overflow: hidden (stacking context)</text>
+<rect x="85" y="215" width="200" height="110" rx="8" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+<text x="185" y="250" font-size="13" font-weight="700" text-anchor="middle" fill="#0f172a" class="mono">z-index: 9999</text>
+<text x="185" y="270" font-size="11" text-anchor="middle" fill="#64748b">modal portal (clipped)</text>
+<path d="M280,300 L330,300" stroke="#dc2626" stroke-width="0"/>
+<rect x="255" y="235" width="140" height="120" fill="#f8fafc" fill-opacity="0.9"/>
+<circle cx="345" cy="195" r="22" fill="#dc2626"/><path d="M335,185 L355,205 M355,185 L335,205" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<text x="220" y="337" font-size="11" fill="#dc2626">clipped / covered by siblings</text>
+
+<rect x="430" y="104" width="500" height="290" rx="12" fill="#fff" stroke="#bbf7d0" stroke-width="2"/>
+<text x="450" y="128" font-size="14" font-weight="700" fill="#0f766e" class="mono">&lt;dialog&gt;.showModal()  →  Top Layer</text>
+<circle cx="900" cy="124" r="14" fill="#16a34a"/><path d="M893,124 l5,5 l9,-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+
+<rect x="450" y="145" width="460" height="235" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+<rect x="468" y="160" width="424" height="205" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+<text x="480" y="178" font-size="12" font-weight="700" fill="#dc2626" class="mono">Per-dialog ErrorBoundary</text>
+<rect x="486" y="188" width="388" height="165" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="498" y="206" font-size="12" font-weight="700" fill="#2563eb" class="mono">&lt;Suspense&gt;</text>
+<rect x="504" y="216" width="352" height="126" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/>
+<text x="516" y="234" font-size="12" font-weight="700" fill="#0f766e" class="mono">data-rpm-autofocus</text>
+<text x="690" y="234" font-size="11" fill="#64748b">skips disabled fieldset</text>
+<rect x="522" y="246" width="316" height="86" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+<text x="534" y="266" font-size="12" font-weight="700" fill="#d97706" class="mono">role="alertdialog"</text>
+<text x="534" y="288" font-size="12" fill="#0f172a">WCAG 3:1 border contrast</text>
+<rect x="534" y="298" width="140" height="22" rx="5" fill="#fff" stroke="#d97706" stroke-width="2"/>
+<text x="604" y="313" font-size="11" text-anchor="middle" fill="#0f172a" class="mono">border ≥ 3:1</text>
+
+<rect x="30" y="406" width="900" height="38" rx="10" fill="#fff" stroke="#e2e8f0"/>
+<circle cx="56" cy="425" r="7" fill="#dc2626"/><text x="72" y="429" font-size="12" fill="#0f172a">trapped by stacking context</text>
+<circle cx="296" cy="425" r="7" fill="#16a34a"/><text x="312" y="429" font-size="12" fill="#0f172a">top layer, never clipped</text>
+<rect x="500" y="418" width="14" height="14" rx="3" fill="#fef2f2" stroke="#dc2626"/><text x="522" y="429" font-size="12" fill="#0f172a">failure isolation</text>
+<rect x="650" y="418" width="14" height="14" rx="3" fill="#f0fdfa" stroke="#0f766e"/><text x="672" y="429" font-size="12" fill="#0f172a">a11y behavior</text>
+</svg>

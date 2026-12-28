@@ -542,6 +542,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -617,6 +689,29 @@
             </span>
           </p>
 
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>14</strong>
+              <span class="ko">패키지</span>
+              <span class="en">packages</span>
+            </div>
+            <div class="stat-card">
+              <strong>OIDC</strong>
+              <span class="ko">OIDC 토큰</span>
+              <span class="en">OIDC token</span>
+            </div>
+            <div class="stat-card">
+              <strong>0</strong>
+              <span class="ko">장기 보관 시크릿</span>
+              <span class="en">no long-lived secrets</span>
+            </div>
+            <div class="stat-card">
+              <strong>2FA</strong>
+              <span class="ko">초기 배포 인증</span>
+              <span class="en">2FA for initial publish</span>
+            </div>
+          </div>
+
           <h2>
             <span class="ko">빌드와 배포를 두 잡으로 나누기</span>
             <span class="en">Split build and publish into two jobs</span>
@@ -679,6 +774,15 @@
               </svg>
             </div>
           </div>
+
+            <figure class="note-figure">
+              <div class="ko"><img src="../assets/notes/npm-oidc/releasing-pipeline-ko.svg" alt="npm OIDC 배포 파이프라인(KO)" loading="lazy" /></div>
+              <div class="en"><img src="../assets/notes/npm-oidc/releasing-pipeline-en.svg" alt="npm OIDC publishing pipeline(EN)" loading="lazy" /></div>
+              <figcaption>
+                <span class="ko">npm OIDC 트러스트 퍼블리싱 파이프라인</span>
+                <span class="en">npm OIDC Trusted Publishing pipeline</span>
+              </figcaption>
+            </figure>
 
           <div class="code-block">
             <div class="code-header">
@@ -847,6 +951,14 @@ jobs:
             </div>
           </div>
 
+            <figure class="note-figure">
+              <img src="../assets/notes/npm-oidc/bootstrap-vs-e404.svg" alt="Bootstrap publish order versus the E404 trap" loading="lazy" />
+              <figcaption>
+                <span class="ko">부트스트랩 배포와 E404 함정</span>
+                <span class="en">Bootstrap and E404 trap</span>
+              </figcaption>
+            </figure>
+
           <p>
             <span class="ko">
               첫 배포 한 번만 내 컴퓨터에서 2FA로 직접 올리고, 그다음부터는 모두 CI가 합니다.
@@ -857,6 +969,35 @@ jobs:
               A small helper CLI such as <code>oss-release</code> walks you through it and keeps 14 repositories consistent.
             </span>
           </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">항목</span><span class="en">Item</span></th>
+                  <th><span class="ko">빌드 잡</span><span class="en">Build job</span></th>
+                  <th><span class="ko">배포 잡</span><span class="en">Publish job</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">권한</span><span class="en">Permissions</span></td>
+                  <td><code>contents: read</code></td>
+                  <td><code>id-token: write</code></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">환경</span><span class="en">Environment</span></td>
+                  <td><span class="ko">없음</span><span class="en">none</span></td>
+                  <td><code>environment: npm</code></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">역할</span><span class="en">Role</span></td>
+                  <td><span class="ko">테스트, tarball 생성</span><span class="en">Test, pack tarball</span></td>
+                  <td><span class="ko">태그 확인 후 provenance 배포</span><span class="en">Verify tag, publish with provenance</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <div class="callout">
             <span class="ko">

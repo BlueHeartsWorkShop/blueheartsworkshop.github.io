@@ -542,6 +542,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -613,6 +685,38 @@
             </span>
           </p>
 
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>0</strong>
+              <span class="ko">런타임 의존성</span>
+              <span class="en">runtime deps</span>
+            </div>
+            <div class="stat-card">
+              <strong>4</strong>
+              <span class="ko">ColorMetric 모드</span>
+              <span class="en">ColorMetrics</span>
+            </div>
+            <div class="stat-card">
+              <strong>5</strong>
+              <span class="ko">마스크 결합 연산</span>
+              <span class="en">mask combine ops</span>
+            </div>
+            <div class="stat-card">
+              <strong>2</strong>
+              <span class="ko">엔트리포인트 (<code>.</code> · <code>./worker</code>)</span>
+              <span class="en">entrypoints (<code>.</code> &amp; <code>./worker</code>)</span>
+            </div>
+          </div>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/canvas-magic-wand/pipeline-overview-ko.svg" alt="마술봉 선택에서 AI 인페인팅 마스크까지의 전체 파이프라인" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/canvas-magic-wand/pipeline-overview-en.svg" alt="End-to-end pipeline from magic wand selection to the AI inpainting mask" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">전체 파이프라인: 플러드 필 → 윤곽선 → 모폴로지 → 인페인팅 입력.</span>
+              <span class="en">Overall pipeline: flood fill → contours → morphology → inpainting input.</span>
+            </figcaption>
+          </figure>
+
           <h2>
             <span class="ko">반복형 BFS 플러드 필과 4가지 색거리 메트릭</span>
             <span class="en">Iterative BFS flood fill and 4 color metrics</span>
@@ -626,63 +730,47 @@
             </span>
           </p>
 
-          <div class="diagram-grid" aria-label="Magic Wand pipeline flow">
-            <div class="diagram-card">
-              <div class="diagram-label">
-                <span class="ko">매직 봉 선택</span>
-                <span class="en">Magic Wand select</span>
-                <span>tolerance, connectivity</span>
-              </div>
-              <svg viewBox="0 0 260 50" role="img" aria-label="Magic Wand selection flow">
-                <g fill="#f87171" fill-opacity="0.16" stroke="#f87171" stroke-opacity="0.55">
-                  <rect x="20" y="10" width="60" height="36" rx="6" />
-                </g>
-                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-                  <text x="50" y="30">floodFill</text>
-                </g>
-              </svg>
-            </div>
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/canvas-magic-wand/flood-fill-metrics-ko.svg" alt="반복형 BFS 플러드 필과 색거리 메트릭" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/canvas-magic-wand/flood-fill-metrics-en.svg" alt="Iterative BFS flood fill and color distance metrics" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">반복형 BFS 플러드 필과 4가지 색거리 메트릭.</span>
+              <span class="en">Iterative BFS flood fill and the 4 color distance metrics.</span>
+            </figcaption>
+          </figure>
 
-            <div class="diagram-card">
-              <div class="diagram-label">
-                <span class="ko">컨트레이스 트레이스</span>
-                <span class="en">Contour trace</span>
-                <span>signed area</span>
-              </div>
-              <svg viewBox="0 0 260 50" role="img" aria-label="Contour trace with signed area">
-                <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
-                  <path d="M30 30 Q130 10 230 30 L230 70 Q130 90 30 70 Z M70 50 Q90 30 110 50" />
-                </g>
-                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-                  <text x="80" y="30">outer</text>
-                  <text x="180" y="30">hole</text>
-                  <text x="100" y="70">−A</text>
-                  <text x="160" y="70">+A</text>
-                </g>
-              </svg>
-            </div>
-
-            <div class="diagram-card">
-              <div class="diagram-label">
-                <span class="ko">4색 거리 메트릭</span>
-                <span class="en">4 color metrics</span>
-                <span>max·eucl·w-rgb·alpha</span>
-              </div>
-              <svg viewBox="0 0 260 50" role="img" aria-label="4 color metric modes">
-                <g fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-opacity="0.55">
-                  <rect x="20" y="10" width="58" height="36" rx="6" />
-                  <rect x="90" y="10" width="58" height="36" rx="6" />
-                  <rect x="160" y="10" width="58" height="36" rx="6" />
-                  <rect x="230" y="10" width="58" height="36" rx="6" />
-                </g>
-                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
-                  <text x="50" y="30">max-channel</text>
-                  <text x="120" y="30">euclidean</text>
-                  <text x="190" y="30">weighted-rgb</text>
-                  <text x="260" y="30">alpha</text>
-                </g>
-              </svg>
-            </div>
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><code>ColorMetric</code></th>
+                  <th><span class="ko">비교 방식</span><span class="en">How it compares</span></th>
+                  <th><span class="ko">적합한 경우</span><span class="en">Best for</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>max-channel</code></td>
+                  <td><span class="ko">R·G·B(·A) 채널 차이 중 최댓값을 기준으로 삼습니다.</span><span class="en">Uses the largest per-channel difference across R, G, B (and A).</span></td>
+                  <td><span class="ko">빠르고 예측 가능한 기본 선택.</span><span class="en">A fast, predictable default.</span></td>
+                </tr>
+                <tr>
+                  <td><code>euclidean</code></td>
+                  <td><span class="ko">채널 차이의 제곱합 제곱근(유클리드 거리).</span><span class="en">Square root of the summed squared channel differences.</span></td>
+                  <td><span class="ko">그라데이션을 부드럽게 따라갈 때.</span><span class="en">Following smooth gradients.</span></td>
+                </tr>
+                <tr>
+                  <td><code>weighted-rgb</code></td>
+                  <td><span class="ko">채널별 가중치를 곱한 RGB 거리.</span><span class="en">RGB distance with per-channel weights applied.</span></td>
+                  <td><span class="ko">사람 눈에 가까운 색 차이가 필요할 때.</span><span class="en">When closer-to-perceptual color difference matters.</span></td>
+                </tr>
+                <tr>
+                  <td><code>alpha</code></td>
+                  <td><span class="ko">알파(투명도) 채널 차이만 비교합니다.</span><span class="en">Compares only the alpha (transparency) channel.</span></td>
+                  <td><span class="ko">투명/불투명 영역을 가를 때.</span><span class="en">Separating transparent from opaque regions.</span></td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <h2>
@@ -710,6 +798,15 @@ const svgPath = contoursToSvgPath(simplified);
 const ctx = canvas.getContext('2d');
 ctx.fill(new Path2D(contoursToPath2D(simplified)));</code></pre>
           </div>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/canvas-magic-wand/contour-rdp-ko.svg" alt="부호면적 기반 윤곽선 추적과 RDP 단순화" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/canvas-magic-wand/contour-rdp-en.svg" alt="Signed-area contour tracing and RDP simplification" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">외곽/구멍 윤곽선을 추적한 뒤 RDP로 점 수를 줄입니다.</span>
+              <span class="en">Outer and hole contours are traced, then thinned with RDP.</span>
+            </figcaption>
+          </figure>
 
           <p>
             <span class="ko">
@@ -744,6 +841,24 @@ const dilated = dilateMask(combined, { type: 'circle', radius: 3 });
 const feathered = featherMask(dilated, { radius: 2 });
 const imageData = maskToImageData(feathered);</code></pre>
           </div>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/canvas-magic-wand/morphology-ops-ko.svg" alt="마스크 결합과 모폴로지 연산" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/canvas-magic-wand/morphology-ops-en.svg" alt="Mask combine and morphology operations" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">마스크 결합(add·subtract·intersect·xor·replace)과 팽창/침식/페더.</span>
+              <span class="en">Mask combine (add, subtract, intersect, xor, replace) plus dilate, erode, and feather.</span>
+            </figcaption>
+          </figure>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/canvas-magic-wand/worker-architecture-ko.svg" alt="Web Worker 오프로딩과 동기 폴백 구조" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/canvas-magic-wand/worker-architecture-en.svg" alt="Web Worker offloading with a synchronous fallback" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">Web Worker 오프로딩 구조와 동기 Promise 폴백.</span>
+              <span class="en">Web Worker offloading with a synchronous Promise fallback.</span>
+            </figcaption>
+          </figure>
 
           <p>
             <span class="ko">
@@ -787,6 +902,15 @@ attachWorkerHandler(worker, {
               Helpers for inpainting and outpainting. <code>computeAlphaRatio</code> computes the alpha ratio, and <code>splitImageAndMask</code> separates the image and mask. <code>prepareOutpaintCanvas</code> prepares the outpainting canvas, and <code>toImageData</code>, <code>toOffscreenCanvas</code>, <code>toBlob</code>, <code>toDataURL</code> are export helpers. All these functions convert Canvas pixel data and the mask into formats suitable for AI models.
             </span>
           </p>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/canvas-magic-wand/inpaint-outpaint-ko.svg" alt="인페인팅·아웃페인팅 데이터 흐름" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/canvas-magic-wand/inpaint-outpaint-en.svg" alt="Inpainting and outpainting data flow" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">이미지와 마스크를 분리해 AI 모델 입력 형식으로 내보냅니다.</span>
+              <span class="en">Image and mask are split and exported in a format AI models accept.</span>
+            </figcaption>
+          </figure>
 
           <div class="code-block">
             <div class="code-header">

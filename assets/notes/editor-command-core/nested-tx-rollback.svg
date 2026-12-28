@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="460" viewBox="0 0 960 460" role="img">
+<title>Nested Transaction Rollback &amp; AggregateError Propagation</title>
+<desc>Sequence diagram: outer transaction A calls inner transaction B, B throws, rollback partially fails, and an AggregateError propagates upward even if the caller catches it; cursor is nulled, state is dirty and queued operations are skipped.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f172a"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+<style>text{font-family:system-ui,-apple-system,'Segoe UI','Apple SD Gothic Neo','Noto Sans KR',sans-serif}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}</style>
+</defs>
+<rect x="0" y="0" width="960" height="460" rx="20" fill="#f8fafc"/>
+<rect x="0.5" y="0.5" width="959" height="459" rx="20" fill="none" stroke="#e2e8f0"/>
+<path d="M20,0 H940 A20,20 0 0 1 960,20 V24 H0 V20 A20,20 0 0 1 20,0 z" fill="#dc2626"/>
+<text x="40" y="62" font-size="26" font-weight="700" fill="#0f172a">Nested Transaction Rollback &amp; AggregateError Propagation</text>
+<text x="40" y="86" font-size="14" fill="#64748b">A partial rollback failure must never be swallowed by an intermediate catch</text>
+
+<rect x="60" y="104" width="150" height="32" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/><text x="135" y="125" font-size="13" font-weight="700" text-anchor="middle" fill="#2563eb">Outer tx (A)</text>
+<rect x="285" y="104" width="150" height="32" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/><text x="360" y="125" font-size="13" font-weight="700" text-anchor="middle" fill="#7c3aed">Inner tx (B)</text>
+<rect x="510" y="104" width="150" height="32" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="2"/><text x="585" y="125" font-size="13" font-weight="700" text-anchor="middle" fill="#0f766e">Rollback</text>
+<rect x="735" y="104" width="150" height="32" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2"/><text x="810" y="125" font-size="13" font-weight="700" text-anchor="middle" fill="#d97706">Caller catch</text>
+<path d="M135,136 V345 M360,136 V345 M585,136 V345 M810,136 V345" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="355" y="170" width="10" height="110" fill="#ddd6fe" stroke="#7c3aed"/>
+
+<path d="M135,160 H355" stroke="#0f172a" stroke-width="2" marker-end="url(#a)"/><text x="245" y="154" font-size="12" text-anchor="middle" class="mono" fill="#0f172a">tx(B)</text>
+<path d="M360,190 C410,190 410,210 365,210" fill="none" stroke="#dc2626" stroke-width="2" marker-end="url(#r)"/><text x="425" y="204" font-size="12" class="mono" fill="#dc2626">throw Error</text>
+<path d="M365,235 H580" stroke="#0f172a" stroke-width="2" marker-end="url(#a)"/><text x="472" y="229" font-size="12" text-anchor="middle" class="mono" fill="#0f172a">rollback ops[]</text>
+<rect x="545" y="245" width="80" height="22" rx="5" fill="#fef2f2" stroke="#dc2626"/><text x="585" y="260" font-size="11" text-anchor="middle" fill="#dc2626">step 2 fails</text>
+<path d="M580,278 H365" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#r)"/><text x="472" y="272" font-size="12" text-anchor="middle" class="mono" fill="#dc2626">AggregateError</text>
+<path d="M355,300 H140" stroke="#dc2626" stroke-width="2.5" marker-end="url(#r)"/><text x="248" y="294" font-size="12" text-anchor="middle" class="mono" fill="#dc2626">propagate UP</text>
+<path d="M135,325 H805" stroke="#dc2626" stroke-width="2.5" marker-end="url(#r)"/><text x="470" y="319" font-size="12" text-anchor="middle" fill="#dc2626">still rethrown even if A's caller uses try/catch</text>
+
+<rect x="40" y="355" width="880" height="42" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<text x="70" y="381" font-size="14" font-weight="700" fill="#0f172a" class="mono">savedCursor = null</text>
+<text x="290" y="381" font-size="14" font-weight="700" fill="#0f172a" class="mono">isDirty = true</text>
+<text x="470" y="381" font-size="14" fill="#0f172a">queued-but-unstarted ops are skipped</text>
+
+<rect x="30" y="410" width="900" height="38" rx="10" fill="#fff" stroke="#e2e8f0"/>
+<path d="M50,429 H80" stroke="#0f172a" stroke-width="2" marker-end="url(#a)"/><text x="90" y="433" font-size="12" fill="#0f172a">call</text>
+<path d="M150,429 H180" stroke="#dc2626" stroke-width="2.5" marker-end="url(#r)"/><text x="190" y="433" font-size="12" fill="#0f172a">error path</text>
+<path d="M290,429 H320" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3"/><text x="330" y="433" font-size="12" fill="#0f172a">aggregated failures</text>
+<rect x="480" y="421" width="14" height="14" fill="#ddd6fe" stroke="#7c3aed"/><text x="502" y="433" font-size="12" fill="#0f172a">active frame</text>
+</svg>

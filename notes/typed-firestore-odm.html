@@ -506,6 +506,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
     <script type="application/ld+json">
       {
@@ -597,6 +669,29 @@
               An ODM is simply a translator between database documents and the objects in your code.
             </span>
           </p>
+
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>v0.2.0</strong>
+              <span class="ko">릴리스</span>
+              <span class="en">release</span>
+            </div>
+            <div class="stat-card">
+              <strong>3</strong>
+              <span class="ko">어댑터 (Admin · Web · Memory)</span>
+              <span class="en">adapters (Admin · Web · Memory)</span>
+            </div>
+            <div class="stat-card">
+              <strong>3</strong>
+              <span class="ko">검사 라이브러리 (Zod · Valibot · ArkType)</span>
+              <span class="en">validators (Zod · Valibot · ArkType)</span>
+            </div>
+            <div class="stat-card">
+              <strong>500</strong>
+              <span class="ko">배치 청크 최대 크기</span>
+              <span class="en">batch chunk max</span>
+            </div>
+          </div>
 
           <h2>
             <span class="ko">편하게 쓰다가 불안해지는 순간</span>
@@ -706,6 +801,15 @@ user.name.toUpperCase();</code></pre>
             </div>
           </div>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/typed-firestore-odm/architecture-overview-ko.svg" alt="스키마, 컨버터 파이프라인, 어댑터 세 겹 구조" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/typed-firestore-odm/architecture-overview-en.svg" alt="Three-layer architecture: schema, converter pipeline, adapter" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">스키마 · 컨버터 파이프라인 · 어댑터의 세 겹 구조.</span>
+              <span class="en">The three layers: schema, converter pipeline, adapter.</span>
+            </figcaption>
+          </figure>
+
           <h2>
             <span class="ko">검사관은 원하는 사람을 데려오세요</span>
             <span class="en">Bring whichever inspector you like</span>
@@ -777,6 +881,15 @@ const Tag = defineModel({
               but partial writes, <code>update()</code> and <code>set(data, { merge: true })</code>, are <strong>not schema-validated</strong>. You still get type checking in the editor, and the stored result is checked the next time you read it.
             </span>
           </p>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/typed-firestore-odm/converter-pipeline-ko.svg" alt="읽기와 쓰기 컨버터 파이프라인 단계" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/typed-firestore-odm/converter-pipeline-en.svg" alt="Read and write converter pipeline stages" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">읽을 때는 id를 붙이고 검사, 쓸 때는 검사 후 시간 도장.</span>
+              <span class="en">On read: attach id, then validate. On write: validate, then stamp the time.</span>
+            </figcaption>
+          </figure>
 
           <h2>
             <span class="ko">서버도 웹도 테스트도 같은 코드로</span>
@@ -951,6 +1064,15 @@ const total = await db.users.count();</code></pre>
   --schema zod|valibot --indexes firestore.indexes.json --check</code></pre>
           </div>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/typed-firestore-odm/yaml-codegen-flow-ko.svg" alt="models.yaml에서 TypeScript 모델 생성까지의 흐름" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/typed-firestore-odm/yaml-codegen-flow-en.svg" alt="Flow from models.yaml to generated TypeScript models" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">models.yaml → 생성된 모델·인덱스 파일, <code>--check</code>로 최신 여부 확인.</span>
+              <span class="en">models.yaml → generated models and index file, with <code>--check</code> verifying freshness.</span>
+            </figcaption>
+          </figure>
+
           <p>
             <span class="ko">
               보안과 파이프라인도 단단해졌어요. “서버가 채워 줘” 쪽지(센티널)에는 <code>Symbol.for("typed-firestore-odm.fieldValue")</code> 표식이 붙어서, 겉모양만 흉내 낸 평범한 JSON이 쪽지로 둔갑할 수 없습니다.
@@ -961,6 +1083,59 @@ const total = await db.users.count();</code></pre>
               The write pipeline gained a <code>schemas.create</code> stage, and <code>writeFilters</code> now run <strong>before</strong> protected fields are stripped.
             </span>
           </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">영역</span><span class="en">Area</span></th>
+                  <th>v0.1.0</th>
+                  <th>v0.2.0</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">모델 선언</span><span class="en">Model declaration</span></td>
+                  <td><span class="ko">모델별 <code>defineModel</code></span><span class="en">Per-model <code>defineModel</code></span></td>
+                  <td><span class="ko"><code>defineSchema(tree)</code> + <code>createDatabase</code>, 하위 컬렉션은 늦게 열림</span><span class="en"><code>defineSchema(tree)</code> + <code>createDatabase</code>, lazily opened subcollections</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">쿼리</span><span class="en">Queries</span></td>
+                  <td><span class="ko">체이닝 방식 (<code>orderBy(...).paginate(...)</code>)</span><span class="en">Chained style (<code>orderBy(...).paginate(...)</code>)</span></td>
+                  <td><span class="ko">객체형 <code>query</code>/<code>find</code>/<code>findOne</code>, <code>scopes</code>, <code>select</code>, <code>getMany</code></span><span class="en">Object-style <code>query</code>/<code>find</code>/<code>findOne</code>, <code>scopes</code>, <code>select</code>, <code>getMany</code></span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">집계 · 묶음 쓰기</span><span class="en">Aggregation &amp; bulk writes</span></td>
+                  <td>—</td>
+                  <td><span class="ko"><code>aggregate</code>/<code>count</code>/<code>sum</code>/<code>average</code>, <code>bulkCreate</code>/<code>bulkUpdate</code>/<code>bulkDelete</code></span><span class="en"><code>aggregate</code>/<code>count</code>/<code>sum</code>/<code>average</code>, <code>bulkCreate</code>/<code>bulkUpdate</code>/<code>bulkDelete</code></span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">읽기 옵션 · 서브패스</span><span class="en">Read options &amp; subpath</span></td>
+                  <td>—</td>
+                  <td><span class="ko"><code>ReadOptions</code>, <code>/memory</code> 서브패스</span><span class="en"><code>ReadOptions</code>, <code>/memory</code> subpath</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">코드 생성</span><span class="en">Code generation</span></td>
+                  <td>—</td>
+                  <td><span class="ko">YAML → TypeScript (<code>/codegen</code>, CLI, <code>--check</code>)</span><span class="en">YAML → TypeScript (<code>/codegen</code>, CLI, <code>--check</code>)</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">보안 · 파이프라인</span><span class="en">Security &amp; pipeline</span></td>
+                  <td>—</td>
+                  <td><span class="ko">브랜드된 센티널, <code>schemas.create</code> 단계, <code>writeFilters</code> 순서 조정</span><span class="en">Branded sentinels, <code>schemas.create</code> stage, reordered <code>writeFilters</code></span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/typed-firestore-odm/comparison-matrix-ko.svg" alt="typed-firestore-odm 기능 비교 매트릭스" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/typed-firestore-odm/comparison-matrix-en.svg" alt="typed-firestore-odm feature comparison matrix" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">기능 비교 매트릭스.</span>
+              <span class="en">Feature comparison matrix.</span>
+            </figcaption>
+          </figure>
 
           <h2>
             <span class="ko">마무리</span>

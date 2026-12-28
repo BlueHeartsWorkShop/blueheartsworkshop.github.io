@@ -542,6 +542,78 @@
       .post-links a:hover {
         text-decoration: underline;
       }
+      .note-figure {
+        margin: 1.75rem 0;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .note-figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        background: #f8fafc;
+      }
+      .note-figure figcaption {
+        padding: 0.7rem 1rem;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+        border-top: 1px solid var(--border);
+        line-height: 1.5;
+      }
+      .stat-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .stat-card {
+        padding: 0.9rem 1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .stat-card strong {
+        display: block;
+        font-size: 1.15rem;
+        color: var(--ink);
+        font-family: var(--font-mono);
+      }
+      .stat-card span {
+        display: block;
+        margin-top: 0.2rem;
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+      .table-wrap {
+        margin: 1.5rem 0;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+      .compare-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.875rem;
+        text-align: left;
+      }
+      .compare-table th,
+      .compare-table td {
+        padding: 0.65rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .compare-table th {
+        background: var(--surface);
+        font-weight: 600;
+        color: var(--ink);
+      }
+      .compare-table tr:last-child td {
+        border-bottom: none;
+      }
+      .compare-table tr:hover td {
+        background: var(--surface-hover);
+      }
     </style>
   </head>
   <body data-lang="ko">
@@ -615,6 +687,29 @@
             </span>
           </p>
 
+          <div class="stat-strip">
+            <div class="stat-card">
+              <strong>readonly</strong>
+              <span class="ko">읽기 전용 튜플</span>
+              <span class="en">literal tuple</span>
+            </div>
+            <div class="stat-card">
+              <strong>deep freeze</strong>
+              <span class="ko">깊은 얼리기</span>
+              <span class="en">deep freeze</span>
+            </div>
+            <div class="stat-card">
+              <strong>SameValueZero</strong>
+              <span class="ko">SameValueZero 비교</span>
+              <span class="en">SameValueZero comparison</span>
+            </div>
+            <div class="stat-card">
+              <strong>cross-realm</strong>
+              <span class="ko">크로스 realm 호환</span>
+              <span class="en">cross-realm</span>
+            </div>
+          </div>
+
           <h2>
             <span class="ko">리터럴 튜플과 계층형 scope()</span>
             <span class="en">Literal tuples and hierarchical scope()</span>
@@ -665,6 +760,15 @@
               </svg>
             </div>
           </div>
+
+            <figure class="note-figure">
+              <div class="ko"><img src="../assets/notes/typed-query-keys/scope-prefix-tree.svg" alt="scope 접두사가 키 계층 구조에 미치는 영향" loading="lazy" /></div>
+              <div class="en"><img src="../assets/notes/typed-query-keys/scope-prefix-tree.svg" alt="Scope prefix influence on key hierarchy" loading="lazy" /></div>
+              <figcaption>
+                <span class="ko">scope 접두사가 키 계층 구조에 미치는 영향</span>
+                <span class="en">Scope prefix influence on key hierarchy</span>
+              </figcaption>
+            </figure>
 
           <div class="code-block">
             <div class="code-header">
@@ -781,6 +885,15 @@ matchesQueryKey(["n", NaN], ["n", NaN]);    // true
 matchesQueryKey(["todos", { done: false, page: 2 }], ["todos", { done: false }]); // subset match</code></pre>
           </div>
 
+          <figure class="note-figure">
+            <div class="ko"><img src="../assets/notes/typed-query-keys/canonicalize-crossrealm.svg" alt="다른 realm에서도 값이 올바르게 비교되는지 확인" loading="lazy" /></div>
+            <div class="en"><img src="../assets/notes/typed-query-keys/canonicalize-crossrealm.svg" alt="Cross-realm value comparison integrity" loading="lazy" /></div>
+            <figcaption>
+              <span class="ko">다른 realm에서도 값이 올바르게 비교되는지 확인</span>
+              <span class="en">Ensure correct comparison across different JavaScript realms</span>
+            </figcaption>
+          </figure>
+
           <h2>
             <span class="ko">다른 realm의 값도 알아보고, 가짜는 걸러낸다</span>
             <span class="en">Recognize cross-realm values, reject spoofs</span>
@@ -812,6 +925,40 @@ matchesQueryKey(["todos", { done: false, page: 2 }], ["todos", { done: false }])
               The normalized tuple type is available as <code>NormalizedTuple</code>.
             </span>
           </p>
+
+          <div class="table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th><span class="ko">대상</span><span class="en">Target</span></th>
+                  <th><span class="ko">처리 방식</span><span class="en">Handling</span></th>
+                  <th><span class="ko">효과</span><span class="en">Effect</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="ko">키 배열·객체</span><span class="en">Key arrays and objects</span></td>
+                  <td><span class="ko">복사 후 깊은 <code>Object.freeze</code></span><span class="en">Copy, then deep <code>Object.freeze</code></span></td>
+                  <td><span class="ko">공유 접두사 변조 방지</span><span class="en">Shared prefixes can't be mutated</span></td>
+                </tr>
+                <tr>
+                  <td><code>-0</code>, <code>NaN</code></td>
+                  <td>SameValueZero</td>
+                  <td><code>-0</code> = <code>+0</code>, <code>NaN</code> = <code>NaN</code></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">다른 realm 값</span><span class="en">Cross-realm values</span></td>
+                  <td><span class="ko">내부 슬롯 검사</span><span class="en">Internal-slot checks</span></td>
+                  <td><span class="ko"><code>toStringTag</code> 위조 차단</span><span class="en">Spoofed <code>toStringTag</code> rejected</span></td>
+                </tr>
+                <tr>
+                  <td><span class="ko">객체 필터</span><span class="en">Object filters</span></td>
+                  <td><span class="ko">부분 집합 매칭</span><span class="en">Subset matching</span></td>
+                  <td><span class="ko">한 키로 여러 조합 매칭</span><span class="en">One key covers many combinations</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <div class="callout">
             <span class="ko">
