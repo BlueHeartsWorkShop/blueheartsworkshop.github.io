@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>FDI와 Universal이 공존하는 치과 차트를 2D부터 3D까지 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="같은 치아를 부르는 번호가 둘, 아이와 어른의 치아, 2D 그림과 3D 모델까지. 치과 차트를 만들 때 챙길 것들을 쉽게 풀어썼습니다."
+    />
+    <link rel="canonical" href="https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html" />
+    <meta property="og:title" content="FDI와 Universal이 공존하는 치과 차트를 2D부터 3D까지 — BlueHeartsWorkShop" />
+    <meta property="og:description" content="같은 치아를 부르는 번호가 둘, 아이와 어른의 치아, 2D 그림과 3D 모델까지. 치과 차트를 만들 때 챙길 것들을 쉽게 풀어썼습니다." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html" />
+    <meta property="og:site_name" content="BlueHeartsWorkShop" />
+    <meta property="og:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FDI와 Universal이 공존하는 치과 차트를 2D부터 3D까지 — BlueHeartsWorkShop" />
+    <meta name="twitter:description" content="같은 치아를 부르는 번호가 둘, 아이와 어른의 치아, 2D 그림과 3D 모델까지. 치과 차트를 만들 때 챙길 것들을 쉽게 풀어썼습니다." />
+    <meta name="twitter:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <link rel="alternate" type="application/rss+xml" title="BlueHeartsWorkShop Engineering Notes" href="https://blueheartsworkshop.github.io/feed.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "FDI와 Universal이 공존하는 치과 차트를 2D부터 3D까지",
+        "alternativeHeadline": "Building a dental chart across FDI, Universal, 2D SVG, and 3D WebGL",
+        "datePublished": "2026-12-28",
+        "inLanguage": ["ko", "en"],
+        "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html",
+        "image": "https://blueheartsworkshop.github.io/assets/og-image.png",
+        "author": { "@type": "Organization", "name": "BlueHeartsWorkShop", "url": "https://blueheartsworkshop.github.io/" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "BlueHeartsWorkShop",
+          "url": "https://blueheartsworkshop.github.io/",
+          "logo": "https://blueheartsworkshop.github.io/assets/og-image.png",
+          "sameAs": [
+            "https://github.com/BlueHeartsWorkShop",
+            "https://github.com/blueheart0",
+            "https://www.npmjs.com/org/blueheartsworkshop",
+            "https://velog.io/@k10130219/posts",
+            "https://dev.to/blueheart0",
+            "https://www.linkedin.com/in/blueheart/",
+            "https://github.com/sponsors/blueheart0"
+          ]
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">Visualization</span>
+            <span>2026-12-28</span>
+            <span>@blueheartsworkshop/teeth-graph</span>
+          </div>
+
+          <h1>
+            <span class="ko">FDI와 Universal이 공존하는 치과 차트를 2D부터 3D까지</span>
+            <span class="en">Building a dental chart across FDI, Universal, 2D SVG, and 3D WebGL</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              치과 차트는 얼핏 치아 그림을 두 줄로 늘어놓으면 끝날 것 같아요.
+              그런데 <strong>같은 치아를 부르는 번호가 다르고</strong>, 아이와 어른은 치아 개수도 다릅니다. 평면으로 볼지 입체로 볼지도 정해야 하죠.
+              <code>teeth-graph</code>가 다루는 문제들을 하나씩 정리해 봤습니다.
+            </span>
+            <span class="en">
+              A dental chart sounds like two rows of teeth and you're done.
+              Then you find out <strong>the same tooth goes by different numbers</strong>, children and adults have different sets, and someone wants to see it in 3D.
+              Here are the problems <code>teeth-graph</code> takes on, one at a time.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">같은 앞니인데 11번이기도, 8번이기도</span>
+            <span class="en">One front tooth: is it 11 or 8?</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <strong>FDI</strong> 표기는 두 자리 숫자입니다. 앞자리는 입안을 넷으로 나눈 구역, 뒷자리는 가운데에서부터 몇 번째 치아인지를 뜻해요.
+              영구치는 <code>11</code>–<code>48</code>, 유치는 <code>51</code>–<code>85</code> 범위를 씁니다.
+            </span>
+            <span class="en">
+              <strong>FDI</strong> notation uses two digits: the first is the quarter of the mouth, the second is how far the tooth sits from the middle.
+              Permanent teeth fall in <code>11</code>–<code>48</code>, primary teeth in <code>51</code>–<code>85</code>.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              <strong>Universal</strong> 표기는 입안을 한 바퀴 돌며 차례로 셉니다. 영구치는 <code>1</code>–<code>32</code>, 유치는 알파벳 <code>A</code>–<code>T</code>예요.
+              그래서 환자의 오른쪽 위 앞니는 FDI로는 <code>11</code>, Universal로는 <code>8</code>입니다. teeth-graph는 두 표기를 모두 지원합니다.
+            </span>
+            <span class="en">
+              <strong>Universal</strong> notation just counts its way around the mouth: <code>1</code>–<code>32</code> for permanent teeth, letters <code>A</code>–<code>T</code> for primary ones.
+              So the patient's upper right central incisor is <code>11</code> in FDI and <code>8</code> in Universal. teeth-graph supports both.
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="FDI and Universal numbers for the same teeth">
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">영구치 윗니</span>
+                <span class="en">Permanent, upper</span>
+                <span>FDI / Universal</span>
+              </div>
+              <svg viewBox="0 0 280 66" role="img" aria-label="FDI 18 = 1, 11 = 8, 21 = 9, 28 = 16">
+                <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                  <rect x="8" y="10" width="58" height="46" rx="10" />
+                  <rect x="76" y="10" width="58" height="46" rx="10" />
+                  <rect x="144" y="10" width="58" height="46" rx="10" />
+                  <rect x="212" y="10" width="58" height="46" rx="10" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">
+                  <text x="37" y="30">18</text>
+                  <text x="105" y="30">11</text>
+                  <text x="173" y="30">21</text>
+                  <text x="241" y="30">28</text>
+                  <g fill-opacity="0.55" font-size="10">
+                    <text x="37" y="47">1</text>
+                    <text x="105" y="47">8</text>
+                    <text x="173" y="47">9</text>
+                    <text x="241" y="47">16</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">유치 윗니</span>
+                <span class="en">Primary, upper</span>
+                <span>FDI / Universal</span>
+              </div>
+              <svg viewBox="0 0 280 66" role="img" aria-label="FDI 55 = A, 51 = E, 61 = F, 65 = J">
+                <g fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-opacity="0.55">
+                  <rect x="8" y="10" width="58" height="46" rx="10" />
+                  <rect x="76" y="10" width="58" height="46" rx="10" />
+                  <rect x="144" y="10" width="58" height="46" rx="10" />
+                  <rect x="212" y="10" width="58" height="46" rx="10" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="12" text-anchor="middle">
+                  <text x="37" y="30">55</text>
+                  <text x="105" y="30">51</text>
+                  <text x="173" y="30">61</text>
+                  <text x="241" y="30">65</text>
+                  <g fill-opacity="0.55" font-size="10">
+                    <text x="37" y="47">A</text>
+                    <text x="105" y="47">E</text>
+                    <text x="173" y="47">F</text>
+                    <text x="241" y="47">J</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p>
+            <span class="ko">
+              그림은 윗니의 양 끝과 가운데를 뽑은 것입니다. 큰 숫자가 FDI, 아래 작은 글자가 Universal이에요.
+              두 표기는 일정한 값을 더하고 빼는 것만으로는 바뀌지 않습니다. 구역마다 세는 방향이 달라지거든요.
+            </span>
+            <span class="en">
+              The picture shows the ends and middle of the upper arch, FDI on top and Universal underneath.
+              You can't convert by adding one fixed offset, because the counting direction changes from quarter to quarter.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>FDI → Universal · TypeScript (example)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// quadrant: 1 upper right, 2 upper left, 3 lower left, 4 lower right
+function fdiToUniversal(fdi: number): number {
+  const quadrant = Math.floor(fdi / 10);
+  const position = fdi % 10; // 1..8, from the midline
+  if (quadrant === 1) return 9 - position;
+  if (quadrant === 2) return 8 + position;
+  if (quadrant === 3) return 25 - position;
+  return 24 + position;
+}</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              규칙을 보여주려고 적은 영구치용 예시이고, 라이브러리의 소스나 API는 아닙니다. 입력이 올바른 번호인지 확인하는 부분은 뺐어요.
+            </span>
+            <span class="en">
+              This is a permanent-teeth sketch to show the rule, not the library's source or API. It skips input validation.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">아이의 입안, 어른의 입안, 그 사이</span>
+            <span class="en">Child, adult, and in between</span>
+          </h2>
+          <p>
+            <span class="ko">차트에 늘 32개가 있는 건 아닙니다. 그래서 세 가지 치열을 다뤄요.</span>
+            <span class="en">A chart doesn't always hold 32 teeth, so there are three kinds of dentition to cover.</span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><strong>영구치열(permanent).</strong> 어른의 치아입니다.</span>
+              <span class="en"><strong>Permanent.</strong> The adult set.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>유치열(primary).</strong> 흔히 말하는 젖니로, 모두 20개입니다.</span>
+              <span class="en"><strong>Primary.</strong> Baby teeth, 20 in all.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>혼합치열(mixed).</strong> 젖니가 빠지고 영구치가 올라오는 시기라 두 종류가 한 입안에 함께 있어요.</span>
+              <span class="en"><strong>Mixed.</strong> The years when baby teeth make way for adult ones, so both live in the same mouth.</span>
+            </li>
+          </ul>
+          <p>
+            <span class="ko">
+              여기에 <strong>과잉치(supernumerary teeth)</strong>도 있습니다. 정해진 개수보다 더 난 치아예요.
+              번호표에 자리가 없는 손님인 셈인데, teeth-graph는 이런 치아도 다룹니다.
+            </span>
+            <span class="en">
+              Then there are <strong>supernumerary teeth</strong>, extra ones beyond the usual count.
+              They're guests without a reserved seat, and teeth-graph handles them too.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">한 코어, 여섯 패키지</span>
+            <span class="en">One core, six packages</span>
+          </h2>
+          <p>
+            <span class="ko">
+              패키지는 <code>core</code>, <code>react</code>, <code>vue</code>, <code>svelte</code>, <code>wc</code>, <code>3d</code> 여섯 개로 나뉩니다.
+              중심인 <code>core</code>는 <strong>외부 의존성이 없어요</strong>. React, Vue, Svelte, Web Components용 패키지와 3D 패키지가 따로 있으니 필요한 것을 고르면 됩니다.
+            </span>
+            <span class="en">
+              There are six packages: <code>core</code>, <code>react</code>, <code>vue</code>, <code>svelte</code>, <code>wc</code>, and <code>3d</code>.
+              The <code>core</code> has <strong>zero dependencies</strong>. React, Vue, Svelte, Web Components, and 3D each have their own package, so you pick what you need.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">평면 그림과 입체 치열</span>
+            <span class="en">Flat drawings and a 3D arch</span>
+          </h2>
+          <p>
+            <span class="ko">화면에 그리는 방법도 하나가 아닙니다.</span>
+            <span class="en">There's more than one way to draw a mouth.</span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><strong>SVG.</strong> 치아의 생김새를 살린 해부학적 2D 차트입니다.</span>
+              <span class="en"><strong>SVG.</strong> An anatomical 2D chart that keeps the shape of each tooth.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>Canvas.</strong> 같은 2D지만 요소를 쌓는 대신 픽셀로 그리는 선택지입니다.</span>
+              <span class="en"><strong>Canvas.</strong> Also 2D, drawn as pixels instead of page elements.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>Three.js 3D.</strong> <code>GLB</code> 모델로 치열궁(dental arch)을 입체로 보여줍니다. 돌려 보며 위치를 설명할 때 어울려요.</span>
+              <span class="en"><strong>Three.js 3D.</strong> A dental arch built from a <code>GLB</code> model, handy when you want to turn it around and show where something is.</span>
+            </li>
+          </ul>
+          <p>
+            <span class="ko">주변 화면과 분위기를 맞출 수 있도록 테마는 여섯 가지가 있습니다.</span>
+            <span class="en">Six themes help the chart fit into the app around it.</span>
+          </p>
+
+          <h2>
+            <span class="ko">마우스 없이도 고를 수 있게</span>
+            <span class="en">Selectable without a mouse</span>
+          </h2>
+          <p>
+            <span class="ko">
+              치아 차트는 예쁘기만 하면 곤란합니다. 키보드로도 치아를 선택할 수 있어야 하고, 선택 여부가 색으로만 전해져서도 안 돼요.
+              teeth-graph는 <strong>WCAG AA</strong>를 기준으로 키보드 조작을 지원하고, <code>aria-pressed</code>로 눌린 상태를 알려줍니다.
+              화면 낭독기 사용자도 어느 치아가 선택됐는지 알 수 있게 하는 장치예요.
+            </span>
+            <span class="en">
+              A tooth chart can't just look nice. You should be able to select teeth from the keyboard, and selection shouldn't be signaled by color alone.
+              teeth-graph targets <strong>WCAG AA</strong>, supports keyboard use, and exposes the selected state through <code>aria-pressed</code>,
+              so screen reader users can tell which teeth are picked.
+            </span>
+          </p>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>직접 눌러 보세요.</strong>
+              <a href="https://blueheartsworkshop.github.io/teeth-graph/demo/" target="_blank" rel="noreferrer"><u>라이브 데모</u></a>에서 치아를 골라 보고, 마우스를 내려놓고 키보드로도 해 보세요.
+            </span>
+            <span class="en">
+              <strong>Go tap some teeth.</strong>
+              Open the <a href="https://blueheartsworkshop.github.io/teeth-graph/demo/" target="_blank" rel="noreferrer"><u>live demo</u></a>, pick a few, then put the mouse down and try the keyboard.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/teeth-graph/" target="_blank" rel="noreferrer">Docs Site ↗</a>
+              <a href="https://blueheartsworkshop.github.io/teeth-graph/storybook/" target="_blank" rel="noreferrer">Storybook ↗</a>
+              <a href="https://blueheartsworkshop.github.io/teeth-graph/demo/" target="_blank" rel="noreferrer">Live Demo ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/teeth-graph" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph" target="_blank" rel="noreferrer">npm ↗</a>
+              <a href="https://github.com/sponsors/blueheart0" target="_blank" rel="noreferrer">♥ Sponsor ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

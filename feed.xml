@@ -47,5 +47,11 @@
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html</guid>
       <description>Firestore에서 꺼낸 데이터를 as로 믿는 대신 스키마로 확인하는 typed-firestore-odm 이야기. Zod·Valibot·ArkType, Admin·Web·Memory 어댑터, 커서 페이지네이션을 쉽게 풀었습니다.</description>
     </item>
+    <item>
+      <title>FDI와 Universal이 공존하는 치과 차트를 2D부터 3D까지 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html</guid>
+      <description>FDI와 Universal 번호 체계, 유치·영구치·혼합치열·과잉치, 2D 해부학 SVG/Canvas와 Three.js 3D 치열궁을 6개 패키지로 풀어낸 teeth-graph 이야기를 정리했습니다.</description>
+    </item>
   </channel>
 </rss>

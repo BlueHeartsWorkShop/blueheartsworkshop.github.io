@@ -25,6 +25,7 @@
 - [vault-mem](https://github.com/BlueHeartsWorkShop/vault-mem): Local-first LLM wiki & hybrid memory library combining Markdown vaults, SQLite FTS5/vector search, MCP server, and monitor. npm: `@blueheartsworkshop/vault-mem`
 - [typed-firestore-odm](https://github.com/BlueHeartsWorkShop/typed-firestore-odm): Type-safe Firestore ODM for TypeScript with Standard Schema v1 (Zod, Valibot, ArkType), converter pipelines, cursor pagination, and Admin/Web/Memory adapters. Docs: https://blueheartsworkshop.github.io/typed-firestore-odm/
 - [canvas-magic-wand](https://github.com/BlueHeartsWorkShop/canvas-magic-wand): Zero-dependency pure Canvas Magic Wand selection, contour tracing, mask morphology, and AI inpainting/outpainting mask pipeline for TypeScript.
+- [teeth-graph](https://github.com/BlueHeartsWorkShop/teeth-graph): Framework-agnostic interactive dental chart library (FDI/Universal, permanent/primary/mixed dentition, anatomical SVG, Canvas & Three.js 3D arch) for React, Vue 3, Svelte 5 & Web Components. Docs: https://blueheartsworkshop.github.io/teeth-graph/ | npm: `@blueheartsworkshop/teeth-graph`
 
 ## Engineering Notes (KO / EN)
 
@@ -35,3 +36,4 @@
 - [How a simple date picker turned into 15 calendars and time zones](https://blueheartsworkshop.github.io/notes/date-time-picker-calendars.html): DST gaps, RTL layouts, 15 calendar systems, and accessible keyboard navigation.
 - [Keeping your place in a Pinterest-style masonry grid](https://blueheartsworkshop.github.io/notes/masonry-layout-engine.html): Scroll anchoring across column reflows, DOM virtualization, and CSS Grid Lanes.
 - [Tired of casting Firestore docs, so I built a type-safe ODM](https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html): Runtime validation at Firestore boundaries with Standard Schema v1 and multi-runtime adapters.
+- [Building a dental chart across FDI, Universal, 2D SVG, and 3D WebGL](https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html): FDI/Universal numbering, primary/mixed/supernumerary teeth, anatomical SVG/Canvas, and Three.js 3D dental arch architecture.
