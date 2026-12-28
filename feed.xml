@@ -1,57 +1,129 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>BlueHeartsWorkShop Engineering Notes</title>
     <link>https://blueheartsworkshop.github.io/</link>
     <description>Bilingual engineering notes on open-source UI components and developer tools from BlueHeartsWorkShop.</description>
     <atom:link href="https://blueheartsworkshop.github.io/feed.xml" rel="self" type="application/rss+xml" />
+    <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
     <item>
       <title>예약이 몰려도 카드가 안 찌그러지는 시간표 만들기 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/elastic-timetable-layout.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/elastic-timetable-layout.html</guid>
       <description>같은 시간에 예약이 몰리면 카드가 “김…”으로 찌그러지죠. 옆으로 쪼개는 대신 칸을 아래로 늘려서 푼 이야기를 쉽게 정리했어요.</description>
+      <pubDate>Sun, 27 Dec 2026 04:00:00 +0000</pubDate>
     </item>
     <item>
       <title>캔버스 위에서 한글을 치면 왜 자꾸 글자가 꼬일까 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/konva-editable-text-ime.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/konva-editable-text-ime.html</guid>
       <description>캔버스에서 글자를 고칠 때 한글이 꼬이고 입력창이 어긋나는 이유를 쉽게 풀어 정리했어요.</description>
+      <pubDate>Sun, 27 Dec 2026 04:00:00 +0000</pubDate>
     </item>
     <item>
       <title>AI가 어제 한 결정을 기억하게 만드는 로컬 메모장 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html</guid>
       <description>새 대화를 열 때마다 잊어버리는 AI를 위해, 마크다운 노트를 원본으로 두고 SQLite로 찾아 주는 vault-mem 이야기를 쉽게 정리했어요.</description>
+      <pubDate>Sun, 27 Dec 2026 04:00:00 +0000</pubDate>
     </item>
     <item>
       <title>같은 밝기라는데 노랑은 눈부시고 파랑은 어두운 이유 — OKLCH 컬러 피커 만들기 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/color-picker-oklch.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/color-picker-oklch.html</guid>
       <description>HSL 밝기가 눈에 보이는 밝기와 다른 이유부터 OKLCH 변환, 화면이 낼 수 있는 색 범위, WCAG·APCA 대비 계산까지 실제 코드로 쉽게 풀어쓴 글입니다.</description>
+      <pubDate>Sun, 27 Dec 2026 04:00:00 +0000</pubDate>
     </item>
     <item>
       <title>단순한 달력 하나 만들려다 15개 역법과 타임존을 만나기까지 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/date-time-picker-calendars.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/date-time-picker-calendars.html</guid>
       <description>처음엔 JavaScript의 Date 하나면 끝날 줄 알았습니다. 서머타임, RTL, 15개 역법과 타임존을 다루는 date-time-picker를 만들며 배운 것들을 정리했습니다.</description>
+      <pubDate>Sun, 27 Dec 2026 04:00:00 +0000</pubDate>
     </item>
     <item>
       <title>핀터레스트 격자에서 빈틈을 메워도 보던 사진은 제자리에 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/masonry-layout-engine.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/masonry-layout-engine.html</guid>
       <description>키가 제각각인 사진 카드를 벽돌처럼 쌓으면서 순서를 지키고, 보던 카드를 붙잡고, 수천 장을 가볍게 그리는 방법을 쉽게 풀어썼습니다.</description>
+      <pubDate>Sun, 27 Dec 2026 04:00:00 +0000</pubDate>
     </item>
     <item>
       <title>Firestore 꺼낼 때마다 타입 캐스팅하다 지쳐서 만든 ODM — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html</guid>
       <description>Firestore에서 꺼낸 데이터를 as로 믿는 대신 스키마로 확인하는 typed-firestore-odm 이야기. Zod·Valibot·ArkType, Admin·Web·Memory 어댑터, 커서 페이지네이션을 쉽게 풀었습니다.</description>
+      <pubDate>Sun, 27 Dec 2026 04:00:00 +0000</pubDate>
     </item>
     <item>
       <title>FDI와 Universal이 공존하는 치과 차트를 2D부터 3D까지 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/teeth-graph-dental-chart.html</guid>
-      <description>FDI와 Universal 번호 체계, 유치·영구치·혼합치열·과잉치, 2D 해부학 SVG/Canvas와 Three.js 3D 치열궁을 6개 패키지로 풀어낸 teeth-graph 이야기를 정리했습니다.</description>
+      <description>같은 치아를 부르는 번호가 둘, 아이와 어른의 치아, 2D 그림과 3D 모델까지. 치과 차트를 만들 때 챙길 것들을 쉽게 풀어썼습니다.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>순수 Canvas로 만드는 마술봉 선택과 AI 인페인팅 마스크 파이프라인 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/canvas-magic-wand-inpainting.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/canvas-magic-wand-inpainting.html</guid>
+      <description>반복형 BFS 플러드 필, 4종 색거리 메트릭, Signed Area 외곽/구멍 윤곽선 추적, RDP 단순화, 모폴로지, Web Worker 오프로딩까지 순수 TypeScript로 구현한 이야기.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/editor-command-core-architecture.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/editor-command-core-architecture.html</guid>
+      <description>중첩 트랜잭션 롤백 실패 전파, AggregateError, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결한 editor-command-core 설계기.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>임의 회전 이미지 안에서 벗어나지 않는 2D 카메라와 비파괴 크롭 기하학 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/canvas-viewport-cropper-geometry.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/canvas-viewport-cropper-geometry.html</guid>
+      <description>줌해도 커서 아래 점이 그대로인 카메라, 이미지를 돌려도 밖으로 나가지 않는 크롭 박스. canvas-viewport-cropper가 쓰는 좌표 변환과 회전 기하학을 쉽게 풀어썼습니다.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>useState 지옥 없이 네이티브 &lt;dialog&gt; 위에 쌓는 Promise 기반 모달 스택 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/react-promise-modal-dialog.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/react-promise-modal-dialog.html</guid>
+      <description>await modal.confirm() 한 줄로 확인창을 띄우고 결과를 받는 React 모달. 네이티브 dialog의 Top Layer 위에서 포커스, 에러, 접근성을 어떻게 챙기는지 쉽게 풀어썼습니다.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>참조 카운팅으로 중복 구독을 없앤 프레임워크 공용 Typed WebSocket — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/typed-topic-socket-refcount.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/typed-topic-socket-refcount.html</guid>
+      <description>같은 토픽을 여러 컴포넌트가 구독해도 서버에는 한 번만. typed-topic-socket이 참조 카운팅, React StrictMode, Node 20 ws 에러를 다루는 방법을 쉽게 풀어썼습니다.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>TanStack Query 키를 깨지지 않는 불변 리터럴 튜플로 설계하기 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/typed-query-keys-canonicalization.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/typed-query-keys-canonicalization.html</guid>
+      <description>쿼리 키가 조용히 바뀌어 캐시가 꼬이는 일을 막는 법. typed-query-keys의 리터럴 튜플, 깊은 freeze, SameValueZero 매칭을 쉽게 풀어썼습니다.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>NPM_TOKEN 없이 14개 패키지를 배포하는 npm OIDC Trusted Publishing 파이프라인 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/npm-oidc-trusted-publishing.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/npm-oidc-trusted-publishing.html</guid>
+      <description>장기 보관 토큰 없이 npm 패키지를 배포하는 방법. 빌드와 배포를 두 잡으로 나누고, 새 패키지에서 만나는 E404 함정까지 쉽게 풀어썼습니다.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>의존성 0개로 React·Vue 3·Svelte 5·Web Components를 동시 지원하는 헤드리스 코어 패턴 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/framework-agnostic-headless-core.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/framework-agnostic-headless-core.html</guid>
+      <description>계산과 상태는 순수 TypeScript 코어에, 화면 연결은 얇은 어댑터에. React, Vue 3, Svelte 5, Web Components를 한 코어로 지원하는 패턴을 쉽게 풀어썼습니다.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
+    </item>
+    <item>
+      <title>레드팀 감사에서 실제로 터진 TypeScript 라이브러리 엣지 케이스 모음 — BlueHeartsWorkShop</title>
+      <link>https://blueheartsworkshop.github.io/notes/typescript-redteam-edge-cases.html</link>
+      <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/typescript-redteam-edge-cases.html</guid>
+      <description>여러 라운드의 레드팀 감사에서 실제로 잡힌 TypeScript 라이브러리 버그 아홉 가지와 해결책을 쉽게 정리했습니다. 교차 realm, 얼린 타입 배열, StrictMode, 데드키까지.</description>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 +0000</pubDate>
     </item>
   </channel>
 </rss>

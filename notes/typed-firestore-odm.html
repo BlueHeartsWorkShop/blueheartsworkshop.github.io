@@ -507,6 +507,20 @@
         text-decoration: underline;
       }
     </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "Tired of casting Firestore docs, so I built a type-safe ODM",
+        "inLanguage": ["ko", "en"],
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-28",
+        "version": "0.2.0",
+        "author": { "@type": "Organization", "name": "BlueHeartsWorkShop" },
+        "about": "@blueheartsworkshop/typed-firestore-odm",
+        "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html"
+      }
+    </script>
   </head>
   <body data-lang="ko">
     <header class="navbar">
@@ -561,6 +575,7 @@
             <span class="post-tag">TypeScript</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/typed-firestore-odm</span>
+            <span>v0.2.0 · 2026-12-28</span>
           </div>
 
           <h1>
@@ -877,6 +892,75 @@ effectiveConstraints.push({ type: 'limit', count: options.pageSize + 1 });</code
               <span class="en"><strong>The Web SDK has no “create”.</strong> <code>setDoc</code> happily overwrites an existing document. So the web adapter's <code>create()</code> runs in a transaction (check and write as one unit): it looks first, and raises <code>already-exists</code> if the document is there. A batch containing a <code>create</code> runs as a transaction too.</span>
             </li>
           </ul>
+
+          <h2>
+            <span class="ko">v0.2.0에서 달라진 점</span>
+            <span class="en">What arrived in v0.2.0</span>
+          </h2>
+          <p>
+            <span class="ko">2026-12-28에 나온 v0.2.0은 “상자를 열어 보는” 기본 방식은 그대로 두고, 모델을 선언하고 묻고 쓰는 방법을 훨씬 짧게 만들었어요.</span>
+            <span class="en">v0.2.0 (2026-12-28) keeps the “open the box and check” idea and makes declaring, querying, and writing models a lot shorter.</span>
+          </p>
+          <ul>
+            <li>
+              <span class="ko"><strong>위에서 아래로 선언하는 스키마 트리.</strong> <code>defineSchema(tree)</code>로 컬렉션 구조를 한 번에 적고, 하위 컬렉션은 <code>Document.sub</code>로 필요할 때 늦게 열립니다. 마지막에 <code>createDatabase(adapter, models)</code>로 어댑터와 묶어요.</span>
+              <span class="en"><strong>A top-down schema tree.</strong> Describe the whole collection structure once with <code>defineSchema(tree)</code>; subcollections open lazily through <code>Document.sub</code>. Finish with <code>createDatabase(adapter, models)</code> to bind it to an adapter.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>객체로 묻는 쿼리.</strong> <code>query(spec)</code>, <code>find(spec?)</code>, <code>findOne(spec?)</code>로 조건을 객체 하나에 적습니다. 자주 쓰는 조건은 이름 붙인 <code>scopes</code>로 재사용하고, <code>select(...fields)</code>로 필요한 필드만, <code>Collection.getMany(ids)</code>로 여러 ID를 한 번에 가져와요.</span>
+              <span class="en"><strong>Queries as plain objects.</strong> <code>query(spec)</code>, <code>find(spec?)</code>, and <code>findOne(spec?)</code> take the conditions as one object. Reuse common conditions as named <code>scopes</code>, fetch only some fields with <code>select(...fields)</code>, and load many IDs at once with <code>Collection.getMany(ids)</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>서버에서 계산하는 집계와 묶음 쓰기.</strong> <code>aggregate</code>, <code>count</code>, <code>sum</code>, <code>average</code>는 Firestore 서버가 계산하고, <code>bulkCreate</code>, <code>bulkUpdate</code>, <code>bulkDelete</code>는 한도에 맞춰 알아서 나눠 보냅니다.</span>
+              <span class="en"><strong>Server-side aggregation and bulk writes.</strong> <code>aggregate</code>, <code>count</code>, <code>sum</code>, and <code>average</code> are computed by Firestore itself, while <code>bulkCreate</code>, <code>bulkUpdate</code>, and <code>bulkDelete</code> split into chunks automatically to fit the limits.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>읽기 옵션과 하위 경로.</strong> 읽기에는 <code>ReadOptions</code>(<code>{ validate?: boolean }</code>)로 검사 여부를 고를 수 있고, 메모리 어댑터는 <code>@blueheartsworkshop/typed-firestore-odm/memory</code> 서브패스로 따로 가져옵니다.</span>
+              <span class="en"><strong>Read options and a subpath.</strong> Reads accept <code>ReadOptions</code> (<code>{ validate?: boolean }</code>) to choose whether to validate, and the memory adapter now has its own <code>@blueheartsworkshop/typed-firestore-odm/memory</code> subpath export.</span>
+            </li>
+          </ul>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const db = createDatabase(adapter, defineSchema(tree));
+
+const top = await db.users.find({ where: { active: true }, limit: 10 });
+const total = await db.users.count();</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              모델 코드는 YAML에서 생성할 수도 있어요. <code>@blueheartsworkshop/typed-firestore-odm/codegen</code>과 CLI가 <code>models.yaml</code>을 TypeScript 모델로 바꿔 줍니다.
+              <code>--schema</code>로 Zod나 Valibot을 고르고, <code>--indexes</code>로 인덱스 파일도 같이 만들며, <code>--check</code>는 생성 결과가 최신인지 확인만 해요(CI에 좋습니다).
+            </span>
+            <span class="en">
+              Model code can also be generated from YAML. <code>@blueheartsworkshop/typed-firestore-odm/codegen</code> and its CLI turn <code>models.yaml</code> into TypeScript models.
+              <code>--schema</code> picks Zod or Valibot, <code>--indexes</code> also writes the index file, and <code>--check</code> only verifies the output is up to date (handy in CI).
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Shell</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="nohighlight">typed-firestore-odm generate models.yaml -o src/db/models.gen.ts \
+  --schema zod|valibot --indexes firestore.indexes.json --check</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              보안과 파이프라인도 단단해졌어요. “서버가 채워 줘” 쪽지(센티널)에는 <code>Symbol.for("typed-firestore-odm.fieldValue")</code> 표식이 붙어서, 겉모양만 흉내 낸 평범한 JSON이 쪽지로 둔갑할 수 없습니다.
+              쓰기 파이프라인에는 <code>schemas.create</code> 단계가 생겼고, <code>writeFilters</code>는 보호된 필드를 지우기 <strong>전에</strong> 실행돼요.
+            </span>
+            <span class="en">
+              Security and the pipeline got tougher too. The “server, fill this in” notes (sentinels) now carry a <code>Symbol.for("typed-firestore-odm.fieldValue")</code> brand, so plain JSON that merely looks like one can't pass as a sentinel.
+              The write pipeline gained a <code>schemas.create</code> stage, and <code>writeFilters</code> now run <strong>before</strong> protected fields are stripped.
+            </span>
+          </p>
 
           <h2>
             <span class="ko">마무리</span>

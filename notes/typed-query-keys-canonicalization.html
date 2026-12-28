@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>TanStack Query 키를 깨지지 않는 불변 리터럴 튜플로 설계하기 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="쿼리 키가 조용히 바뀌어 캐시가 꼬이는 일을 막는 법. typed-query-keys의 리터럴 튜플, 깊은 freeze, SameValueZero 매칭을 쉽게 풀어썼습니다."
+    />
+    <link rel="canonical" href="https://blueheartsworkshop.github.io/notes/typed-query-keys-canonicalization.html" />
+    <meta property="og:title" content="TanStack Query 키를 깨지지 않는 불변 리터럴 튜플로 설계하기 — BlueHeartsWorkShop" />
+    <meta property="og:description" content="쿼리 키가 조용히 바뀌어 캐시가 꼬이는 일을 막는 법. typed-query-keys의 리터럴 튜플, 깊은 freeze, SameValueZero 매칭을 쉽게 풀어썼습니다." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://blueheartsworkshop.github.io/notes/typed-query-keys-canonicalization.html" />
+    <meta property="og:site_name" content="BlueHeartsWorkShop" />
+    <meta property="og:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TanStack Query 키를 깨지지 않는 불변 리터럴 튜플로 설계하기 — BlueHeartsWorkShop" />
+    <meta name="twitter:description" content="쿼리 키가 조용히 바뀌어 캐시가 꼬이는 일을 막는 법. typed-query-keys의 리터럴 튜플, 깊은 freeze, SameValueZero 매칭을 쉽게 풀어썼습니다." />
+    <meta name="twitter:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <link rel="alternate" type="application/rss+xml" title="BlueHeartsWorkShop Engineering Notes" href="https://blueheartsworkshop.github.io/feed.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "TanStack Query 키를 깨지지 않는 불변 리터럴 튜플로 설계하기",
+        "alternativeHeadline": "Designing unbreakable, immutable literal-tuple keys for TanStack Query",
+        "datePublished": "2026-12-28",
+        "inLanguage": ["ko", "en"],
+        "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/typed-query-keys-canonicalization.html",
+        "image": "https://blueheartsworkshop.github.io/assets/og-image.png",
+        "author": { "@type": "Organization", "name": "BlueHeartsWorkShop", "url": "https://blueheartsworkshop.github.io/" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "BlueHeartsWorkShop",
+          "url": "https://blueheartsworkshop.github.io/",
+          "logo": "https://blueheartsworkshop.github.io/assets/og-image.png",
+          "sameAs": [
+            "https://github.com/BlueHeartsWorkShop",
+            "https://github.com/blueheart0",
+            "https://www.npmjs.com/org/blueheartsworkshop",
+            "https://velog.io/@k10130219/posts",
+            "https://dev.to/blueheart0",
+            "https://www.linkedin.com/in/blueheart/",
+            "https://github.com/sponsors/blueheart0"
+          ]
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">TypeScript · Cache</span>
+            <span>2026-12-28</span>
+            <span>typed-query-keys</span>
+          </div>
+
+          <h1>
+            <span class="ko">TanStack Query 키를 깨지지 않는 불변 리터럴 튜플로 설계하기</span>
+            <span class="en">Designing unbreakable, immutable literal-tuple keys for TanStack Query</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              쿼리 키는 캐시의 주소입니다. 그런데 키 배열을 어디선가 슬쩍 고치거나, <code>-0</code>과 <code>NaN</code> 같은 값이 끼면 <strong>주소가 조용히 어긋나</strong> 캐시가 꼬여요.
+              <code>typed-query-keys</code>는 키를 읽기 전용 리터럴 튜플로 만들고 깊게 얼려서 이런 사고를 막습니다. v0.1.1에서 다듬은 부분을 정리했어요.
+            </span>
+            <span class="en">
+              A query key is the address of a cache entry. If someone quietly mutates a key array, or values like <code>-0</code> and <code>NaN</code> sneak in, <strong>the address drifts silently</strong> and the cache gets tangled.
+              <code>typed-query-keys</code> prevents this with readonly literal tuples that are deeply frozen. Here is what we refined in v0.1.1.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">리터럴 튜플과 계층형 scope()</span>
+            <span class="en">Literal tuples and hierarchical scope()</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>createQueryKeys</code>는 키를 <code>string[]</code>이 아니라 <strong>읽기 전용 리터럴 튜플</strong>로 추론합니다. 그래서 <code>["todos", "list"]</code>의 타입이 그대로 남아요.
+              <code>scope()</code>로 만든 하위 키는 부모의 접두사를 이어받는 계층 구조라서, 접두사 하나로 아래 키 전체를 무효화할 수 있습니다.
+              기본 이름 그대로 쓰거나 이름을 붙여 여러 빌더를 만들 수 있고, <code>mergeQueryKeys</code>로 합칠 수도 있어요. 패키지는 런타임 의존성이 없습니다.
+            </span>
+            <span class="en">
+              <code>createQueryKeys</code> infers keys as <strong>readonly literal tuples</strong>, not <code>string[]</code>, so the type of <code>["todos", "list"]</code> survives.
+              Keys built with <code>scope()</code> inherit the parent's prefix as a hierarchy, so one prefix can invalidate everything below it.
+              You can use the default builder or named ones, and join them with <code>mergeQueryKeys</code>. The package has zero runtime dependencies.
+            </span>
+          </p>
+
+          <div class="diagram-grid" style="grid-template-columns: 1fr" aria-label="Hierarchical scope prefix tree">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">scope 접두사 트리</span>
+                <span class="en">Scope prefix tree</span>
+                <span>prefix → children</span>
+              </div>
+              <svg viewBox="0 0 560 170" role="img" aria-label="Root todos has children list and detail; list has child filters; matching the todos prefix covers all descendants">
+                <g stroke="#3b82f6" stroke-opacity="0.6" stroke-width="1.5" fill="none">
+                  <path d="M140 52 L140 78 L280 78 L280 52" />
+                  <path d="M140 52 L140 78 L400 78 L400 100" />
+                  <path d="M280 120 L280 130" />
+                </g>
+                <g stroke="#3b82f6" stroke-opacity="0.6" stroke-width="1.5" fill="none">
+                  <path d="M60 30 L60 20" />
+                </g>
+                <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                  <rect x="20" y="20" width="240" height="32" rx="8" />
+                  <rect x="200" y="100" width="160" height="32" rx="8" />
+                  <rect x="340" y="100" width="200" height="32" rx="8" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="140" y="40">["todos"]</text>
+                  <text x="280" y="120">["todos", "list"]</text>
+                  <text x="440" y="120">["todos", "detail", 1]</text>
+                  <g fill-opacity="0.6" font-size="10">
+                    <text x="400" y="40" text-anchor="start">matches all keys below this prefix</text>
+                    <text x="400" y="56" text-anchor="start">→ one invalidate covers the subtree</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Literal tuple keys · TypeScript (example)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">import { createQueryKeys, queryOptions } from "typed-query-keys";
+import type { InferQueryKey } from "typed-query-keys";
+
+const todos = createQueryKeys("todos", (k) =&gt; ({
+  all: k.scope(),                    // ["todos"]
+  detail: (id: number) =&gt; k.scope("detail", id), // ["todos", "detail", id]
+}));
+
+type DetailKey = InferQueryKey&lt;typeof todos.detail&gt;;
+// readonly ["todos", "detail", number]  (not string | number)[]</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              API 모양을 보여주려는 단순화된 예시입니다. 정확한 시그니처는 문서 사이트를 참고해 주세요.
+            </span>
+            <span class="en">
+              This is a simplified sketch to show the idea. Check the docs site for exact signatures.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">깊게 얼려서 공유 접두사를 지킨다</span>
+            <span class="en">Freeze deeply to protect shared prefixes</span>
+          </h2>
+          <p>
+            <span class="ko">
+              접두사는 여러 키가 함께 씁니다. 누군가 키 안의 객체를 고치면 <strong>그 접두사를 쓰는 모든 키가 같이 변해요</strong>.
+              그래서 <code>canonicalizeKey</code>와 <code>canonicalizeValue</code>는 평범한 객체와 배열을 복사해 깊게 <code>Object.freeze</code>하고, <code>QueryKeyBuilder</code> 인스턴스도 얼립니다.
+              이미 정규화된 접두사는 다시 복제하지 않고 그대로 재사용하므로 비용도 늘지 않습니다.
+            </span>
+            <span class="en">
+              Prefixes are shared by many keys. If someone mutates an object inside a key, <strong>every key using that prefix changes with it</strong>.
+              So <code>canonicalizeKey</code> and <code>canonicalizeValue</code> copy plain objects and arrays and deep-<code>Object.freeze</code> them, and <code>QueryKeyBuilder</code> instances are frozen too.
+              Already-canonicalized prefixes are reused as they are instead of being cloned again, so it costs nothing extra.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">SameValueZero로 비교하고, 객체는 부분 집합으로 매칭</span>
+            <span class="en">Match with SameValueZero, objects by subset</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>matchesQueryKey</code>는 <strong>SameValueZero</strong>로 값을 비교합니다. <code>-0</code>과 <code>+0</code>은 같은 값, <code>NaN</code>은 <code>NaN</code>과 같은 값으로 봐요.
+              <code>Date</code>는 타임스탬프로 비교합니다. 객체는 설정에 따라 <strong>부분 집합</strong>만 맞아도 일치로 칠 수 있어서, <code>{ done: false }</code> 하나로 여러 필터 조합을 묶을 수 있습니다.
+            </span>
+            <span class="en">
+              <code>matchesQueryKey</code> compares with <strong>SameValueZero</strong>: <code>-0</code> equals <code>+0</code>, and <code>NaN</code> equals <code>NaN</code>.
+              <code>Date</code> values compare by timestamp. Objects can be matched by <strong>subset</strong> depending on configuration, so a single <code>{ done: false }</code> can cover many filter combinations.
+            </span>
+          </p>
+
+          <div class="diagram-grid" style="grid-template-columns: 1fr" aria-label="Canonicalization and SameValueZero matching pipeline">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">정규화 · 매칭 파이프라인</span>
+                <span class="en">Canonicalize and match pipeline</span>
+                <span>input → frozen → match</span>
+              </div>
+              <svg viewBox="0 0 560 130" role="img" aria-label="Raw key goes through canonicalize, deep freeze, then SameValueZero matching with optional object subset">
+                <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                  <rect x="10" y="34" width="110" height="44" rx="8" />
+                  <rect x="150" y="34" width="120" height="44" rx="8" />
+                  <rect x="300" y="34" width="110" height="44" rx="8" />
+                </g>
+                <g fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-opacity="0.55">
+                  <rect x="440" y="34" width="110" height="44" rx="8" />
+                </g>
+                <g stroke="#22c55e" stroke-opacity="0.6" stroke-width="1.5" fill="none">
+                  <path d="M120 56 L150 56" />
+                  <path d="M270 56 L300 56" />
+                  <path d="M410 56 L440 56" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="65" y="60">raw key</text>
+                  <text x="210" y="52">canonicalize</text>
+                  <text x="210" y="68">Key / Value</text>
+                  <text x="355" y="52">deep</text>
+                  <text x="355" y="68">Object.freeze</text>
+                  <text x="495" y="52">matches</text>
+                  <text x="495" y="68">QueryKey</text>
+                  <g fill-opacity="0.6" font-size="10">
+                    <text x="65" y="100">-0, NaN, Date</text>
+                    <text x="210" y="100">cross-realm safe</text>
+                    <text x="355" y="100">prefix reused</text>
+                    <text x="495" y="100">SameValueZero</text>
+                    <text x="495" y="116">+ object subset</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Canonicalize and match · TypeScript (example)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">import { canonicalizeKey, matchesQueryKey } from "typed-query-keys";
+
+const key = canonicalizeKey(["todos", { done: false, tags: ["a"] }]);
+Object.isFrozen(key);                 // true
+Object.isFrozen((key[1] as any).tags); // true: nested values are frozen too
+
+matchesQueryKey(["n", -0], ["n", 0]);       // true  (SameValueZero)
+matchesQueryKey(["n", NaN], ["n", NaN]);    // true
+matchesQueryKey(["todos", { done: false, page: 2 }], ["todos", { done: false }]); // subset match</code></pre>
+          </div>
+
+          <h2>
+            <span class="ko">다른 realm의 값도 알아보고, 가짜는 걸러낸다</span>
+            <span class="en">Recognize cross-realm values, reject spoofs</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>node:vm</code>이나 iframe에서 만든 평범한 객체, <code>Date</code>, <code>RegExp</code>는 <code>instanceof</code>로는 알아볼 수 없어요.
+              그래서 realm을 가리지 않고 판별하되, <code>Symbol.toStringTag</code>를 흉내 낸 가짜 객체는 <strong>내부 슬롯 검사</strong>로 거릅니다. 이름표만 같다고 통과시키지 않아요.
+            </span>
+            <span class="en">
+              Plain objects, <code>Date</code>, and <code>RegExp</code> created in <code>node:vm</code> or an iframe fail <code>instanceof</code> checks.
+              So detection works across realms, while objects that merely fake <code>Symbol.toStringTag</code> are rejected through <strong>internal-slot checks</strong>. A matching label alone doesn't get through.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">DOM도 @types/node도 없이 컴파일된다</span>
+            <span class="en">Compiles without DOM or @types/node</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>queryOptions</code>에는 취소 신호가 필요한데, 전역 <code>AbortSignal</code> 타입은 DOM이나 <code>@types/node</code>에 있습니다.
+              그래서 <code>QueryAbortSignal</code>이라는 <strong>이식 가능한 최소 타입</strong>을 두었고, 순수 ES2022 환경의 소비자도 추가 타입 패키지 없이 컴파일됩니다.
+              정규화된 튜플 타입은 <code>NormalizedTuple</code>로 얻을 수 있어요.
+            </span>
+            <span class="en">
+              <code>queryOptions</code> needs an abort signal, but the global <code>AbortSignal</code> type lives in DOM or <code>@types/node</code>.
+              So we ship <code>QueryAbortSignal</code>, a <strong>portable minimal type</strong>, and pure ES2022 consumers compile without extra type packages.
+              The normalized tuple type is available as <code>NormalizedTuple</code>.
+            </span>
+          </p>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>한 줄 요약.</strong> 키는 타입으로 좁히고, 정규화해서 깊게 얼리고, 같은 값은 같게 비교합니다. 그러면 캐시 주소는 어디서나 같은 뜻이에요.
+            </span>
+            <span class="en">
+              <strong>In short.</strong> Narrow keys with types, canonicalize and deep-freeze them, and compare equal values as equal. Then a cache address means the same thing everywhere.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/typed-query-keys/" target="_blank" rel="noreferrer">Docs Site ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/typed-query-keys" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/typed-query-keys" target="_blank" rel="noreferrer">npm ↗</a>
+              <a href="https://github.com/sponsors/blueheart0" target="_blank" rel="noreferrer">♥ Sponsor ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

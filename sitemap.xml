@@ -24,4 +24,16 @@
   <sitemap>
     <loc>https://blueheartsworkshop.github.io/teeth-graph/sitemap.xml</loc>
   </sitemap>
+  <sitemap>
+    <loc>https://blueheartsworkshop.github.io/canvas-magic-wand/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://blueheartsworkshop.github.io/editor-command-core/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://blueheartsworkshop.github.io/typed-topic-socket/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://blueheartsworkshop.github.io/typed-query-keys/sitemap.xml</loc>
+  </sitemap>
 </sitemapindex>

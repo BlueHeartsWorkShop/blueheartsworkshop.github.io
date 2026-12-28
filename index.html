@@ -1438,13 +1438,310 @@
             <span class="en">Read note →</span>
           </span>
         </a>
+
+        <a class="featured-card featured-slide" href="./notes/canvas-magic-wand-inpainting.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">Canvas · Image</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+              <rect x="8" y="34" width="60" height="28" rx="5" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-opacity="0.6" />
+              <rect x="84" y="34" width="60" height="28" rx="5" stroke="currentColor" stroke-opacity="0.35" />
+              <rect x="160" y="34" width="52" height="28" rx="5" stroke="currentColor" stroke-opacity="0.35" />
+              <rect x="228" y="34" width="44" height="28" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.65" />
+              <g fill="currentColor">
+                <text x="38" y="51">BFS</text>
+                <text x="114" y="51">Contour</text>
+                <text x="186" y="51">Morph</text>
+                <text x="250" y="51">Mask</text>
+              </g>
+              <path d="M68 48h16M144 48h16M212 48h16" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">순수 Canvas로 만드는 마술봉 선택과 AI 인페인팅 마스크 파이프라인</span>
+            <span class="en">Pure Canvas Magic Wand selection and an AI inpainting mask pipeline</span>
+          </h2>
+          <p>
+            <span class="ko">반복형 BFS 플러드 필, 4종 색거리 메트릭, Signed Area 외곽/구멍 윤곽선 추적, RDP 단순화, 모폴로지, Web Worker 오프로딩까지 순수 TypeScript로 구현한 이야기.</span>
+            <span class="en">Iterative BFS flood fill, 4 color metrics, signed-area outer/hole contour tracing, RDP simplification, mask morphology, and Web Worker offloading in pure TypeScript.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
+
+        <a class="featured-card featured-slide" href="./notes/editor-command-core-architecture.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">Editor · Core</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+              <rect x="8" y="34" width="76" height="28" rx="5" stroke="currentColor" stroke-opacity="0.35" />
+              <rect x="102" y="34" width="76" height="28" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.65" />
+              <rect x="196" y="34" width="76" height="28" rx="5" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.5" />
+              <g fill="currentColor">
+                <text x="46" y="51">Queue</text>
+                <text x="140" y="51">Tx Undo</text>
+                <text x="234" y="51">PDA Stack</text>
+              </g>
+              <path d="M84 48h18M178 48h18" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어</span>
+            <span class="en">Keeping async commands, transactional undo, and a PDA tool stack consistent</span>
+          </h2>
+          <p>
+            <span class="ko">중첩 트랜잭션 롤백 실패 전파, AggregateError, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결한 설계기.</span>
+            <span class="en">Nested transaction rollback propagation, AggregateError, savedCursor integrity, macOS Alt dead-key code fallback, and ArrayBufferView freeze safety.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
+
+        <a class="featured-card featured-slide" href="./notes/canvas-viewport-cropper-geometry.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">Canvas · Geometry</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" stroke-width="1.4">
+              <g transform="translate(140 48) rotate(-14)">
+                <rect x="-64" y="-30" width="128" height="60" rx="4" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="4 3" />
+              </g>
+              <rect x="98" y="24" width="84" height="48" rx="3" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-opacity="0.75" />
+              <circle cx="98" cy="24" r="3" fill="#3b82f6" />
+              <circle cx="182" cy="24" r="3" fill="#3b82f6" />
+              <circle cx="98" cy="72" r="3" fill="#3b82f6" />
+              <circle cx="182" cy="72" r="3" fill="#3b82f6" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">임의 회전 이미지 안에서 벗어나지 않는 2D 카메라와 비파괴 크롭 기하학</span>
+            <span class="en">A 2D camera and non-destructive cropper that stays inside rotated images</span>
+          </h2>
+          <p>
+            <span class="ko">앵커 고정 줌, Screen/World 좌표 변환, 회전 이미지 내부 최대 내접 사각형과 클램핑, 부동소수점 NaN/Infinity 방어, DOMRect getter 복사를 정리했어요.</span>
+            <span class="en">Anchored zoom, screen/world coordinate transforms, max inscribed rect inside rotated images, NaN/Infinity guards, and DOMRect getter copying.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
+
+        <a class="featured-card featured-slide" href="./notes/react-promise-modal-dialog.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">React · Dialog</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+              <rect x="18" y="34" width="96" height="28" rx="5" stroke="currentColor" stroke-opacity="0.35" />
+              <rect x="148" y="22" width="114" height="52" rx="6" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.55" />
+              <rect x="158" y="34" width="94" height="28" rx="4" fill="#3b82f6" fill-opacity="0.18" stroke="#3b82f6" stroke-opacity="0.75" />
+              <g fill="currentColor">
+                <text x="66" y="51">await confirm()</text>
+                <text x="205" y="51">&lt;dialog&gt; stack</text>
+              </g>
+              <path d="M114 48h34m-5-4 5 4-5 4" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">useState 지옥 없이 네이티브 &lt;dialog&gt; 위에 쌓는 Promise 기반 모달 스택</span>
+            <span class="en">A Promise-based React modal stack built on native &lt;dialog&gt; without useState soup</span>
+          </h2>
+          <p>
+            <span class="ko">await modal.confirm() 호출과 선언형 React 트리, 네이티브 Top Layer, data-rpm-autofocus, 모달별 ErrorBoundary와 반환 타입 오버로드를 쉽게 풀었어요.</span>
+            <span class="en">Imperative await modal.confirm() over a declarative ModalRoot stack, native Top Layer, data-rpm-autofocus, per-dialog ErrorBoundary, and narrowed return types.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
+
+        <a class="featured-card featured-slide" href="./notes/typed-topic-socket-refcount.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">Realtime · WebSocket</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+              <circle cx="48" cy="24" r="10" stroke="currentColor" stroke-opacity="0.4" />
+              <circle cx="48" cy="48" r="10" stroke="currentColor" stroke-opacity="0.4" />
+              <circle cx="48" cy="72" r="10" stroke="currentColor" stroke-opacity="0.4" />
+              <rect x="112" y="32" width="76" height="32" rx="6" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.7" />
+              <rect x="218" y="32" width="48" height="32" rx="6" stroke="currentColor" stroke-opacity="0.4" />
+              <g fill="currentColor">
+                <text x="150" y="51">refCount: 3</text>
+                <text x="242" y="51">WS</text>
+              </g>
+              <path d="M58 24l54 20M58 48h54M58 72l54-20M188 48h30" stroke="#3b82f6" stroke-width="1.4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">참조 카운팅으로 중복 구독을 없앤 프레임워크 공용 Typed WebSocket</span>
+            <span class="en">Framework-agnostic typed WebSocket with ref-counted topic subscriptions</span>
+          </h2>
+          <p>
+            <span class="ko">토픽별 Reference Counting, React StrictMode 마이크로태스크 지연 disconnect, shouldReconnect 인증 거절 차단, Node 20 ws 미처리 error 방어를 다뤘어요.</span>
+            <span class="en">Per-topic reference counting, React StrictMode deferred microtask disconnect, shouldReconnect auth guards, and Node 20 ws error listener safety.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
+
+        <a class="featured-card featured-slide" href="./notes/typed-query-keys-canonicalization.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">TypeScript · Cache</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+              <rect x="14" y="34" width="66" height="28" rx="5" stroke="currentColor" stroke-opacity="0.35" />
+              <rect x="98" y="34" width="76" height="28" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.65" />
+              <rect x="192" y="34" width="74" height="28" rx="5" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.55" />
+              <g fill="currentColor">
+                <text x="47" y="51">['todos']</text>
+                <text x="136" y="51">freeze()</text>
+                <text x="229" y="51">SameValue0</text>
+              </g>
+              <path d="M80 48h18M174 48h18" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">TanStack Query 키를 깨지지 않는 불변 리터럴 튜플로 설계하기</span>
+            <span class="en">Designing unbreakable, immutable literal-tuple keys for TanStack Query</span>
+          </h2>
+          <p>
+            <span class="ko">readonly 리터럴 튜플과 계층형 scope(), 깊은 Object.freeze, SameValueZero 매칭, 크로스-렐름 Date/RegExp 내부 슬롯 판별과 Symbol.toStringTag 방어를 정리했어요.</span>
+            <span class="en">Readonly literal tuples, hierarchical scopes, deep Object.freeze, SameValueZero matching, and cross-realm internal-slot checks against spoofed Symbol.toStringTag.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
+
+        <a class="featured-card featured-slide" href="./notes/npm-oidc-trusted-publishing.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">CI/CD · npm OIDC</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" font-family="JetBrains Mono, monospace" font-size="9" text-anchor="middle">
+              <rect x="14" y="32" width="72" height="32" rx="5" stroke="currentColor" stroke-opacity="0.35" />
+              <rect x="108" y="32" width="76" height="32" rx="5" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.7" />
+              <rect x="206" y="32" width="60" height="32" rx="5" fill="#22c55e" fill-opacity="0.14" stroke="#22c55e" stroke-opacity="0.65" />
+              <g fill="currentColor">
+                <text x="50" y="51">build</text>
+                <text x="146" y="51">id-token</text>
+                <text x="236" y="51">npm</text>
+              </g>
+              <path d="M86 48h22M184 48h22" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">NPM_TOKEN 없이 14개 패키지를 배포하는 npm OIDC Trusted Publishing 파이프라인</span>
+            <span class="en">Publishing 14 OSS packages with npm OIDC Trusted Publishing and zero NPM_TOKEN</span>
+          </h2>
+          <p>
+            <span class="ko">build/publish 2-Job 권한 분리, Node 24와 최신 npm, 태그 SHA 검증, 신규 패키지 E404 부트스트랩 순서를 실전 경험으로 정리했어요.</span>
+            <span class="en">Two-job build/publish isolation, Node 24 with npm@latest, tag SHA verification, and bootstrapping brand-new packages without hitting E404.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
+
+        <a class="featured-card featured-slide" href="./notes/framework-agnostic-headless-core.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">Architecture · Multi-Framework</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" font-family="JetBrains Mono, monospace" font-size="8.5" text-anchor="middle">
+              <rect x="14" y="30" width="84" height="36" rx="6" fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.7" />
+              <text x="56" y="51" fill="currentColor">TS Core (0 dep)</text>
+              <g stroke="currentColor" stroke-opacity="0.35">
+                <rect x="164" y="10" width="96" height="16" rx="3" />
+                <rect x="164" y="30" width="96" height="16" rx="3" />
+                <rect x="164" y="50" width="96" height="16" rx="3" />
+                <rect x="164" y="70" width="96" height="16" rx="3" />
+              </g>
+              <g fill="currentColor">
+                <text x="212" y="21">React</text>
+                <text x="212" y="41">Vue 3</text>
+                <text x="212" y="61">Svelte 5</text>
+                <text x="212" y="81">Web Comp.</text>
+              </g>
+              <path d="M98 48h26v-30h40M124 38h40M124 48v10h40M124 58v20h40" stroke="#3b82f6" stroke-width="1.3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">의존성 0개로 React·Vue 3·Svelte 5·Web Components를 동시 지원하는 헤드리스 코어 패턴</span>
+            <span class="en">One zero-dependency headless core powering React, Vue 3, Svelte 5, and Web Components</span>
+          </h2>
+          <p>
+            <span class="ko">순수 TypeScript 코어와 최소 외부 스토어 계약으로 4개 프레임워크 어댑터를 유지하면서 SSR·StrictMode 누수를 막은 패턴을 정리했어요.</span>
+            <span class="en">A pure TypeScript core and minimal external store contract powering four thin adapters while avoiding SSR and StrictMode leaks.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
+
+        <a class="featured-card featured-slide" href="./notes/typescript-redteam-edge-cases.html">
+          <div class="featured-kicker">
+            <span class="featured-pill">TypeScript · Postmortem</span>
+            <span>2026.12</span>
+          </div>
+          <div class="featured-visual" aria-hidden="true">
+            <svg viewBox="0 0 280 96" fill="none" stroke-width="1.3">
+              <g stroke="#3b82f6" stroke-opacity="0.65" fill="#3b82f6" fill-opacity="0.14">
+                <rect x="44" y="16" width="56" height="18" rx="4" />
+                <rect x="112" y="16" width="56" height="18" rx="4" />
+                <rect x="180" y="16" width="56" height="18" rx="4" />
+                <rect x="44" y="40" width="56" height="18" rx="4" />
+                <rect x="112" y="40" width="56" height="18" rx="4" />
+                <rect x="180" y="40" width="56" height="18" rx="4" />
+                <rect x="44" y="64" width="56" height="18" rx="4" />
+                <rect x="112" y="64" width="56" height="18" rx="4" />
+                <rect x="180" y="64" width="56" height="18" rx="4" />
+              </g>
+            </svg>
+          </div>
+          <h2>
+            <span class="ko">레드팀 감사에서 실제로 터진 TypeScript 라이브러리 엣지 케이스 모음</span>
+            <span class="en">Real TypeScript library edge cases caught during multi-round red-team audits</span>
+          </h2>
+          <p>
+            <span class="ko">크로스-렐름 객체, DOMRect getter 복사, ArrayBufferView freeze 실패, 프로토타입 오염, StrictMode 이중 마운트 등 9가지 실전 버그 수정기를 모았어요.</span>
+            <span class="en">Nine real-world fixes from red-team audits: cross-realm checks, DOMRect getters, ArrayBufferView freeze, prototype collisions, StrictMode, and more.</span>
+          </p>
+          <span class="featured-cta">
+            <span class="ko">글 읽기 →</span>
+            <span class="en">Read note →</span>
+          </span>
+        </a>
         </div>
         </div>
 
         <div class="featured-controls">
           <div class="featured-dots"></div>
           <div class="featured-nav">
-            <span class="featured-counter" aria-live="off">1 / 8</span>
+            <span class="featured-counter" aria-live="off">1 / 17</span>
             <button type="button" class="featured-nav-btn" data-dir="-1" aria-label="Previous note">‹</button>
             <button type="button" class="featured-nav-btn" data-dir="1" aria-label="Next note">›</button>
           </div>
@@ -1459,8 +1756,8 @@
             <span class="en">Engineering Notes</span>
           </h2>
           <span class="section-meta">
-            <span class="ko">8편 공개</span>
-            <span class="en">8 published</span>
+            <span class="ko">17편 공개</span>
+            <span class="en">17 published</span>
           </span>
         </div>
 
@@ -1545,6 +1842,96 @@
               <span class="note-meta">2026.12 →</span>
             </a>
           </li>
+          <li>
+            <a class="note-row" href="./notes/canvas-magic-wand-inpainting.html">
+              <span class="note-tag">Canvas · Image</span>
+              <span class="note-title">
+                <span class="ko">순수 Canvas로 만드는 마술봉 선택과 AI 인페인팅 마스크 파이프라인</span>
+                <span class="en">Pure Canvas Magic Wand selection and an AI inpainting mask pipeline</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/editor-command-core-architecture.html">
+              <span class="note-tag">Editor · Core</span>
+              <span class="note-title">
+                <span class="ko">비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어</span>
+                <span class="en">Keeping async commands, transactional undo, and a PDA tool stack consistent</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/canvas-viewport-cropper-geometry.html">
+              <span class="note-tag">Canvas · Geometry</span>
+              <span class="note-title">
+                <span class="ko">임의 회전 이미지 안에서 벗어나지 않는 2D 카메라와 비파괴 크롭 기하학</span>
+                <span class="en">A 2D camera and non-destructive cropper that stays inside rotated images</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/react-promise-modal-dialog.html">
+              <span class="note-tag">React · Dialog</span>
+              <span class="note-title">
+                <span class="ko">useState 지옥 없이 네이티브 &lt;dialog&gt; 위에 쌓는 Promise 기반 모달 스택</span>
+                <span class="en">A Promise-based React modal stack built on native &lt;dialog&gt; without useState soup</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/typed-topic-socket-refcount.html">
+              <span class="note-tag">Realtime · WebSocket</span>
+              <span class="note-title">
+                <span class="ko">참조 카운팅으로 중복 구독을 없앤 프레임워크 공용 Typed WebSocket</span>
+                <span class="en">Framework-agnostic typed WebSocket with ref-counted topic subscriptions</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/typed-query-keys-canonicalization.html">
+              <span class="note-tag">TypeScript · Cache</span>
+              <span class="note-title">
+                <span class="ko">TanStack Query 키를 깨지지 않는 불변 리터럴 튜플로 설계하기</span>
+                <span class="en">Designing unbreakable, immutable literal-tuple keys for TanStack Query</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/npm-oidc-trusted-publishing.html">
+              <span class="note-tag">CI/CD · npm OIDC</span>
+              <span class="note-title">
+                <span class="ko">NPM_TOKEN 없이 14개 패키지를 배포하는 npm OIDC Trusted Publishing 파이프라인</span>
+                <span class="en">Publishing 14 OSS packages with npm OIDC Trusted Publishing and zero NPM_TOKEN</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/framework-agnostic-headless-core.html">
+              <span class="note-tag">Architecture · Multi-Framework</span>
+              <span class="note-title">
+                <span class="ko">의존성 0개로 React·Vue 3·Svelte 5·Web Components를 동시 지원하는 헤드리스 코어 패턴</span>
+                <span class="en">One zero-dependency headless core powering React, Vue 3, Svelte 5, and Web Components</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
+          <li>
+            <a class="note-row" href="./notes/typescript-redteam-edge-cases.html">
+              <span class="note-tag">TypeScript · Postmortem</span>
+              <span class="note-title">
+                <span class="ko">레드팀 감사에서 실제로 터진 TypeScript 라이브러리 엣지 케이스 모음</span>
+                <span class="en">Real TypeScript library edge cases caught during multi-round red-team audits</span>
+              </span>
+              <span class="note-meta">2026.12 →</span>
+            </a>
+          </li>
         </ul>
       </section>
 
@@ -1554,7 +1941,7 @@
             <span class="ko">프로젝트</span>
             <span class="en">Projects</span>
           </h2>
-          <span class="section-meta">9 repositories</span>
+          <span class="section-meta">14 repositories</span>
         </div>
 
         <div class="project-grid">
@@ -1740,7 +2127,7 @@
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">vault-mem</a>
               </h3>
-              <span class="version-pill version-pill--live">v0.2.0</span>
+              <span class="version-pill version-pill--live">v0.2.2</span>
             </header>
             <p class="card-desc">
               <span class="ko">Markdown 볼트와 SQLite FTS5·벡터 하이브리드 검색을 결합한 로컬 우선 LLM 메모리 및 MCP 서버.</span>
@@ -1903,52 +2290,108 @@
             </footer>
           </article>
 
-          <article class="card">
+          <article class="card" data-card="typed-firestore-odm">
             <header class="card-head">
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/typed-firestore-odm" target="_blank" rel="noreferrer">typed-firestore-odm</a>
               </h3>
-              <span class="version-pill">v0.1.0</span>
+              <span class="version-pill version-pill--live">v0.2.0</span>
             </header>
             <p class="card-desc">
-              <span class="ko">Standard Schema v1(Zod·Valibot·ArkType) 검증과 Admin·Web·Memory 어댑터를 제공하는 타입 안전 Firestore ODM.</span>
-              <span class="en">Type-safe Firestore ODM with Standard Schema v1 (Zod, Valibot, ArkType), cursor pagination, and Admin/Web/Memory adapters.</span>
+              <span class="ko">defineSchema, 선언형 쿼리, YAML 코드젠, 집계·벌크 쓰기와 Standard Schema v1 검증을 지원하는 타입 안전 Firestore ODM.</span>
+              <span class="en">Type-safe Firestore ODM with defineSchema, declarative queries, YAML codegen, aggregations, bulk writes, and Standard Schema v1 validation.</span>
             </p>
             <div class="card-meta">
-              <ul class="tag-list">
-                <li>TypeScript</li>
-                <li>Firestore</li>
-                <li>Standard Schema</li>
-                <li>Admin / Web / Memory</li>
-              </ul>
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-typed-firestore-odm"
+                      aria-label="Copy typed-firestore-odm install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-typed-firestore-odm" data-pkg="@blueheartsworkshop/typed-firestore-odm">npm install @blueheartsworkshop/typed-firestore-odm</code>
+                </div>
+              </div>
             </div>
             <footer class="card-footer">
               <a href="https://blueheartsworkshop.github.io/typed-firestore-odm/" target="_blank" rel="noreferrer">Docs ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/typed-firestore-odm" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/typed-firestore-odm" target="_blank" rel="noreferrer">npm ↗</a>
             </footer>
           </article>
 
-          <article class="card">
+          <article class="card" data-card="canvas-magic-wand">
             <header class="card-head">
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/canvas-magic-wand" target="_blank" rel="noreferrer">canvas-magic-wand</a>
               </h3>
-              <span class="version-pill">v0.1.0</span>
+              <span class="version-pill version-pill--live">v0.1.0</span>
             </header>
             <p class="card-desc">
               <span class="ko">의존성 없는 순수 Canvas 매직 완드 영역 선택, 윤곽선 추적, 마스크 모폴로지 및 AI 인페인팅·아웃페인팅 마스크 파이프라인.</span>
               <span class="en">Zero-dependency pure Canvas Magic Wand selection, contour tracing, mask morphology, and AI inpainting/outpainting mask pipeline for TypeScript.</span>
             </p>
             <div class="card-meta">
-              <ul class="tag-list">
-                <li>TypeScript</li>
-                <li>HTML5 Canvas</li>
-                <li>Zero-Dependency</li>
-                <li>AI Inpainting</li>
-              </ul>
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-canvas-magic-wand"
+                      aria-label="Copy canvas-magic-wand install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-canvas-magic-wand" data-pkg="@blueheartsworkshop/canvas-magic-wand">npm install @blueheartsworkshop/canvas-magic-wand</code>
+                </div>
+              </div>
             </div>
             <footer class="card-footer">
+              <a href="https://blueheartsworkshop.github.io/canvas-magic-wand/" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://blueheartsworkshop.github.io/canvas-magic-wand/storybook/" target="_blank" rel="noreferrer">Storybook ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/canvas-magic-wand" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/canvas-magic-wand" target="_blank" rel="noreferrer">npm ↗</a>
             </footer>
           </article>
 
@@ -2010,6 +2453,266 @@
               <a href="https://blueheartsworkshop.github.io/teeth-graph/demo/" target="_blank" rel="noreferrer">Demo ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/teeth-graph" target="_blank" rel="noreferrer">GitHub ↗</a>
               <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/teeth-graph" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="canvas-viewport-cropper">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper" target="_blank" rel="noreferrer">canvas-viewport-cropper</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.1</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">의존성 없는 2D 무한 줌·팬 뷰포트 카메라와 임의 회전 이미지 내부 클램핑 비파괴 크로퍼.</span>
+              <span class="en">Zero-dependency 2D infinite zoom/pan viewport camera and non-destructive image cropper for Canvas and TypeScript.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-canvas-viewport-cropper"
+                      aria-label="Copy canvas-viewport-cropper install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-canvas-viewport-cropper" data-pkg="canvas-viewport-cropper">npm install canvas-viewport-cropper</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://blueheartsworkshop.github.io/canvas-viewport-cropper/" target="_blank" rel="noreferrer">Demo ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/canvas-viewport-cropper" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="editor-command-core">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/editor-command-core" target="_blank" rel="noreferrer">editor-command-core</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.3</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">우선순위 비동기 커맨드 큐, 트랜잭션 Undo/Redo 히스토리, PDA/FSM 도구 스택을 제공하는 제로 의존성 에디터 코어.</span>
+              <span class="en">Zero-dependency TypeScript editor core with priority async command queue, transactional undo/redo history, and PDA/FSM toolset manager.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-editor-command-core"
+                      aria-label="Copy editor-command-core install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-editor-command-core" data-pkg="editor-command-core">npm install editor-command-core</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://blueheartsworkshop.github.io/editor-command-core/" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/editor-command-core" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/editor-command-core" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="react-promise-modal">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/react-promise-modal" target="_blank" rel="noreferrer">react-promise-modal</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.2</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">네이티브 &lt;dialog&gt; Top Layer 위에 구축한 제로 의존성 Promise 기반 헤드리스 React 모달 스택.</span>
+              <span class="en">Zero-dependency, Promise-based headless React modal stack built on native &lt;dialog&gt;.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-react-promise-modal"
+                      aria-label="Copy react-promise-modal install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-react-promise-modal" data-pkg="@blueheartsworkshop/react-promise-modal">npm install @blueheartsworkshop/react-promise-modal</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://blueheartsworkshop.github.io/react-promise-modal/" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/react-promise-modal" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/react-promise-modal" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="typed-topic-socket">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/typed-topic-socket" target="_blank" rel="noreferrer">typed-topic-socket</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.2</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">참조 카운팅으로 중복 구독을 없앤 프레임워크 중립 Typed WebSocket 클라이언트(React·Vue 3·Svelte).</span>
+              <span class="en">Zero-dependency, framework-agnostic, ref-counted typed WebSocket topic client for TypeScript, React, Vue 3, and Svelte.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-typed-topic-socket"
+                      aria-label="Copy typed-topic-socket install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-typed-topic-socket" data-pkg="typed-topic-socket">npm install typed-topic-socket</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://blueheartsworkshop.github.io/typed-topic-socket/" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/typed-topic-socket" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/typed-topic-socket" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="typed-query-keys">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/typed-query-keys" target="_blank" rel="noreferrer">typed-query-keys</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.1</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">TanStack Query를 위한 불변 리터럴 튜플 추론·결정론적 정규화·프리픽스 매칭 쿼리 키 빌더.</span>
+              <span class="en">Zero-dependency, type-safe hierarchical query key builder for TanStack Query with literal tuple inference and deterministic canonicalization.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-typed-query-keys"
+                      aria-label="Copy typed-query-keys install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-typed-query-keys" data-pkg="typed-query-keys">npm install typed-query-keys</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://blueheartsworkshop.github.io/typed-query-keys/" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/typed-query-keys" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/typed-query-keys" target="_blank" rel="noreferrer">npm ↗</a>
             </footer>
           </article>
         </div>

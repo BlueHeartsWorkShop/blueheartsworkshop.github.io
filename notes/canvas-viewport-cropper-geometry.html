@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>임의 회전 이미지 안에서 벗어나지 않는 2D 카메라와 비파괴 크롭 기하학 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="줌해도 커서 아래 점이 그대로인 카메라, 이미지를 돌려도 밖으로 나가지 않는 크롭 박스. canvas-viewport-cropper가 쓰는 좌표 변환과 회전 기하학을 쉽게 풀어썼습니다."
+    />
+    <link rel="canonical" href="https://blueheartsworkshop.github.io/notes/canvas-viewport-cropper-geometry.html" />
+    <meta property="og:title" content="임의 회전 이미지 안에서 벗어나지 않는 2D 카메라와 비파괴 크롭 기하학 — BlueHeartsWorkShop" />
+    <meta property="og:description" content="줌해도 커서 아래 점이 그대로인 카메라, 이미지를 돌려도 밖으로 나가지 않는 크롭 박스. canvas-viewport-cropper가 쓰는 좌표 변환과 회전 기하학을 쉽게 풀어썼습니다." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://blueheartsworkshop.github.io/notes/canvas-viewport-cropper-geometry.html" />
+    <meta property="og:site_name" content="BlueHeartsWorkShop" />
+    <meta property="og:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="임의 회전 이미지 안에서 벗어나지 않는 2D 카메라와 비파괴 크롭 기하학 — BlueHeartsWorkShop" />
+    <meta name="twitter:description" content="줌해도 커서 아래 점이 그대로인 카메라, 이미지를 돌려도 밖으로 나가지 않는 크롭 박스. canvas-viewport-cropper가 쓰는 좌표 변환과 회전 기하학을 쉽게 풀어썼습니다." />
+    <meta name="twitter:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <link rel="alternate" type="application/rss+xml" title="BlueHeartsWorkShop Engineering Notes" href="https://blueheartsworkshop.github.io/feed.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "임의 회전 이미지 안에서 벗어나지 않는 2D 카메라와 비파괴 크롭 기하학",
+        "alternativeHeadline": "A 2D camera and non-destructive cropper that stays inside rotated images",
+        "datePublished": "2026-12-28",
+        "inLanguage": ["ko", "en"],
+        "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/canvas-viewport-cropper-geometry.html",
+        "image": "https://blueheartsworkshop.github.io/assets/og-image.png",
+        "author": { "@type": "Organization", "name": "BlueHeartsWorkShop", "url": "https://blueheartsworkshop.github.io/" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "BlueHeartsWorkShop",
+          "url": "https://blueheartsworkshop.github.io/",
+          "logo": "https://blueheartsworkshop.github.io/assets/og-image.png",
+          "sameAs": [
+            "https://github.com/BlueHeartsWorkShop",
+            "https://github.com/blueheart0",
+            "https://www.npmjs.com/org/blueheartsworkshop",
+            "https://velog.io/@k10130219/posts",
+            "https://dev.to/blueheart0",
+            "https://www.linkedin.com/in/blueheart/",
+            "https://github.com/sponsors/blueheart0"
+          ]
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">Canvas · Geometry</span>
+            <span>2026-12-28</span>
+            <span>canvas-viewport-cropper</span>
+          </div>
+
+          <h1>
+            <span class="ko">임의 회전 이미지 안에서 벗어나지 않는 2D 카메라와 비파괴 크롭 기하학</span>
+            <span class="en">A 2D camera and non-destructive cropper that stays inside rotated images</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              사진을 확대하고, 옮기고, 살짝 돌리고, 잘라내는 일은 흔해 보여도 안쪽엔 꽤 많은 수학이 숨어 있어요.
+              <strong>줌해도 커서 아래 점이 제자리에 있어야 하고</strong>, 이미지를 돌려도 <strong>크롭 박스가 이미지 밖으로 삐져나가면 안 됩니다.</strong>
+              <code>canvas-viewport-cropper</code>가 이 두 가지를 어떻게 풀었는지 정리했어요.
+            </span>
+            <span class="en">
+              Zooming, panning, rotating a little, and cropping look routine, but there's real math underneath.
+              <strong>The point under your cursor has to stay put while you zoom</strong>, and <strong>the crop box must never poke outside the image</strong> after you rotate it.
+              Here's how <code>canvas-viewport-cropper</code> handles both.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">커서 아래 점을 붙잡는 줌</span>
+            <span class="en">Zoom that holds the point under your cursor</span>
+          </h2>
+          <p>
+            <span class="ko">
+              카메라는 결국 <strong>월드 좌표를 화면 좌표로 바꾸는 식</strong> 하나예요. 이동량(pan)과 배율(zoom)만 있으면 되죠.
+              마우스 휠로 확대할 때 배율만 바꾸면 이미지가 화면 모서리로 미끄러져 달아납니다.
+              그래서 <strong>커서가 가리키는 월드 점을 먼저 구해 두고</strong>, 새 배율에서도 그 점이 같은 화면 위치에 오도록 이동량을 다시 맞춥니다.
+            </span>
+            <span class="en">
+              A camera boils down to <strong>one formula from world coordinates to screen coordinates</strong>, using just a pan offset and a zoom factor.
+              If you only change the zoom on a wheel event, the image slides away toward a corner.
+              So <strong>first find the world point under the cursor</strong>, then recompute the pan so that point lands on the same screen spot at the new zoom.
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="Anchored zoom and screen-world transform">
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">월드 좌표</span>
+                <span class="en">World space</span>
+                <span>world</span>
+              </div>
+              <svg viewBox="0 0 280 170" role="img" aria-label="World space with an image and a point P">
+                <rect x="30" y="20" width="200" height="130" rx="8" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.55" />
+                <g stroke="currentColor" stroke-opacity="0.2">
+                  <line x1="130" y1="20" x2="130" y2="150" />
+                  <line x1="30" y1="85" x2="230" y2="85" />
+                </g>
+                <circle cx="172" cy="62" r="5" fill="#22c55e" />
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11">
+                  <text x="180" y="58">P (wx, wy)</text>
+                  <text x="34" y="14" fill-opacity="0.55" font-size="10">0,0</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">화면 좌표 (확대 후)</span>
+                <span class="en">Screen space (after zoom)</span>
+                <span>screen</span>
+              </div>
+              <svg viewBox="0 0 280 170" role="img" aria-label="Screen space where the zoomed image keeps P under the cursor">
+                <rect x="6" y="6" width="268" height="158" rx="8" fill="none" stroke="currentColor" stroke-opacity="0.35" stroke-dasharray="4 3" />
+                <rect x="-30" y="-20" width="300" height="195" rx="10" fill="#3b82f6" fill-opacity="0.12" stroke="#3b82f6" stroke-opacity="0.55" clip-path="inset(6px)" />
+                <circle cx="172" cy="62" r="5" fill="#22c55e" />
+                <circle cx="172" cy="62" r="12" fill="none" stroke="#22c55e" stroke-opacity="0.6" />
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="10">
+                  <text x="60" y="130" fill-opacity="0.7">screen = world · zoom + pan</text>
+                  <text x="60" y="146" fill-opacity="0.55">pan' = cursor − P · zoom'</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <p>
+            <span class="ko">
+              <code>ViewportController</code>는 이 변환을 감싸서 이동(pan), 커서 고정 줌, 휠 입력, 화면 맞춤(fit), 초기화(reset)와
+              화면↔월드 좌표 변환을 제공합니다. 터치 쪽은 <code>computePinch</code>가 두 손가락의 거리 변화를 배율 변화로 바꿔 주고,
+              <code>normalizeWheel</code>이 브라우저마다 다른 휠 단위(픽셀·줄·페이지)를 하나로 맞춰 줘요.
+            </span>
+            <span class="en">
+              <code>ViewportController</code> wraps this transform and gives you pan, cursor-anchored zoom, wheel input, fit, reset,
+              and screen↔world conversion. On touch, <code>computePinch</code> turns the change in distance between two fingers into a zoom change,
+              and <code>normalizeWheel</code> flattens the different wheel units (pixels, lines, pages) across browsers.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Anchored zoom · TypeScript (sketch)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">interface Camera { zoom: number; panX: number; panY: number }
+
+function zoomAt(cam: Camera, cursorX: number, cursorY: number, factor: number): Camera {
+  const zoom = Math.min(32, Math.max(0.05, cam.zoom * factor));
+  // world point under the cursor, computed with the OLD zoom
+  const wx = (cursorX - cam.panX) / cam.zoom;
+  const wy = (cursorY - cam.panY) / cam.zoom;
+  // choose pan so that point stays under the cursor at the NEW zoom
+  return { zoom, panX: cursorX - wx * zoom, panY: cursorY - wy * zoom };
+}
+
+// smooth and monotonic: bigger deltaY always means a bigger zoom step
+const factor = Math.exp(-deltaY * 0.0015);</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              위 코드는 원리를 보여주려는 스케치이고 라이브러리의 소스나 API가 아닙니다. 마지막 줄처럼 지수 함수로 배율을 만들면 휠을 얼마나 굴리든 연속적이에요.
+            </span>
+            <span class="en">
+              This is a sketch of the idea, not the library's source or API. Building the factor with an exponential, like the last line, keeps zoom continuous no matter how far the wheel turns.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">돌려도 밖으로 나가지 않는 크롭 박스</span>
+            <span class="en">A crop box that never leaves the rotated image</span>
+          </h2>
+          <p>
+            <span class="ko">
+              이미지를 θ만큼 돌리면 화면에는 기울어진 사각형이 남고, 그 모서리 바깥은 빈 배경이에요.
+              크롭 박스는 화면 축에 맞춘 사각형이라, 박스의 네 꼭짓점이 <strong>모두 기울어진 이미지 안쪽</strong>에 있어야 결과물에 빈 모서리가 생기지 않습니다.
+              핵심 질문 하나로 줄이면 “회전된 이미지 안에 들어가는 가장 큰 사각형은 얼마인가?”예요.
+            </span>
+            <span class="en">
+              Rotate an image by θ and what's left on screen is a tilted rectangle with empty background outside its edges.
+              The crop box is axis-aligned, so <strong>all four of its corners must sit inside the tilted image</strong> or the output gets blank corners.
+              It all reduces to one question: what's the largest rectangle that fits inside the rotated image?
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="Rotated image with maximum inscribed crop rectangle">
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--bad">
+                <span class="ko">박스가 밖으로 나감</span>
+                <span class="en">Box pokes out</span>
+                <span>invalid</span>
+              </div>
+              <svg viewBox="0 0 280 170" role="img" aria-label="A crop rectangle whose corners leave the rotated image">
+                <g transform="rotate(-18 140 85)">
+                  <rect x="50" y="35" width="180" height="100" rx="4" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-opacity="0.55" />
+                </g>
+                <rect x="50" y="35" width="180" height="100" fill="#ef4444" fill-opacity="0.08" stroke="#ef4444" stroke-opacity="0.7" stroke-dasharray="5 3" />
+                <g fill="#ef4444">
+                  <circle cx="50" cy="35" r="4" />
+                  <circle cx="230" cy="135" r="4" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label diagram-label--good">
+                <span class="ko">최대 내접 사각형</span>
+                <span class="en">Max inscribed rect</span>
+                <span>valid</span>
+              </div>
+              <svg viewBox="0 0 280 170" role="img" aria-label="The largest axis-aligned rectangle inside the rotated image">
+                <g transform="rotate(-18 140 85)">
+                  <rect x="50" y="35" width="180" height="100" rx="4" fill="#3b82f6" fill-opacity="0.14" stroke="#3b82f6" stroke-opacity="0.55" />
+                </g>
+                <rect x="76" y="56" width="128" height="58" fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-opacity="0.8" />
+                <g fill="#22c55e">
+                  <circle cx="76" cy="56" r="3.5" />
+                  <circle cx="204" cy="56" r="3.5" />
+                  <circle cx="76" cy="114" r="3.5" />
+                  <circle cx="204" cy="114" r="3.5" />
+                </g>
+                <text x="140" y="90" fill="currentColor" font-family="JetBrains Mono, monospace" font-size="10" text-anchor="middle" fill-opacity="0.7">cw·|cosθ| + ch·|sinθ| ≤ w</text>
+              </svg>
+            </div>
+          </div>
+
+          <p>
+            <span class="ko">
+              박스를 이미지의 좌표계로 옮겨 보면 조건은 간단해집니다. 폭 <code>cw</code>, 높이 <code>ch</code>인 박스가 가운데에 놓였을 때
+              <code>cw·|cosθ| + ch·|sinθ| ≤ w</code>, <code>cw·|sinθ| + ch·|cosθ| ≤ h</code>만 만족하면 안에 들어가요.
+              <code>getMaxInscribedRect</code>가 이 계산을 맡고, <code>isPointInsideRotatedImage</code>, <code>isRectInsideRotatedImage</code>,
+              <code>clampRectToRotatedImage</code>가 점·사각형 검사와 밀어 넣기(clamp)를 맡습니다.
+            </span>
+            <span class="en">
+              Move the box into the image's own frame and the condition gets simple. A box of width <code>cw</code> and height <code>ch</code> centered in the image fits when
+              <code>cw·|cosθ| + ch·|sinθ| ≤ w</code> and <code>cw·|sinθ| + ch·|cosθ| ≤ h</code>.
+              <code>getMaxInscribedRect</code> does that math, while <code>isPointInsideRotatedImage</code>, <code>isRectInsideRotatedImage</code>,
+              and <code>clampRectToRotatedImage</code> handle point/rect checks and pushing a rect back inside.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Largest rect with a fixed aspect ratio · TypeScript (sketch)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">function maxRectForAspect(w: number, h: number, thetaRad: number, aspect: number) {
+  const c = Math.abs(Math.cos(thetaRad));
+  const s = Math.abs(Math.sin(thetaRad));
+  // ch = cw / aspect, then solve both inequalities for cw
+  const cw = Math.min(w / (c + s / aspect), h / (s + c / aspect));
+  return { width: cw, height: cw / aspect };
+}</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              <code>CropperController</code>는 이 검사 위에서 여덟 개의 리사이즈 핸들, 가로세로 비율 잠금, 회전, 뒤집기(flip), 이동 범위 제한(clamping)을 처리합니다.
+              크롭 정보는 원본 픽셀을 건드리지 않고 <strong>좌표만 저장</strong>하니 비파괴예요. 마지막에 <code>cropToCanvas</code>, <code>cropToBlob</code>, <code>cropToDataURL</code>로 꺼내는데,
+              HTMLCanvas와 OffscreenCanvas를 모두 지원합니다.
+            </span>
+            <span class="en">
+              <code>CropperController</code> builds on those checks to handle eight resize handles, aspect-ratio lock, rotation, flip, and clamping.
+              It stores <strong>only coordinates</strong> and never touches the source pixels, which is what makes it non-destructive. You render the result at the end with <code>cropToCanvas</code>, <code>cropToBlob</code>, or <code>cropToDataURL</code>,
+              on either an HTMLCanvas or an OffscreenCanvas.
+            </span>
+          </p>
+          <p>
+            <span class="ko">
+              그 밖에 숫자 도우미로 <code>clamp</code>, <code>degToRad</code>, <code>radToDeg</code>, <code>normalizeAngle</code>, 그리고 회전된 이미지의 외접 상자를 구하는 <code>getRotatedBounds</code>가 있습니다.
+            </span>
+            <span class="en">
+              Small numeric helpers round it out: <code>clamp</code>, <code>degToRad</code>, <code>radToDeg</code>, <code>normalizeAngle</code>, and <code>getRotatedBounds</code> for the bounding box of a rotated image.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">v0.1.1에서 단단하게 만든 부분</span>
+            <span class="en">What v0.1.1 hardened</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>유한·양수 가드.</strong> 회전된 경계와 최대 내접 사각형 계산에서 <code>NaN</code>이나 <code>Infinity</code>가 번져 나가지 않도록, 값이 유한하고 양수인지 먼저 확인합니다.</span>
+              <span class="en"><strong>Finite and positive guards.</strong> Rotated bounds and the max inscribed rect now check that inputs are finite and positive first, so <code>NaN</code> and <code>Infinity</code> can't spread.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>명시적 필드 복사.</strong> <code>DOMRect</code>, <code>DOMPoint</code>처럼 프로퍼티가 프로토타입 getter인 객체는 펼치기(spread)로 복사하면 값이 사라져요. Point와 Rect의 필드를 하나씩 읽어 옮깁니다.</span>
+              <span class="en"><strong>Explicit field copying.</strong> Objects like <code>DOMRect</code> and <code>DOMPoint</code> expose values as prototype getters, so spreading them loses data. Point and Rect fields are now read one by one.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>단조로운 휠·핀치 줌.</strong> <code>deltaY=50</code> 부근에서 배율이 갑자기 튀던 불연속을 없애, 입력이 커질수록 변화도 꾸준히 커집니다.</span>
+              <span class="en"><strong>Monotonic wheel and pinch zoom.</strong> The jump near <code>deltaY=50</code> is gone, so a larger input always gives a larger, smoothly changing zoom.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>키보드와 작은 박스.</strong> WASD로 크롭 크기를 조절할 수 있고, 박스가 아주 작을 땐 핸들이 모두 덮어버리지 않도록 안쪽에 이동 영역을 따로 둡니다.</span>
+              <span class="en"><strong>Keyboard and tiny boxes.</strong> WASD resizes the crop, and small boxes get an inner move zone so the handles don't swallow the whole thing.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>선명한 화면과 접근성.</strong> <code>devicePixelRatio</code>가 바뀌면 다시 그리고, ARIA 역할을 달았습니다.</span>
+              <span class="en"><strong>Crisp and accessible.</strong> It re-renders when <code>devicePixelRatio</code> changes and carries ARIA roles.</span>
+            </li>
+          </ul>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Guarding the geometry · TypeScript (sketch)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">const isGood = (n: number) =&gt; Number.isFinite(n) &amp;&amp; n &gt; 0;
+
+function safeMaxRect(w: number, h: number, theta: number, aspect: number) {
+  if (![w, h, aspect].every(isGood) || !Number.isFinite(theta)) return null;
+  const r = maxRectForAspect(w, h, theta, aspect);
+  return isGood(r.width) &amp;&amp; isGood(r.height) ? r : null;
+}
+
+// DOMRect has getters on the prototype, so { ...rect } is empty
+const toRect = (r: DOMRect) =&gt; ({ x: r.x, y: r.y, width: r.width, height: r.height });</code></pre>
+          </div>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>직접 움직여 보세요.</strong>
+              <a href="https://blueheartsworkshop.github.io/canvas-viewport-cropper/" target="_blank" rel="noreferrer"><u>데모와 문서</u></a>에서 휠로 확대하고, 이미지를 돌린 뒤 크롭 박스를 끝까지 끌어 보세요. 빈 모서리가 생기지 않습니다.
+            </span>
+            <span class="en">
+              <strong>Try it yourself.</strong>
+              Open the <a href="https://blueheartsworkshop.github.io/canvas-viewport-cropper/" target="_blank" rel="noreferrer"><u>demo and docs</u></a>, zoom with the wheel, rotate the image, then drag the crop box as far as it goes. No blank corners.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/canvas-viewport-cropper/" target="_blank" rel="noreferrer">Demo / Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-viewport-cropper" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/canvas-viewport-cropper" target="_blank" rel="noreferrer">npm ↗</a>
+              <a href="https://github.com/sponsors/blueheart0" target="_blank" rel="noreferrer">♥ Sponsor ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

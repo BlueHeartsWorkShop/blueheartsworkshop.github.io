@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>순수 Canvas로 만드는 마술봉 선택과 AI 인페인팅 마스크 파이프라인 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="반복형 BFS 플러드 필, 4종 색거리 메트릭, Signed Area 외곽/구멍 윤곽선 추적, RDP 단순화, 모폴로지, Web Worker 오프로딩까지 순수 TypeScript로 구현한 이야기."
+    />
+    <link rel="canonical" href="https://blueheartsworkshop.github.io/notes/canvas-magic-wand-inpainting.html" />
+    <meta property="og:title" content="순수 Canvas로 만드는 마술봉 선택과 AI 인페인팅 마스크 파이프라인 — BlueHeartsWorkShop" />
+    <meta property="og:description" content="반복형 BFS 플러드 필, 4종 색거리 메트릭, Signed Area 외곽/구멍 윤곽선 추적, RDP 단순화, 모폴로지, Web Worker 오프로딩까지 순수 TypeScript로 구현한 이야기." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://blueheartsworkshop.github.io/notes/canvas-magic-wand-inpainting.html" />
+    <meta property="og:site_name" content="BlueHeartsWorkShop" />
+    <meta property="og:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="순수 Canvas로 만드는 마술봉 선택과 AI 인페인팅 마스크 파이프라인 — BlueHeartsWorkShop" />
+    <meta name="twitter:description" content="반복형 BFS 플러드 필, 4종 색거리 메트릭, Signed Area 외곽/구멍 윤곽선 추적, RDP 단순화, 모폴로지, Web Worker 오프로딩까지 순수 TypeScript로 구현한 이야기." />
+    <meta name="twitter:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <link rel="alternate" type="application/rss+xml" title="BlueHeartsWorkShop Engineering Notes" href="https://blueheartsworkshop.github.io/feed.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "순수 Canvas로 만드는 마술봉 선택과 AI 인페인팅 마스크 파이프라인",
+        "alternativeHeadline": "Pure Canvas Magic Wand selection and an AI inpainting mask pipeline",
+        "datePublished": "2026-12-28",
+        "inLanguage": ["ko", "en"],
+        "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/canvas-magic-wand-inpainting.html",
+        "image": "https://blueheartsworkshop.github.io/assets/og-image.png",
+        "author": { "@type": "Organization", "name": "BlueHeartsWorkShop", "url": "https://blueheartsworkshop.github.io/" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "BlueHeartsWorkShop",
+          "url": "https://blueheartsworkshop.github.io/",
+          "logo": "https://blueheartsworkshop.github.io/assets/og-image.png",
+          "sameAs": [
+            "https://github.com/BlueHeartsWorkShop",
+            "https://github.com/blueheart0",
+            "https://www.npmjs.com/org/blueheartsworkshop",
+            "https://velog.io/@k10130219/posts",
+            "https://dev.to/blueheart0",
+            "https://www.linkedin.com/in/blueheart/",
+            "https://github.com/sponsors/blueheart0"
+          ]
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">Canvas · Image</span>
+            <span>2026-12-28</span>
+            <span>@blueheartsworkshop/canvas-magic-wand</span>
+          </div>
+
+          <h1>
+            <span class="ko">순수 Canvas로 만드는 마술봉 선택과 AI 인페인팅 마스크 파이프라인</span>
+            <span class="en">Pure Canvas Magic Wand selection and an AI inpainting mask pipeline</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              Canvas로 이미지를 다룰 때, 마술봉 선택과 AI 인페인팅 마스크를 만드는 과정을 정리했습니다. 반복형 BFS 플러드 필터와 4종 색거리 메트릭, 외곽/구멍 윤곽선 추적, RDP 단순화, 모폴로지 연산, 그리고 Web Worker를 통한 오프로딩까지, 순수 TypeScript로 구현한 이야기입니다.
+            </span>
+            <span class="en">
+              When working with canvas images, we'll walk through the process of creating a magic wand selection and an AI inpainting mask. This is a story about implementing iterative BFS flood fill, 4 color metrics, signed-area outer/hole contour tracing, RDP simplification, mask morphology, and Web Worker offloading in pure TypeScript.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">반복형 BFS 플러드 필과 4가지 색거리 메트릭</span>
+            <span class="en">Iterative BFS flood fill and 4 color metrics</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>floodFill</code>은 원본 RGBA <code>ImageSourceData</code> 위 where에서 작동합니다. <code>tolerance</code>와 <code>contiguous</code> 플래그, 4-way와 8-way <code>connectivity</code>, <code>includeBorders</code>, <code>ignoreAlpha</code>, <code>excludeMask</code>와 함께, 4가지 <code>ColorMetric</code> 모드(<code>max-channel</code>, <code>euclidean</code>, <code>weighted-rgb</code>, <code>alpha</code>)를 지원합니다. 왜 재귀 대신 반복형 BFS를 사용하는가? 4K 캔버스와 같은 대규모 화면에서 콜 스택 오버플로우를 피하기 위함입니다.
+            </span>
+            <span class="en">
+              <code>floodFill</code> operates on raw RGBA <code>ImageSourceData</code>. It supports <code>tolerance</code> and <code>contiguous</code> flags, 4-way and 8-way <code>connectivity</code>, <code>includeBorders</code>, <code>ignoreAlpha</code>, <code>excludeMask</code>, and 4 <code>ColorMetric</code> modes (<code>max-channel</code>, <code>euclidean</code>, <code>weighted-rgb</code>, <code>alpha</code>). Why iterative BFS instead of recursion? To avoid call stack overflow on large 4K canvases.
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="Magic Wand pipeline flow">
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">매직 봉 선택</span>
+                <span class="en">Magic Wand select</span>
+                <span>tolerance, connectivity</span>
+              </div>
+              <svg viewBox="0 0 260 50" role="img" aria-label="Magic Wand selection flow">
+                <g fill="#f87171" fill-opacity="0.16" stroke="#f87171" stroke-opacity="0.55">
+                  <rect x="20" y="10" width="60" height="36" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="50" y="30">floodFill</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">컨트레이스 트레이스</span>
+                <span class="en">Contour trace</span>
+                <span>signed area</span>
+              </div>
+              <svg viewBox="0 0 260 50" role="img" aria-label="Contour trace with signed area">
+                <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                  <path d="M30 30 Q130 10 230 30 L230 70 Q130 90 30 70 Z M70 50 Q90 30 110 50" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="80" y="30">outer</text>
+                  <text x="180" y="30">hole</text>
+                  <text x="100" y="70">−A</text>
+                  <text x="160" y="70">+A</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">4색 거리 메트릭</span>
+                <span class="en">4 color metrics</span>
+                <span>max·eucl·w-rgb·alpha</span>
+              </div>
+              <svg viewBox="0 0 260 50" role="img" aria-label="4 color metric modes">
+                <g fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-opacity="0.55">
+                  <rect x="20" y="10" width="58" height="36" rx="6" />
+                  <rect x="90" y="10" width="58" height="36" rx="6" />
+                  <rect x="160" y="10" width="58" height="36" rx="6" />
+                  <rect x="230" y="10" width="58" height="36" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="50" y="30">max-channel</text>
+                  <text x="120" y="30">euclidean</text>
+                  <text x="190" y="30">weighted-rgb</text>
+                  <text x="260" y="30">alpha</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">컨트ours 추적과 RDP 단순화</span>
+            <span class="en">Contour tracing and RDP simplification</span>
+          </h2>
+          <p>
+            <span class="ko">
+              <code>traceContours</code>은 외곽 경계와 내곗값 구멍을 부호면적(signed area)을 이용해 검출합니다. <code>simplifyPolygon</code>은 다각형을 단순화하고, <code>simplifyContours</code>은 라마-두글라스-픽처(RDP) 알고리즘으로 윤곽선을 간소화합니다. <code>contoursToSvgPath</code>과 <code>contoursToPath2D</code>은 처리된 윤곽선을 SVG 경로와 Canvas <code>fill</code>용 경어로 변환합니다.
+            </span>
+            <span class="en">
+              <code>traceContours</code> detects outer boundaries and inner holes via signed area. <code>simplifyPolygon</code> simplifies a polygon, and <code>simplifyContours</code> simplifies contours using the Ramer-Douglas-Peucker algorithm. <code>contoursToSvgPath</code> and <code>contoursToPath2D</code> convert processed contours into SVG paths and Canvas <code>fill</code> commands.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Contour trace & RDP simplify · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// traceContours + simplifyContours + contoursToSvgPath
+const contours = traceContours(imageData, { connectivity: 8, signedArea: true });
+const simplified = simplifyContours(contours, { epsilon: 2.0 });
+const svgPath = contoursToSvgPath(simplified);
+const ctx = canvas.getContext('2d');
+ctx.fill(new Path2D(contoursToPath2D(simplified)));</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              입력 검증과 경계 케이스는 생략했으며, 실제 사용은 라이브러리 API를 참조하세요.
+            </span>
+            <span class="en">
+              Input validation and edge cases are omitted; see the library API for production use.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">마스크 모폴로지와 웹 워커 오프로딩</span>
+            <span class="en">Mask morphology and Web Worker offloading</span>
+          </h2>
+          <p>
+            <span class="ko">
+              마스크 연산은 다음과 같은 함수로 제공됩니다. <code>EMPTY_BOUNDS</code>와 <code>isEmptyBounds</code>로 빈 bounds를 확인하고, <code>createEmptyMask</code>, <code>cloneMask</code>, <code>computeBounds</code>로 마스크를 생성하고 바운드를 계산합니다. <code>combineMasks</code>은 <code>add</code>, <code>subtract</code>, <code>intersect</code>, <code>xor</code>, <code>replace</code> 연산을 지원하며, <code>invertMask</code>으로 반전시킵니다. <code>dilateMask</code>과 <code>erodeMask</code>은 <code>circle</code>과 <code>square</code> 구조 요소를 사용하고, <code>featherMask</code>으로 부드러운 가장자리를 만듭니다. 마지막으로 <code>maskToImageData</code>으로 마스크를 이미지 데이터로 변환합니다. 이 연산들은 모두 Web Worker를 통해 오프로딩 가능하며, 워커가 unavailable할 때는 동기 Promise 폴백이 자동으로 동작합니다.
+            </span>
+            <span class="en">
+              Mask operations are provided via these functions: Check <code>EMPTY_BOUNDS</code> and <code>isEmptyBounds</code> for empty bounds, create masks with <code>createEmptyMask</code>, <code>cloneMask</code>, and compute bounds with <code>computeBounds</code>. <code>combineMasks</code> supports <code>add</code>, <code>subtract</code>, <code>intersect</code>, <code>xor</code>, <code>replace</code> operations. <code>invertMask</code> inverts the mask. <code>dilateMask</code> and <code>erodeMask</code> use <code>circle</code> and <code>square</code> structuring elements. <code>featherMask</code> creates soft edges. Finally, <code>maskToImageData</code> converts the mask to ImageData. All these operations can be offloaded via Web Worker, with an automatic synchronous Promise fallback when the Worker is unavailable.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Mask morphology · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// combineMasks, dilateMask, featherMask, maskToImageData
+const combined = combineMasks(maskA, maskB, 'intersect');
+const dilated = dilateMask(combined, { type: 'circle', radius: 3 });
+const feathered = featherMask(dilated, { radius: 2 });
+const imageData = maskToImageData(feathered);</code></pre>
+          </div>
+
+          <p>
+            <span class="ko">
+              워커 폴백을 사용하면 Worker 환경 여부에 관계없이 동일한 API를 고르게 사용할 수 있습니다.
+            </span>
+            <span class="en">
+              Using the worker fallback allows the same API regardless of Worker availability.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Worker handler · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// createMagicWandWorker + attachWorkerHandler + handleWorkerMessage
+const worker = createMagicWandWorker();
+attachWorkerHandler(worker, {
+  onmessage: (event) => {
+    const result = handleWorkerMessage(event.data);
+    // result is either the computed value or a Promise fallback
+    if (result instanceof Promise) {
+      result.then((r) => { /* render */ });
+    } else {
+      /* render result directly */
+    }
+  },
+  onerror: (err) => { /* fallback to synchronous */ }
+});</code></pre>
+          </div>
+
+          <h2>
+            <span class="ko">AI 인페인팅/아웃페인팅 파이프라인</span>
+            <span class="en">AI inpainting / outpainting pipeline</span>
+          </h2>
+          <p>
+            <span class="ko">
+              인페인팅과 아웃페인팅을 위한 헬퍼 함수들입니다. <code>computeAlphaRatio</code>으로 알파 비율을 계산하고, <code>splitImageAndMask</code>으로 이미지와 마스크를 분리합니다. <code>prepareOutpaintCanvas</code>은 아웃페인팅 캔버스를 준비하고, <code>toImageData</code>, <code>toOffscreenCanvas</code>, <code>toBlob</code>, <code>toDataURL</code>은 내보내기 헬퍼입니다. 이 모든 함수는Canvas pixel 데이터와 마스크를 AI 모델에 적합한 형식으로 변환합니다.
+            </span>
+            <span class="en">
+              Helpers for inpainting and outpainting. <code>computeAlphaRatio</code> computes the alpha ratio, and <code>splitImageAndMask</code> separates the image and mask. <code>prepareOutpaintCanvas</code> prepares the outpainting canvas, and <code>toImageData</code>, <code>toOffscreenCanvas</code>, <code>toBlob</code>, <code>toDataURL</code> are export helpers. All these functions convert Canvas pixel data and the mask into formats suitable for AI models.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>Inpaint pipeline helpers · TypeScript</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// computeAlphaRatio, splitImageAndMask, prepareOutpaintCanvas
+const ratio = computeAlphaRatio(imageData);
+const [img, mask] = splitImageAndMask(imageData, maskData);
+const outCanvas = prepareOutpaintCanvas(img, mask, canvasSize);
+// export
+const dataURL = toDataURL(outCanvas);</code></pre>
+          </div>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>요약.</strong> 이 노트에서는 반복형 BFS 플러드 필터부터 시작해 색거리 메트릭, 컨트라트 추적, RDP 단순화, 모폴로지 연산, Web Worker 오프로딩까지 canvas-magic-wand의 핵심 API를 살펴보았습니다. AI 인페인팅 파이프라인까지 연결하면, 브라우저 안에서 완전히 클라이언트 측으로 이미지 복원 처리가 가능합니다.
+            </span>
+            <span class="en">
+              <strong>Summary.</strong> This note covered the core of canvas-magic-wand: iterative BFS flood fill, color metrics, contour tracing, RDP simplification, mask morphology, and Web Worker offloading. Connecting to the AI inpainting pipeline enables fully client-side image restoration inside the browser.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/canvas-magic-wand/" target="_blank" rel="noreferrer">Docs Site ↗</a>
+              <a href="https://blueheartsworkshop.github.io/canvas-magic-wand/storybook/" target="_blank" rel="noreferrer">Storybook ↗</a>
+              <a href="https://blueheartsworkshop.github.io/canvas-magic-wand/storybook/preview/" target="_blank" rel="noreferrer">Live Demo ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-magic-wand" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/@blueheartsworkshop/canvas-magic-wand" target="_blank" rel="noreferrer">npm ↗</a>
+              <a href="https://github.com/sponsors/blueheart0" target="_blank" rel="noreferrer">♥ Sponsor ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

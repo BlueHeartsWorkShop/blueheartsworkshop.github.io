@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>레드팀 감사에서 실제로 터진 TypeScript 라이브러리 엣지 케이스 모음 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="여러 라운드의 레드팀 감사에서 실제로 잡힌 TypeScript 라이브러리 버그 아홉 가지와 해결책을 쉽게 정리했습니다. 교차 realm, 얼린 타입 배열, StrictMode, 데드키까지."
+    />
+    <link rel="canonical" href="https://blueheartsworkshop.github.io/notes/typescript-redteam-edge-cases.html" />
+    <meta property="og:title" content="레드팀 감사에서 실제로 터진 TypeScript 라이브러리 엣지 케이스 모음 — BlueHeartsWorkShop" />
+    <meta property="og:description" content="여러 라운드의 레드팀 감사에서 실제로 잡힌 TypeScript 라이브러리 버그 아홉 가지와 해결책을 쉽게 정리했습니다. 교차 realm, 얼린 타입 배열, StrictMode, 데드키까지." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://blueheartsworkshop.github.io/notes/typescript-redteam-edge-cases.html" />
+    <meta property="og:site_name" content="BlueHeartsWorkShop" />
+    <meta property="og:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="레드팀 감사에서 실제로 터진 TypeScript 라이브러리 엣지 케이스 모음 — BlueHeartsWorkShop" />
+    <meta name="twitter:description" content="여러 라운드의 레드팀 감사에서 실제로 잡힌 TypeScript 라이브러리 버그 아홉 가지와 해결책을 쉽게 정리했습니다. 교차 realm, 얼린 타입 배열, StrictMode, 데드키까지." />
+    <meta name="twitter:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <link rel="alternate" type="application/rss+xml" title="BlueHeartsWorkShop Engineering Notes" href="https://blueheartsworkshop.github.io/feed.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "레드팀 감사에서 실제로 터진 TypeScript 라이브러리 엣지 케이스 모음",
+        "alternativeHeadline": "Real TypeScript library edge cases caught during multi-round red-team audits",
+        "datePublished": "2026-12-28",
+        "inLanguage": ["ko", "en"],
+        "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/typescript-redteam-edge-cases.html",
+        "image": "https://blueheartsworkshop.github.io/assets/og-image.png",
+        "author": { "@type": "Organization", "name": "BlueHeartsWorkShop", "url": "https://blueheartsworkshop.github.io/" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "BlueHeartsWorkShop",
+          "url": "https://blueheartsworkshop.github.io/",
+          "logo": "https://blueheartsworkshop.github.io/assets/og-image.png",
+          "sameAs": [
+            "https://github.com/BlueHeartsWorkShop",
+            "https://github.com/blueheart0",
+            "https://www.npmjs.com/org/blueheartsworkshop",
+            "https://velog.io/@k10130219/posts",
+            "https://dev.to/blueheart0",
+            "https://www.linkedin.com/in/blueheart/",
+            "https://github.com/sponsors/blueheart0"
+          ]
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-height: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">TypeScript · Postmortem</span>
+            <span>2026-12-28</span>
+            <span>v0.1.1 – v0.2.0 hardening</span>
+          </div>
+
+          <h1>
+            <span class="ko">레드팀 감사에서 실제로 터진 TypeScript 라이브러리 엣지 케이스 모음</span>
+            <span class="en">Real TypeScript library edge cases caught during multi-round red-team audits</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              타입이 맞는다고 런타임에서도 안전한 건 아니에요.
+              v0.1.1부터 v0.2.0까지 여러 오픈소스 저장소를 레드팀 방식으로 거듭 두드렸더니 <strong>실제로 터진 버그 아홉 가지</strong>가 나왔습니다.
+              원인과 고친 방법을 하나씩 가볍게 정리해 봤어요.
+            </span>
+            <span class="en">
+              Passing types doesn't mean it's safe at runtime.
+              Attacking several of our open-source repos red-team style, from v0.1.1 through v0.2.0, turned up <strong>nine real bugs</strong>.
+              Here's what went wrong and how we fixed each one.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">방어는 한 겹이 아니라 여러 겹</span>
+            <span class="en">Defense comes in layers, not one wall</span>
+          </h2>
+          <p>
+            <span class="ko">
+              버그를 층별로 나눠 보면 JS 런타임, 타입·상태 모델, 프레임워크, 보안 네 곳에 흩어져 있었습니다.
+              어느 한 층만 단단해도 다른 층의 구멍은 막아 주지 못해요.
+            </span>
+            <span class="en">
+              Sorted by layer, the bugs landed in four places: the JS runtime, the type/state model, the framework, and security.
+              One solid layer can't cover holes in another.
+            </span>
+          </p>
+
+          <div class="diagram-grid" style="grid-template-columns: 1fr" aria-label="Layered defense matrix across JS runtime, types and state, framework, and security">
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">겹겹이 방어 매트릭스</span>
+                <span class="en">Layered defense matrix</span>
+                <span>#1 – #9</span>
+              </div>
+              <svg viewBox="0 0 560 220" role="img" aria-label="Bugs 1, 2, 3, 6 and 9 sit in the JS runtime layer; 4 and 8 in types and state; 7 in framework; 5 in security">
+                <g font-family="JetBrains Mono, monospace" fill="currentColor">
+                  <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                    <rect x="8" y="8" width="544" height="44" rx="10" />
+                  </g>
+                  <g fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-opacity="0.55">
+                    <rect x="8" y="62" width="544" height="44" rx="10" />
+                  </g>
+                  <g fill="#a855f7" fill-opacity="0.16" stroke="#a855f7" stroke-opacity="0.55">
+                    <rect x="8" y="116" width="544" height="44" rx="10" />
+                  </g>
+                  <g fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-opacity="0.55">
+                    <rect x="8" y="170" width="544" height="44" rx="10" />
+                  </g>
+                  <g font-size="12">
+                    <text x="22" y="35">JS runtime</text>
+                    <text x="22" y="89">Types / state</text>
+                    <text x="22" y="143">Framework</text>
+                    <text x="22" y="197">Security</text>
+                  </g>
+                  <g font-size="11" text-anchor="middle">
+                    <g fill-opacity="0.85">
+                      <text x="190" y="35">#1</text>
+                      <text x="240" y="35">#2</text>
+                      <text x="290" y="35">#3</text>
+                      <text x="340" y="35">#6</text>
+                      <text x="390" y="35">#9</text>
+                      <text x="190" y="89">#4</text>
+                      <text x="240" y="89">#8</text>
+                      <text x="190" y="143">#7</text>
+                      <text x="190" y="197">#5</text>
+                    </g>
+                  </g>
+                  <g font-size="9" fill-opacity="0.55" text-anchor="end">
+                    <text x="540" y="35">realm · getters · freeze · ws · keys</text>
+                    <text x="540" y="89">prototype keys · rollback</text>
+                    <text x="540" y="143">StrictMode double mount</text>
+                    <text x="540" y="197">sentinel spoofing</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">아홉 가지 버그 한눈에</span>
+            <span class="en">The nine bugs at a glance</span>
+          </h2>
+
+          <div class="diagram-grid" style="grid-template-columns: 1fr" aria-label="Real-world bug taxonomy grid">
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">실전 버그 분류 격자</span>
+                <span class="en">Bug taxonomy grid</span>
+                <span>9 findings</span>
+              </div>
+              <svg viewBox="0 0 560 190" role="img" aria-label="Grid of nine bugs: cross-realm checks, DOMRect getters, frozen typed arrays, prototype key collisions, FieldValue spoofing, ws error events, StrictMode WebSockets, nested rollback, macOS dead keys">
+                <g font-family="JetBrains Mono, monospace" fill="currentColor" text-anchor="middle">
+                  <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                    <rect x="8" y="8" width="176" height="54" rx="10" />
+                    <rect x="192" y="8" width="176" height="54" rx="10" />
+                    <rect x="376" y="8" width="176" height="54" rx="10" />
+                    <rect x="8" y="70" width="176" height="54" rx="10" />
+                  </g>
+                  <g fill="#a855f7" fill-opacity="0.16" stroke="#a855f7" stroke-opacity="0.55">
+                    <rect x="192" y="70" width="176" height="54" rx="10" />
+                    <rect x="376" y="70" width="176" height="54" rx="10" />
+                  </g>
+                  <g fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-opacity="0.55">
+                    <rect x="8" y="132" width="176" height="50" rx="10" />
+                  </g>
+                  <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                    <rect x="192" y="132" width="176" height="50" rx="10" />
+                  </g>
+                  <g fill="#22c55e" fill-opacity="0.16" stroke="#22c55e" stroke-opacity="0.55">
+                    <rect x="376" y="132" width="176" height="50" rx="10" />
+                  </g>
+                  <g font-size="11">
+                    <text x="96" y="30">#1 cross-realm</text>
+                    <text x="280" y="30">#2 DOMRect getters</text>
+                    <text x="464" y="30">#3 frozen Uint8Array</text>
+                    <text x="96" y="92">#4 proto key clash</text>
+                    <text x="280" y="92">#8 swallowed rollback</text>
+                    <text x="464" y="92">#9 Alt dead keys</text>
+                    <text x="96" y="153">#5 sentinel spoof</text>
+                    <text x="280" y="153">#6 ws error event</text>
+                    <text x="464" y="153">#7 StrictMode ws</text>
+                  </g>
+                  <g font-size="9" fill-opacity="0.6">
+                    <text x="96" y="48">typed-query-keys</text>
+                    <text x="280" y="48">canvas-viewport-cropper</text>
+                    <text x="464" y="48">editor-command-core</text>
+                    <text x="96" y="110">editor-command-core</text>
+                    <text x="280" y="110">editor-command-core</text>
+                    <text x="464" y="110">editor-command-core</text>
+                    <text x="96" y="170">typed-firestore-odm</text>
+                    <text x="280" y="170">typed-topic-socket</text>
+                    <text x="464" y="170">typed-topic-socket</text>
+                  </g>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">런타임이 거짓말할 때 (#1 – #4)</span>
+            <span class="en">When the runtime fibs (#1 – #4)</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>#1 교차 realm 값 (<code>typed-query-keys</code>).</strong> iframe 등 다른 realm의 <code>Date</code>/<code>RegExp</code>는 <code>instanceof</code>가 실패하고, <code>Symbol.toStringTag</code>를 흉내 낸 가짜 객체도 있습니다. 내부 슬롯을 실제로 읽어 보는 검사로 해결했어요.</span>
+              <span class="en"><strong>#1 Cross-realm values (<code>typed-query-keys</code>).</strong> A <code>Date</code>/<code>RegExp</code> from another realm (an iframe, say) fails <code>instanceof</code>, and objects can spoof <code>Symbol.toStringTag</code>. We switched to internal-slot checks.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>#2 프로토타입 getter 객체 (<code>canvas-viewport-cropper</code>).</strong> <code>DOMRect</code>·<code>DOMPoint</code>는 값이 프로토타입 getter라 스프레드하면 비어 버립니다. 필드를 명시적으로 복사해요.</span>
+              <span class="en"><strong>#2 Prototype-getter objects (<code>canvas-viewport-cropper</code>).</strong> <code>DOMRect</code>/<code>DOMPoint</code> expose values as prototype getters, so spreading yields an empty object. We copy the fields explicitly.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>#3 얼린 타입 배열 (<code>editor-command-core</code>).</strong> <code>Uint8Array</code> 같은 <code>ArrayBufferView</code> 스냅샷에 <code>Object.freeze</code>를 하면 <code>TypeError</code>가 납니다. 타입 배열은 얼리지 않고 건너뜁니다.</span>
+              <span class="en"><strong>#3 Frozen typed arrays (<code>editor-command-core</code>).</strong> <code>Object.freeze</code> on an <code>ArrayBufferView</code> snapshot like <code>Uint8Array</code> throws <code>TypeError</code>. We skip freezing typed arrays.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>#4 <code>Object.prototype</code> 키 충돌 (<code>editor-command-core</code>).</strong> 상태 전이 맵에서 <code>"constructor"</code> 같은 키가 프로토타입에서 튀어나옵니다. <code>Object.hasOwn</code>으로만 조회해요.</span>
+              <span class="en"><strong>#4 <code>Object.prototype</code> key collisions (<code>editor-command-core</code>).</strong> Keys like <code>"constructor"</code> leak out of the prototype in state transition maps. Lookups now go through <code>Object.hasOwn</code>.</span>
+            </li>
+          </ul>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>#3 · #4 before / after (example)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// before
+const next = transitions[state][event];     // "constructor" hits the prototype
+Object.freeze(snapshot);                     // throws on Uint8Array
+
+// after
+const row = Object.hasOwn(transitions, state) ? transitions[state] : undefined;
+const next = row &amp;&amp; Object.hasOwn(row, event) ? row[event] : undefined;
+if (!ArrayBuffer.isView(snapshot)) Object.freeze(snapshot);</code></pre>
+          </div>
+
+          <h2>
+            <span class="ko">가짜 신호와 이중 마운트 (#5 – #7)</span>
+            <span class="en">Forged signals and double mounts (#5 – #7)</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>#5 JSON이 Firestore 센티널을 흉내 (<code>typed-firestore-odm</code> v0.2.0).</strong> 사용자가 보낸 평범한 JSON이 <code>FieldValue</code>처럼 보일 수 있었습니다. <code>Symbol.for("typed-firestore-odm.fieldValue")</code> 브랜딩으로 진짜만 인정합니다.</span>
+              <span class="en"><strong>#5 Plain JSON spoofing Firestore sentinels (<code>typed-firestore-odm</code> v0.2.0).</strong> Untrusted JSON could pass as a <code>FieldValue</code>. Only values branded with <code>Symbol.for("typed-firestore-odm.fieldValue")</code> now count.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>#6 Node 20 <code>ws</code>의 처리되지 않은 error (<code>typed-topic-socket</code>).</strong> error 리스너가 없으면 프로세스가 죽습니다. 항상 붙어 있는 리스너와 <code>onError</code> 콜백을 두었어요.</span>
+              <span class="en"><strong>#6 Node 20 <code>ws</code> uncaught error events (<code>typed-topic-socket</code>).</strong> With no error listener the process crashes. We attach a persistent listener and surface it through <code>onError</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>#7 StrictMode 이중 마운트가 WebSocket을 끊음 (<code>typed-topic-socket</code>).</strong> 마운트 횟수를 세고, 연결 해제를 마이크로태스크로 미뤄 곧바로 다시 마운트되면 취소합니다.</span>
+              <span class="en"><strong>#7 StrictMode double mount tearing down WebSockets (<code>typed-topic-socket</code>).</strong> We count mounts and defer disconnect to a microtask, so an immediate remount cancels it.</span>
+            </li>
+          </ul>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>#5 before / after (example)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// before: anything with a matching shape passes
+const isFieldValue = (v: any) =&gt; v &amp;&amp; typeof v === "object" &amp;&amp; "kind" in v;
+
+// after: only branded values are accepted
+const BRAND = Symbol.for("typed-firestore-odm.fieldValue");
+const isFieldValue = (v: unknown): boolean =&gt;
+  typeof v === "object" &amp;&amp; v !== null &amp;&amp; (v as any)[BRAND] === true;</code></pre>
+          </div>
+
+          <h2>
+            <span class="ko">조용히 삼켜지는 실패와 키보드 (#8 – #9)</span>
+            <span class="en">Swallowed failures and keyboards (#8 – #9)</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>#8 중첩 트랜잭션 롤백 실패 (<code>editor-command-core</code>).</strong> 롤백이 실패했는데 호출자의 <code>catch</code>가 삼켜 버렸습니다. <code>AggregateError</code>로 원래 오류와 함께 올려보내고 <code>savedCursor = null</code>로 상태를 정리해요.</span>
+              <span class="en"><strong>#8 Nested transaction rollback failures (<code>editor-command-core</code>).</strong> A failed rollback got swallowed by the caller's <code>catch</code>. We propagate an <code>AggregateError</code> with the original cause and reset <code>savedCursor = null</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>#9 macOS Alt 데드키 (<code>editor-command-core</code>).</strong> Option(Alt)을 누르면 <code>event.key</code>가 다른 문자로 바뀌어 단축키가 안 맞습니다. 물리 키인 <code>event.code</code>로 되돌아가 비교해요.</span>
+              <span class="en"><strong>#9 macOS Alt dead keys (<code>editor-command-core</code>).</strong> With Option (Alt) held, <code>event.key</code> becomes a different character and shortcuts miss. We fall back to the physical <code>event.code</code>.</span>
+            </li>
+          </ul>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>#8 · #9 before / after (example)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// before
+try { run(); } catch (e) { try { rollback(); } catch {} throw e; }
+const hit = event.key === "z";
+
+// after
+try { run(); } catch (e) {
+  try { rollback(); } catch (r) {
+    savedCursor = null;
+    throw new AggregateError([e, r], "rollback failed");
+  }
+  throw e;
+}
+const hit = event.key === "z" || event.code === "KeyZ";</code></pre>
+          </div>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>배운 점.</strong>
+              타입은 모양만 보장하고, 값의 출처·프로토타입·실행 환경은 런타임이 정합니다. 경계에서는 입력을 의심하고, 끝난 일은 소리 내어 실패하게 만드세요.
+            </span>
+            <span class="en">
+              <strong>Takeaway.</strong>
+              Types guarantee shape, but a value's origin, prototype, and environment are decided at runtime. Doubt input at the boundary, and let failures speak up.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://github.com/BlueHeartsWorkShop" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/org/blueheartsworkshop" target="_blank" rel="noreferrer">npm ↗</a>
+              <a href="https://github.com/sponsors/blueheart0" target="_blank" rel="noreferrer">♥ Sponsor ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

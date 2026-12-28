@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch (e) {}
+    </script>
+    <title>비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어 — BlueHeartsWorkShop</title>
+    <meta
+      name="description"
+      content="중첩 트랜잭션 롤백 실패 전파, AggregateError, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결한 editor-command-core 설계기."
+    />
+    <link rel="canonical" href="https://blueheartsworkshop.github.io/notes/editor-command-core-architecture.html" />
+    <meta property="og:title" content="비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어 — BlueHeartsWorkShop" />
+    <meta property="og:description" content="중첩 트랜잭션 롤백 실패 전파, AggregateError, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결한 editor-command-core 설계기." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://blueheartsworkshop.github.io/notes/editor-command-core-architecture.html" />
+    <meta property="og:site_name" content="BlueHeartsWorkShop" />
+    <meta property="og:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어 — BlueHeartsWorkShop" />
+    <meta name="twitter:description" content="중첩 트랜잭션 롤백 실패 전파, AggregateError, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결한 editor-command-core 설계기." />
+    <meta name="twitter:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
+    <link rel="alternate" type="application/rss+xml" title="BlueHeartsWorkShop Engineering Notes" href="https://blueheartsworkshop.github.io/feed.xml" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어",
+        "alternativeHeadline": "Editor Core Architecture: Keeping async commands, transactional undo, and a PDA tool stack consistent",
+        "datePublished": "2026-12-28",
+        "inLanguage": ["ko", "en"],
+        "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/editor-command-core-architecture.html",
+        "image": "https://blueheartsworkshop.github.io/assets/og-image.png",
+        "author": { "@type": "Organization", "name": "BlueHeartsWorkShop", "url": "https://blueheartsworkshop.github.io/" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "BlueHeartsWorkShop",
+          "url": "https://blueheartsworkshop.github.io/",
+          "logo": "https://blueheartsworkshop.github.io/assets/og-image.png",
+          "sameAs": [
+            "https://github.com/BlueHeartsWorkShop",
+            "https://github.com/blueheart0",
+            "https://www.npmjs.com/org/blueheartsworkshop",
+            "https://velog.io/@k10130219/posts",
+            "https://dev.to/blueheart0",
+            "https://www.linkedin.com/in/blueheart/",
+            "https://github.com/sponsors/blueheart0"
+          ]
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+
+        &:has(> head > meta[name="color-scheme"][content="dark"]) {
+          color-scheme: dark;
+        }
+        &:has(> head > meta[name="color-scheme"][content="light"]) {
+          color-scheme: light;
+        }
+
+        --bg: light-dark(#ffffff, #09090b);
+        --bg-nav: light-dark(rgba(255, 255, 255, 0.78), rgba(9, 9, 11, 0.78));
+        --surface: light-dark(#fafafa, #111114);
+        --surface-hover: light-dark(#f4f4f5, #16161a);
+        --surface-code: light-dark(#f6f8fa, #0d1117);
+        --border: light-dark(#e4e4e7, rgba(255, 255, 255, 0.08));
+        --border-hover: light-dark(#d4d4d8, rgba(255, 255, 255, 0.16));
+        --ink: light-dark(#09090b, #fafafa);
+        --ink-secondary: light-dark(#3f3f46, #d4d4d8);
+        --ink-muted: light-dark(#71717a, #8b8b95);
+        --accent: light-dark(#2563eb, #60a5fa);
+        --accent-soft: light-dark(rgba(37, 99, 235, 0.08), rgba(96, 165, 250, 0.12));
+        --accent-border: light-dark(rgba(37, 99, 235, 0.22), rgba(96, 165, 250, 0.26));
+        --danger-soft: light-dark(rgba(220, 38, 38, 0.08), rgba(248, 113, 113, 0.12));
+        --danger: light-dark(#dc2626, #f87171);
+        --success: light-dark(#16a34a, #4ade80);
+        --success-soft: light-dark(rgba(22, 163, 74, 0.08), rgba(74, 222, 128, 0.12));
+
+        --font-sans: "Inter", "IBM Plex Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --max-w: 68rem;
+        --article-w: 46rem;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 14px;
+      }
+
+      @media (forced-colors: active) {
+        :root {
+          --bg: Canvas;
+          --bg-nav: Canvas;
+          --surface: Canvas;
+          --surface-hover: Canvas;
+          --surface-code: Canvas;
+          --border: CanvasText;
+          --border-hover: Highlight;
+          --ink: CanvasText;
+          --ink-secondary: CanvasText;
+          --ink-muted: GrayText;
+          --accent: LinkText;
+          --accent-soft: Canvas;
+          --accent-border: Highlight;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--ink);
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-block-size: 100dvh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-sans);
+        font-size: 0.98rem;
+        line-height: 1.75;
+        word-break: keep-all;
+        overflow-wrap: break-word;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      body[data-lang="ko"] .en,
+      body[data-lang="en"] .ko {
+        display: none;
+      }
+
+      .shell {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: clamp(1rem, 0.5rem + 2.5vw, 2rem);
+      }
+
+      /* Navbar */
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg-nav);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .navbar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-block-size: 3.75rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-weight: 600;
+        font-size: 0.92rem;
+        letter-spacing: -0.015em;
+      }
+
+      .brand-mark {
+        width: 1.2rem;
+        height: 1.2rem;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .nav-right {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-inline-size: 2rem;
+        min-block-size: 2rem;
+        padding: 0 0.55rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      }
+
+      .icon-btn:hover {
+        color: var(--ink);
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+      }
+
+      .icon-btn svg {
+        width: 0.95rem;
+        height: 0.95rem;
+      }
+
+      .theme-opt-dark,
+      .theme-opt-light {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-light {
+          display: inline-flex;
+        }
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not(:has(> head > meta[name="color-scheme"][content="dark"])) .theme-opt-dark {
+          display: inline-flex;
+        }
+      }
+      :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-light {
+        display: inline-flex;
+      }
+      :root:has(> head > meta[name="color-scheme"][content="light"]) .theme-opt-dark {
+        display: inline-flex;
+      }
+
+      /* Article layout */
+      .article-wrap {
+        max-width: var(--article-w);
+        margin-inline: auto;
+        padding-block: clamp(2.5rem, 2rem + 2.5vw, 4rem) 4rem;
+      }
+
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        margin-bottom: 1.75rem;
+        transition: color 0.15s ease;
+      }
+
+      .back-link:hover {
+        color: var(--accent);
+      }
+
+      .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.76rem;
+        color: var(--ink-muted);
+        margin-bottom: 1rem;
+      }
+
+      .post-tag {
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      article h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(1.85rem, 1.3rem + 2vw, 2.55rem);
+        font-weight: 600;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+
+      .lead {
+        margin: 0 0 2.25rem;
+        font-size: 1.05rem;
+        color: var(--ink-secondary);
+        text-wrap: pretty;
+      }
+
+      article h2 {
+        margin: 2.75rem 0 0.85rem;
+        font-size: 1.32rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.3;
+      }
+
+      article p {
+        margin: 0 0 1.1rem;
+        color: var(--ink-secondary);
+      }
+
+      article ul {
+        margin: 0 0 1.25rem;
+        padding-inline-start: 1.25rem;
+        color: var(--ink-secondary);
+      }
+
+      article li {
+        margin-bottom: 0.45rem;
+      }
+
+      article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.85em;
+      }
+
+      p code,
+      li code {
+        padding: 0.12rem 0.38rem;
+        border-radius: 4px;
+        border: 1px solid var(--border);
+        background: var(--surface-code);
+        color: var(--ink);
+      }
+
+      .code-block {
+        margin: 1.25rem 0 1.5rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--surface-code);
+      }
+
+      .code-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 2.75rem;
+        padding: 0.5rem 0.85rem 0.5rem 1.1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--ink-muted);
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+      }
+
+      .code-copy {
+        appearance: none;
+        padding: 0.25rem 0.6rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--ink-secondary);
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .code-copy:hover {
+        border-color: var(--border-hover);
+        background: var(--surface-hover);
+        color: var(--ink);
+      }
+
+      pre {
+        margin: 0;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        line-line: 1.7;
+      }
+
+      pre code {
+        color: light-dark(#1f2328, #e6edf3);
+        font-size: 0.84rem;
+      }
+
+      .hljs-keyword,
+      .hljs-operator {
+        color: light-dark(#cf222e, #ff7b72);
+      }
+
+      .hljs-string {
+        color: light-dark(#0a3069, #a5d6ff);
+      }
+
+      .hljs-number,
+      .hljs-literal,
+      .hljs-attr,
+      .hljs-property {
+        color: light-dark(#0550ae, #79c0ff);
+      }
+
+      .hljs-title,
+      .hljs-title.function_ {
+        color: light-dark(#8250df, #d2a8ff);
+      }
+
+      .hljs-built_in,
+      .hljs-type,
+      .hljs-title.class_ {
+        color: light-dark(#953800, #ffa657);
+      }
+
+      .hljs-comment {
+        color: light-dark(#6e7781, #8b949e);
+        font-style: italic;
+      }
+
+      .hljs-params,
+      .hljs-variable {
+        color: light-dark(#24292f, #e6edf3);
+      }
+
+      /* Diagram Box */
+      .diagram-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin: 1.75rem 0 2rem;
+      }
+
+      @media (min-width: 40rem) {
+        .diagram-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .diagram-card {
+        padding: 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+      }
+
+      .diagram-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .diagram-label--bad {
+        color: var(--danger);
+      }
+
+      .diagram-label--good {
+        color: var(--success);
+      }
+
+      .diagram-card svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* Callout */
+      .callout {
+        margin: 1.75rem 0;
+        padding: 1rem 1.15rem;
+        border: 1px solid var(--accent-border);
+        border-radius: var(--radius-md);
+        background: var(--accent-soft);
+        font-size: 0.92rem;
+        color: var(--ink-secondary);
+      }
+
+      .callout strong {
+        color: var(--accent);
+      }
+
+      .post-footer {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+        font-size: 0.85rem;
+      }
+
+      .post-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.15rem;
+        font-family: var(--font-mono);
+        font-size: 0.8rem;
+      }
+
+      .post-links a {
+        color: var(--accent);
+      }
+
+      .post-links a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body data-lang="ko">
+    <header class="navbar">
+      <div class="shell navbar-inner">
+        <a class="brand" href="../">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <polygon
+              points="12,21 2.5,10.5 7,4 12,8.5 17,4 21.5,10.5"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>BlueHeartsWorkShop</span>
+        </a>
+
+        <div class="nav-right">
+          <button class="icon-btn" id="langToggle" type="button" aria-pressed="false" aria-label="Switch language">
+            <span class="ko">EN</span>
+            <span class="en">KO</span>
+          </button>
+
+          <button class="icon-btn" id="themeToggle" type="button">
+            <span class="theme-opt-light">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              </svg>
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+            <span class="theme-opt-dark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <div class="article-wrap">
+        <a class="back-link" href="../">
+          <span>←</span>
+          <span class="ko">홈으로</span>
+          <span class="en">Back to home</span>
+        </a>
+
+        <article>
+          <div class="post-meta">
+            <span class="post-tag">Editor · Core</span>
+            <span>2026-12-28</span>
+            <span>@blueheartsworkshop/editor-command-core</span>
+          </div>
+
+          <h1>
+            <span class="ko">비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어</span>
+            <span class="en">Keeping async commands, transactional undo, and a PDA tool stack consistent</span>
+          </h1>
+
+          <p class="lead">
+            <span class="ko">
+              editor-command-core는 외부 의존성 없이 작동하는 경량 코어로, 중첩 트랜잭션 롤백 실패 전파, AggregateError 처리, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결합니다.
+            </span>
+            <span class="en">
+              editor-command-core is a zero-dependency lightweight core that solves nested transaction rollback propagation, AggregateError handling, savedCursor integrity, macOS Alt dead-key code fallback, and ArrayBufferView freeze safety.
+            </span>
+          </p>
+
+          <h2>
+            <span class="ko">우선순위 커맨드 큐</span>
+            <span class="en">Priority Command Queue</span>
+          </h2>
+          <p>
+            <span class="ko">
+              커맨드는 AbortController.abort()를 호출하기 전에는 핸들러에서 거부됩니다. 이를 통해 abort 폴리필이 프로미스를 걸 수 없도록 하여 경합 상태를 방지합니다. 큐는 우선순위 기반으로 명령을 정렬하고, abort 신호가 들어오면 처리 중인 명령만 취소하고 대기 중인 명령은 보존합니다.
+            </span>
+            <span class="en">
+              Commands are rejected in their handler before AbortController.abort() is called, so abort polyfills cannot hang promises. The queue prioritizes commands by priority and, upon an abort signal, cancels only in-flight commands while preserving pending ones.
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="Editor core architecture: Priority Queue → HistoryManager (tx) → StoreEmitter → adapters">
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">Priority Queue</span>
+                <span class="en">Priority Queue</span>
+                <span>high → low</span>
+              </div>
+              <svg viewBox="0 0 200 80" role="img" aria-label="Priority queue flow">
+                <g fill="#3b82f6" fill-opacity="0.16" stroke="#3b82f6" stroke-opacity="0.55">
+                  <rect x="20" y="20" width="56" height="40" rx="6" />
+                  <rect x="90" y="20" width="56" height="40" rx="6" />
+                  <rect x="160" y="20" width="56" height="40" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="48" y="44">P</text>
+                  <text x="118" y="44">C</text>
+                  <text x="188" y="44">C</text>
+                </g>
+                <g fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="76" y1="40" x2="90" y2="40" />
+                  <line x1="146" y1="40" x2="160" y2="40" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">HistoryManager</span>
+                <span class="en">HistoryManager</span>
+                <span>(tx)</span>
+              </div>
+              <svg viewBox="0 0 200 80" role="img" aria-label="HistoryManager transaction flow">
+                <g fill="#f97316" fill-opacity="0.16" stroke="#f97316" stroke-opacity="0.55">
+                  <rect x="20" y="20" width="56" height="40" rx="6" />
+                  <rect x="90" y="20" width="56" height="40" rx="6" />
+                  <rect x="160" y="20" width="56" height="40" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="48" y="44">N</text>
+                  <text x="118" y="44">R</text>
+                  <text x="188" y="44">M</text>
+                </g>
+                <g fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="76" y1="40" x2="90" y2="40" />
+                  <line x1="146" y1="40" x2="160" y2="40" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">StoreEmitter</span>
+                <span class="en">StoreEmitter</span>
+              </div>
+              <svg viewBox="0 0 200 80" role="img" aria-label="StoreEmitter snapshot flow">
+                <g fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-opacity="0.55">
+                  <rect x="20" y="20" width="56" height="40" rx="6" />
+                  <rect x="90" y="20" width="56" height="40" rx="6" />
+                  <rect x="160" y="20" width="56" height="40" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="48" y="44">V</text>
+                  <text x="118" y="44">S</text>
+                  <text x="188" y="44">F</text>
+                </g>
+                <g fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="76" y1="40" x2="90" y2="40" />
+                  <line x1="146" y1="40" x2="160" y2="40" />
+                </g>
+              </svg>
+            </div>
+
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">Adapters</span>
+                <span class="en">Adapters</span>
+                <span>(React/Vue/Svelte)</span>
+              </div>
+              <svg viewBox="0 0 200 80" role="img" aria-label="Framework adapters flow">
+                <g fill="#8b5cf6" fill-opacity="0.16" stroke="#8b5cf6" stroke-opacity="0.55">
+                  <rect x="20" y="20" width="56" height="40" rx="6" />
+                  <rect x="90" y="20" width="56" height="40" rx="6" />
+                  <rect x="160" y="20" width="56" height="40" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="48" y="44">R</text>
+                  <text x="118" y="44">V</text>
+                  <text x="188" y="44">S</text>
+                </g>
+                <g fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="76" y1="40" x2="90" y2="40" />
+                  <line x1="146" y1="40" x2="160" y2="40" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">트랜잭션 롤백·복구</span>
+            <span class="en">Transactional Undo/Redo</span>
+          </h2>
+          <p>
+            <span class="ko">
+              HistoryManager는 중첩 트랜잭션 롤백 실패를 AggregateError와 함께 전파하여, Enclosing transaction이 corrupted state를 커밋하지 못하게 합니다. 콜백이 던지면 queued-but-unstarted tx ops를 스킵하고, rollback/recovery가 실패하면 savedCursor를 null로 설정(isDirty = true)합니다. maxDepth, mergeWith 롤백, clear()/dispose() 시리얼화는 강화되어 있습니다.
+            </span>
+            <span class="en">
+              HistoryManager propagates nested transaction rollback failures with AggregateError so an enclosing transaction cannot commit corrupted state even if caught. Once a callback throws, it skips queued-but-unstarted tx ops. On rollback/recovery failure, savedCursor is set to null (isDirty = true). maxDepth, mergeWith rollback, and clear()/dispose() serialization are hardened.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>트랜잭션 히스토리 · TypeScript (example)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// Transactional history with AggregateError propagation
+class HistoryManager {
+  private maxDepth = 100;
+  private stack: Array<{
+    actions: unknown[];
+    depth: number;
+    undo: () => void;
+    redo: () => void;
+  }> = [];
+  private readonly _depth = 0;
+
+  push(action: unknown) {
+    if (this.stack.length >= this.maxDepth) {
+      this.clear();
+      return;
+    }
+    this.stack.push({ actions: [action], depth: 0, undo: () => {}, redo: () => {} });
+  }
+
+  beginTransaction() {
+    this.stack[this.stack.length - 1].depth++;
+  }
+
+  endTransaction() {
+    const last = this.stack[this.stack.length - 1];
+    if (last.depth > 1) {
+      // nested: rollup into single action
+      last.depth--;
+      return;
+    }
+    // top-level: commit or rollback
+    try {
+      this.commit();
+    } catch (e) {
+      this.rollback();
+      if (e instanceof AggregateError) throw e;
+      throw new AggregateError(
+        (e as Error[]).map((err) => err.message),
+        'Transaction rollback failed',
+      );
+    }
+  }
+
+  private commit() {
+    // commit all actions in reverse order
+    for (let i = this.stack.length - 1; i >= 0; i--) {
+      const last = this.stack.pop();
+      if (!last) break;
+      last.undo();
+    }
+  }
+
+  private rollback() {
+    // undo all actions in forward order
+    for (let i = 0; i < this.stack.length; i++) {
+      const last = this.stack[i];
+      if (!last) break;
+      last.undo();
+    }
+    this.stack = [];
+    this._savedCursor = null; // isDirty = true
+  }
+
+  get savedCursor() {
+    return this._savedCursor;
+  }
+  set savedCursor(value) {
+    this._savedCursor = value;
+    this.isDirty = value === null;
+  }
+}</code></pre>
+          </div>
+
+          <h2>
+            <span class="ko">PDA 툴스택 매니저</span>
+            <span class="en">PDA Toolset Manager</span>
+          </h2>
+          <p>
+            <span class="ko">
+              ToolsetManager는 일시적으로 툴을 푸시·풀합니다 (예: 패닝을 위해 Space 키 홀드). Object.hasOwn를 사용해 transition map lookups 시 Object.prototype 충돌을 피합니다. macOS Alt dead-key 단축키 폴백은 physical code를 사용합니다. synthetic keyboard event는 event.key 없이도 동작하도록 내약합니다. canActivate 가드는 run()을 시리얼화하고, dispose() 이후 라이프사이클 훅은 중단됩니다.
+            </span>
+            <span class="en">
+              ToolsetManager temporarily pushes/pops tools (e.g., holding Space for pan). It uses Object.hasOwn for transition map lookups to avoid Object.prototype collisions. macOS Alt dead-key shortcut fallback uses physical code. Synthetic keyboard events work without event.key. canActivate guards are serialized via run(). Lifecycle hooks are aborted after dispose().
+            </span>
+          </p>
+
+          <div class="diagram-grid" aria-label="PDA tool stack push/pop diagram">
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">Active Tool</span>
+                <span class="en">Active Tool</span>
+              </div>
+              <svg viewBox="0 0 200 80" role="img" aria-label="PDA tool stack">
+                <g fill="#ef4444" fill-opacity="0.16" stroke="#ef4444" stroke-opacity="0.55">
+                  <rect x="60" y="20" width="80" height="40" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="100" y="44">Space (pan)</text>
+                </g>
+              </svg>
+            </div>
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">Push</span>
+                <span class="en">Push</span>
+              </div>
+              <svg viewBox="0 0 200 80" role="img" aria-label="PDA push">
+                <g fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-opacity="0.55">
+                  <rect x="20" y="20" width="56" height="40" rx="6" />
+                  <rect x="90" y="20" width="56" height="40" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="48" y="44">+</text>
+                  <text x="118" y="44">+</text>
+                </g>
+                <g fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="76" y1="40" x2="90" y2="40" />
+                </g>
+              </svg>
+            </div>
+            <div class="diagram-card">
+              <div class="diagram-label">
+                <span class="ko">Pop</span>
+                <span class="en">Pop</span>
+              </div>
+              <svg viewBox="0 0 200 80" role="img" aria-label="PDA pop">
+                <g fill="#f472b6" fill-opacity="0.16" stroke="#f472b6" stroke-opacity="0.55">
+                  <rect x="20" y="20" width="56" height="40" rx="6" />
+                  <rect x="90" y="20" width="56" height="40" rx="6" />
+                </g>
+                <g fill="currentColor" font-family="JetBrains Mono, monospace" font-size="11" text-anchor="middle">
+                  <text x="48" y="44">−</text>
+                  <text x="118" y="44">−</text>
+                </g>
+                <g fill-opacity="0.55" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="76" y1="40" x2="90" y2="40" />
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <h2>
+            <span class="ko">프레임워크 어댑터</span>
+            <span class="en">Framework Adapters</span>
+          </h2>
+          <p>
+            <span class="ko">
+              Vue는 window가 undefined인 경우 onBeforeMount에 구독을 연기해 SSR 누출을 방지하고 useExternalStoreWithStop을 노출합니다. Svelte 어댑터도 동일한 패턴을 따르며, 세 모드 모두 editor-command-core store와 동기화됩니다.
+            </span>
+            <span class="en">
+              Vue defers subscription to onBeforeMount when window is undefined, preventing SSR leaks, and exposes useExternalStoreWithStop. The Svelte adapter follows the same pattern, and all three modes synchronize with the editor-command-core store.
+            </span>
+          </p>
+
+          <div class="code-block">
+            <div class="code-header">
+              <span>프레임워크 어댑터 사용 · TypeScript (example)</span>
+              <button class="code-copy" type="button">Copy</button>
+            </div>
+            <pre><code class="language-typescript">// Vue adapter: defer subscription until onBeforeMount
+import { onBeforeMount, onUnmounted, ref } from 'vue';
+import { useStore } from './editor-command-core';
+
+export function useEditorStoreWithStop() {
+  const store = useStore();
+  const stopped = ref(false);
+
+  onBeforeMount(() => {
+    if (typeof window === 'undefined') return;
+    store.subscribe(() => {
+      if (stopped.value) return;
+      // react to store changes
+    });
+  });
+
+  onUnmounted(() => {
+    stopped.value = true;
+    store.unsubscribeAll();
+  });
+
+  return { store, stopped };
+}
+
+// Svelte adapter: similar pattern with onMount/onDestroy
+import { onMount, onDestroy, writable } from 'svelte/store';
+import { useExternalStoreWithStop } from './editor-command-core-wc';
+
+export function useEditorSvelteStore() {
+  const { store, stopped } = useExternalStoreWithStop();
+  let unmount = false;
+
+  onMount(() => {
+    if (typeof window === 'undefined') return;
+    store.subscribe(() => {
+      if (stopped.value || unmount) return;
+      // react to store changes
+    });
+  });
+
+  onDestroy(() => {
+    unmount = true;
+    stopped.value = true;
+  });
+
+  return { store, stopped };
+}</code></pre>
+          </div>
+
+          <h2>
+            <span class="ko">StoreEmitter: ArrayBufferView freeze 안전</span>
+            <span class="en">StoreEmitter: ArrayBufferView freeze safety</span>
+          </h2>
+          <p>
+            <span class="ko">
+              StoreEmitter는 ArrayBufferView 스냅샷 (예: Uint8Array)에 Object.freeze를 건너뜁니다. typed array를 freeze하면 TypeError가 발생하기 때문입니다. 대신 읽기 전용 프로퍼티로 감시하며, freeze가 필요한 경우 explicit 호출을 권장합니다.
+            </span>
+            <span class="en">
+              StoreEmitter skips Object.freeze on ArrayBufferView snapshots (e.g., Uint8Array) because freezing typed arrays throws TypeError. Instead, it wraps them in read-only properties, and explicit freeze is recommended when needed.
+            </span>
+          </p>
+
+          <div class="callout">
+            <span class="ko">
+              <strong>핵심 요약.</strong> editor-command-core는 zero-dependency로, 우선순위 커맨드 큐, 트랜잭션 롤백·복구, PDA 툴스택, 프레임워크 어댑터, 그리고 안전한 ArrayBufferView 스냅샷을 제공합니다. 자세한 API는 문서를 참고하세요.
+            </span>
+            <span class="en">
+              <strong>Key takeaway.</strong> editor-command-core is zero-dependency, providing a priority command queue, transactional undo/redo, a PDA toolset, framework adapters, and safe ArrayBufferView snapshots. See the docs for the full API.
+            </span>
+          </div>
+
+          <footer class="post-footer">
+            <a class="back-link" style="margin: 0" href="../">
+              <span>←</span>
+              <span class="ko">프로젝트 목록으로</span>
+              <span class="en">Back to projects</span>
+            </a>
+            <div class="post-links">
+              <a href="https://blueheartsworkshop.github.io/editor-command-core/" target="_blank" rel="noreferrer">Docs Site ↗</a>
+              <a href="https://blueheartsworkshop.github.io/editor-command-core/storybook/" target="_blank" rel="noreferrer">Storybook ↗</a>
+              <a href="https://blueheartsworkshop.github.io/editor-command-core/demo/" target="_blank" rel="noreferrer">Live Demo ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/editor-command-core" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a href="https://www.npmjs.com/package/editor-command-core" target="_blank" rel="noreferrer">npm ↗</a>
+              <a href="https://github.com/sponsors/blueheart0" target="_blank" rel="noreferrer">♥ Sponsor ↗</a>
+            </div>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <script type="module">
+      import hljs from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/core.min.js';
+      import typescript from 'https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/es/languages/typescript.min.js';
+
+      hljs.registerLanguage('typescript', typescript);
+      hljs.highlightAll();
+
+      document.querySelectorAll('.code-copy').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const code = button.closest('.code-block').querySelector('code').textContent;
+          try {
+            await navigator.clipboard.writeText(code);
+            button.textContent = 'Copied';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          } catch (error) {
+            button.textContent = 'Copy failed';
+            window.setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+          }
+        });
+      });
+    </script>
+
+    <script>
+      const langBtn = document.getElementById("langToggle");
+      langBtn.addEventListener("click", () => {
+        const next = document.body.dataset.lang === "ko" ? "en" : "ko";
+        document.body.dataset.lang = next;
+        document.documentElement.lang = next;
+        langBtn.setAttribute("aria-pressed", String(next === "en"));
+      });
+
+      const metaScheme = document.querySelector('meta[name="color-scheme"]');
+      const mqDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+      function getRenderedScheme() {
+        const content = metaScheme.content;
+        if (content === "dark" || content === "light") return content;
+        return mqDark.matches ? "dark" : "light";
+      }
+
+      document.getElementById("themeToggle").addEventListener("click", () => {
+        const systemScheme = mqDark.matches ? "dark" : "light";
+        const target = getRenderedScheme() === "dark" ? "light" : "dark";
+        try {
+          if (target === systemScheme) {
+            localStorage.removeItem("color-scheme");
+            metaScheme.content = "light dark";
+          } else {
+            localStorage.setItem("color-scheme", target);
+            metaScheme.content = target;
+          }
+        } catch (e) {
+          metaScheme.content = target === systemScheme ? "light dark" : target;
+        }
+      });
+
+      window.addEventListener("storage", (e) => {
+        if (e.key === "color-scheme") {
+          metaScheme.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+        }
+      });
+    </script>
+  </body>
+</html>

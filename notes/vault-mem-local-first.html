@@ -507,6 +507,20 @@
         text-decoration: underline;
       }
     </style>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "A local notebook so your AI remembers yesterday's decisions",
+        "inLanguage": ["ko", "en"],
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-28",
+        "version": "0.2.2",
+        "author": { "@type": "Organization", "name": "BlueHeartsWorkShop" },
+        "about": "@blueheartsworkshop/vault-mem",
+        "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html"
+      }
+    </script>
   </head>
   <body data-lang="ko">
     <header class="navbar">
@@ -561,6 +575,7 @@
             <span class="post-tag">AI Memory</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/vault-mem</span>
+            <span>v0.2.2 · 2026-12-27</span>
           </div>
 
           <h1>
@@ -973,6 +988,29 @@ out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{10,}\b/g, REDACTED);</code></pre>
             <li>
               <span class="ko"><strong>임베딩 모델을 바꿨을 때.</strong> 모델마다 숫자를 만드는 기준이 달라서 섞어 비교할 수 없어요. 다음 색인 때 옛 숫자를 비우고 새로 만듭니다. 그 전에 검색하면 단어 검색만 쓰고, 결과에 모델이 다르다는 표시(<code>modelMismatch</code>)를 담아요.</span>
               <span class="en"><strong>You switch embedding models.</strong> Each model makes numbers its own way, so they can't be mixed. The next index run clears the old ones and rebuilds. Search before that and you get word search only, with a <code>modelMismatch</code> flag in the result.</span>
+            </li>
+          </ul>
+
+          <h2>
+            <span class="ko">업데이트: v0.2.1–v0.2.2</span>
+            <span class="en">Update: v0.2.1–v0.2.2</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>로컬 모델 한 번에 받기.</strong> <code>vault-mem install --pull-ollama</code>를 붙이면 추천 로컬 LLM <code>qwen2.5:7b</code>와 임베딩 모델 <code>nomic-embed-text</code>를 Ollama로 내려받아요.</span>
+              <span class="en"><strong>Pull local models in one go.</strong> Add <code>--pull-ollama</code> to <code>vault-mem install</code> and it pulls the recommended local LLM <code>qwen2.5:7b</code> and embedding model <code>nomic-embed-text</code> through Ollama.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>대체된 노트를 따라가 최신 글을 위로.</strong> 하이브리드·단어 검색이 <code>superseded_by</code> 위키링크를 자동으로 따라가서, 오래된 노트보다 이를 대체한 현재 노트를 위에 올립니다. 결과에는 <code>[REPLACES &lt;old&gt;]</code>, <code>[SUPERSEDED -&gt; &lt;target&gt;]</code> 표시가 붙어요.</span>
+              <span class="en"><strong>Follow replacements, surface the current page.</strong> Hybrid and keyword search now follow <code>superseded_by</code> wikilinks automatically, placing the active replacement above the stale page. Results are tagged <code>[REPLACES &lt;old&gt;]</code> or <code>[SUPERSEDED -&gt; &lt;target&gt;]</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>옛 노트 아예 빼기.</strong> CLI에서는 <code>--exclude-superseded</code>, MCP <code>vault_search</code>에서는 <code>includeSuperseded: false</code>로 대체된 노트를 결과에서 제외할 수 있어요.</span>
+              <span class="en"><strong>Leave old pages out entirely.</strong> Use <code>--exclude-superseded</code> on the CLI, or <code>includeSuperseded: false</code> in the MCP <code>vault_search</code> option, to drop superseded pages from results.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>Obsidian 위키링크 정규화.</strong> <code>[[target|Alias]]</code>, <code>[[path/target#heading|Alias]]</code> 같은 형태도 올바른 대상 노트로 풀어 연결합니다.</span>
+              <span class="en"><strong>Obsidian wikilink normalization.</strong> Forms like <code>[[target|Alias]]</code> and <code>[[path/target#heading|Alias]]</code> now resolve to the right target note.</span>
             </li>
           </ul>
 
