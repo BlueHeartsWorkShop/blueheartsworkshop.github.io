@@ -6,6 +6,14 @@
 - GitHub Organization: https://github.com/BlueHeartsWorkShop
 - npm Organization: https://www.npmjs.com/org/blueheartsworkshop
 - Sitemap: https://blueheartsworkshop.github.io/sitemap.xml
+- RSS: https://blueheartsworkshop.github.io/feed.xml
+
+## Official Channels
+
+- [Velog](https://velog.io/@k10130219/posts)
+- [DEV.to](https://dev.to/blueheart0)
+- [LinkedIn](https://www.linkedin.com/in/blueheart/)
+- [GitHub Sponsors](https://github.com/sponsors/blueheart0)
 
 ## Open-Source Projects
 
@@ -16,6 +24,7 @@
 - [konva-editable-text](https://github.com/BlueHeartsWorkShop/konva-editable-text): IME-safe inline text editor for Konva HTML Canvas with center-locked textarea, touch gestures, and undo/redo. Demo: https://blueheartsworkshop.github.io/konva-editable-text/ | npm: `konva-editable-text`
 - [vault-mem](https://github.com/BlueHeartsWorkShop/vault-mem): Local-first LLM wiki & hybrid memory library combining Markdown vaults, SQLite FTS5/vector search, MCP server, and monitor. npm: `@blueheartsworkshop/vault-mem`
 - [typed-firestore-odm](https://github.com/BlueHeartsWorkShop/typed-firestore-odm): Type-safe Firestore ODM for TypeScript with Standard Schema v1 (Zod, Valibot, ArkType), converter pipelines, cursor pagination, and Admin/Web/Memory adapters. Docs: https://blueheartsworkshop.github.io/typed-firestore-odm/
+- [canvas-magic-wand](https://github.com/BlueHeartsWorkShop/canvas-magic-wand): Zero-dependency pure Canvas Magic Wand selection, contour tracing, mask morphology, and AI inpainting/outpainting mask pipeline for TypeScript.
 
 ## Engineering Notes (KO / EN)
 
