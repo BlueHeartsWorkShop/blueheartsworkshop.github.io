@@ -648,7 +648,7 @@
             <span class="post-tag">TypeScript</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/typed-firestore-odm</span>
-            <span>v0.2.0 · 2026-12-28</span>
+            <span>v0.4.2 · 2026-12-28</span>
           </div>
 
           <h1>
@@ -673,7 +673,7 @@
 
           <div class="stat-strip">
             <div class="stat-card">
-              <strong>v0.2.0</strong>
+              <strong>v0.4.2</strong>
               <span class="ko">릴리스</span>
               <span class="en">release</span>
             </div>
@@ -1139,6 +1139,25 @@ const total = await db.users.count();</code></pre>
           </figure>
 
           <h2>
+            <span class="ko">업데이트: v0.3.0–v0.4.2</span>
+            <span class="en">Update: v0.3.0–v0.4.2</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>v0.3.0</strong>: <code>fieldSchemas</code>와 <code>unknownUpdatePath</code>(<code>'allow' | 'strip' | 'error'</code>) 기반 부분 업데이트 경로 검증, YAML <code>validateOnUpdate</code>(<code>boolean | 'strict'</code>), <code>MemoryAdapter</code> <code>onNonNumericIncrement</code> 콜백.</span>
+              <span class="en"><strong>v0.3.0</strong>: partial-update path validation via <code>fieldSchemas</code> and <code>unknownUpdatePath</code> (<code>'allow' | 'strip' | 'error'</code>), YAML <code>validateOnUpdate</code> (<code>boolean | 'strict'</code>), and a <code>MemoryAdapter</code> <code>onNonNumericIncrement</code> callback.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.4.0</strong>: YAML 정적 <code>scopes</code>, <code>readOnly</code>/<code>writeOnly</code>/<code>createOnly</code> 스키마 분리 생성, <code>index: false</code>/<code>ttl: true</code> 인덱스·TTL 생성, <code>--rules</code> Firestore Security Rules 생성, <code>--fixtures</code> 테스트 픽스처 팩토리, <code>schemaVersion</code>·<code>migrations</code> 읽기 마이그레이션, <code>softDelete</code>(<code>doc.softDelete()</code>/<code>restore()</code>/<code>active()</code>/<code>trashed()</code>).</span>
+              <span class="en"><strong>v0.4.0</strong>: YAML static <code>scopes</code>, separate <code>readOnly</code>/<code>writeOnly</code>/<code>createOnly</code> schema generation, <code>index: false</code>/<code>ttl: true</code> index and TTL generation, <code>--rules</code> Firestore Security Rules generation, <code>--fixtures</code> test fixture factories, <code>schemaVersion</code>·<code>migrations</code> read migrations, <code>softDelete</code> (<code>doc.softDelete()</code>/<code>restore()</code>/<code>active()</code>/<code>trashed()</code>).</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.4.2</strong>: 경로 순회(<code>.</code>, <code>..</code>), 널 바이트(<code>\0</code>), Firestore 예약 세그먼트(<code>/^__.*__$/</code>, <code>__proto__</code> 포함) 차단, 순환 참조 스택 오버플로우 방지(<code>WeakSet</code>), <code>mergeFields</code> 필터링 및 <code>paginate()</code>/<code>stream()</code> 커서 경계 정합성 수정(556/556 단위 테스트 통과).</span>
+              <span class="en"><strong>v0.4.2</strong>: blocks path traversal (<code>.</code>, <code>..</code>), null bytes (<code>\0</code>), and Firestore reserved segments (<code>/^__.*__$/</code>, including <code>__proto__</code>); prevents circular-reference stack overflow (<code>WeakSet</code>); fixes <code>mergeFields</code> filtering and <code>paginate()</code>/<code>stream()</code> cursor boundary consistency (556/556 unit tests passing).</span>
+            </li>
+          </ul>
+
+          <h2>
             <span class="ko">마무리</span>
             <span class="en">Wrapping up</span>
           </h2>
@@ -1153,11 +1172,11 @@ const total = await db.users.count();</code></pre>
 
           <div class="callout">
             <span class="ko">
-              <strong>Firebase 없이 먼저 만져 보세요.</strong> <code>pnpm add typed-firestore-odm zod</code> 후 메모리 어댑터로 시작하면 됩니다.
+              <strong>Firebase 없이 먼저 만져 보세요.</strong> <code>pnpm add @blueheartsworkshop/typed-firestore-odm zod</code> 후 메모리 어댑터로 시작하면 됩니다.
               자세한 내용은 <a href="https://blueheartsworkshop.github.io/typed-firestore-odm/ko/" target="_blank" rel="noreferrer"><u>한국어 문서</u></a>에 있어요.
             </span>
             <span class="en">
-              <strong>Try it without Firebase first.</strong> Run <code>pnpm add typed-firestore-odm zod</code> and start with the memory adapter.
+              <strong>Try it without Firebase first.</strong> Run <code>pnpm add @blueheartsworkshop/typed-firestore-odm zod</code> and start with the memory adapter.
               The <a href="https://blueheartsworkshop.github.io/typed-firestore-odm/" target="_blank" rel="noreferrer"><u>docs</u></a> cover the rest.
             </span>
           </div>

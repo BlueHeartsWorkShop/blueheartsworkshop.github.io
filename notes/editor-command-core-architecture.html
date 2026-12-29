@@ -15,18 +15,18 @@
     <title>비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어 — BlueHeartsWorkShop</title>
     <meta
       name="description"
-      content="중첩 트랜잭션 롤백 실패 전파, AggregateError, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결한 editor-command-core 설계기."
+      content="중첩 트랜잭션 롤백 실패 전파와 AggregateError, AbortSignal 전파, EventEmitter/onError 주입, 스냅샷 버전 캐싱, React concurrent 안전성까지 다룬 editor-command-core v0.3.0 설계기. core/queue/history/toolset/shortcuts/adapters 모듈 아키텍처와 headless EditorCore를 소개합니다."
     />
     <link rel="canonical" href="https://blueheartsworkshop.github.io/notes/editor-command-core-architecture.html" />
     <meta property="og:title" content="비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어 — BlueHeartsWorkShop" />
-    <meta property="og:description" content="중첩 트랜잭션 롤백 실패 전파, AggregateError, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결한 editor-command-core 설계기." />
+    <meta property="og:description" content="중첩 트랜잭션 롤백 실패 전파와 AggregateError, AbortSignal 전파, EventEmitter/onError 주입, 스냅샷 버전 캐싱, React concurrent 안전성까지 다룬 editor-command-core v0.3.0 설계기. core/queue/history/toolset/shortcuts/adapters 모듈 아키텍처와 headless EditorCore를 소개합니다." />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://blueheartsworkshop.github.io/notes/editor-command-core-architecture.html" />
     <meta property="og:site_name" content="BlueHeartsWorkShop" />
     <meta property="og:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="비동기 커맨드 큐·트랜잭션 Undo·PDA 도구 스택이 꼬이지 않는 에디터 코어 — BlueHeartsWorkShop" />
-    <meta name="twitter:description" content="중첩 트랜잭션 롤백 실패 전파, AggregateError, savedCursor 무결성, macOS Alt dead-key 물리 code 폴백, ArrayBufferView freeze 함정을 해결한 editor-command-core 설계기." />
+    <meta name="twitter:description" content="중첩 트랜잭션 롤백 실패 전파와 AggregateError, AbortSignal 전파, EventEmitter/onError 주입, 스냅샷 버전 캐싱, React concurrent 안전성까지 다룬 editor-command-core v0.3.0 설계기. core/queue/history/toolset/shortcuts/adapters 모듈 아키텍처와 headless EditorCore를 소개합니다." />
     <meta name="twitter:image" content="https://blueheartsworkshop.github.io/assets/og-image.png" />
     <link rel="alternate" type="application/rss+xml" title="BlueHeartsWorkShop Engineering Notes" href="https://blueheartsworkshop.github.io/feed.xml" />
     <script type="application/ld+json">
@@ -683,7 +683,8 @@
           <div class="post-meta">
             <span class="post-tag">Editor · Core</span>
             <span>2026-12-28</span>
-            <span>@blueheartsworkshop/editor-command-core</span>
+            <span>editor-command-core</span>
+            <span>v0.3.0 · 2026-12-29</span>
           </div>
 
           <h1>
@@ -702,9 +703,9 @@
 
           <div class="stat-strip">
             <div class="stat-card"><strong>0</strong><span class="ko">코어 런타임 의존성</span><span class="en">core runtime deps</span></div>
-            <div class="stat-card"><strong>4</strong><span class="ko">대상 프레임워크</span><span class="en">target frameworks</span></div>
-            <div class="stat-card"><strong>7+</strong><span class="ko">패턴 적용 저장소</span><span class="en">repos using the pattern</span></div>
-            <div class="stat-card"><strong>1</strong><span class="ko">공유 테스트 스위트</span><span class="en">shared test suite</span></div>
+            <div class="stat-card"><strong>6</strong><span class="ko">내부 모듈 계층</span><span class="en">internal modules</span></div>
+            <div class="stat-card"><strong>3</strong><span class="ko">프레임워크 어댑터</span><span class="en">framework adapters</span></div>
+            <div class="stat-card"><strong>v0.3.0</strong><span class="ko">최신 릴리스</span><span class="en">latest release</span></div>
           </div>
 
           <figure class="note-figure">
@@ -726,32 +727,29 @@
               </thead>
               <tbody>
                 <tr>
-                  <td>제로 의존성</td>
+                  <td><span class="ko">제로 의존성</span><span class="en">Zero dependencies</span></td>
                   <td><span class="ko">프레임워크 기능 직접 사용 불가</span><span class="en">No direct framework features</span></td>
                   <td><span class="ko">얇은 어댑터로 각 프레임워크에 연결</span><span class="en">Thin adapters wire to each framework</span></td>
                 </tr>
                 <tr>
-                  <td>우선순위 큐</td>
+                  <td><span class="ko">우선순위 큐</span><span class="en">Priority queue</span></td>
                   <td><span class="ko">Abort 신호 처리 수동 조율 필요</span><span class="en">Manual abort signal coordination needed</span></td>
                   <td><span class="ko">핸들러에서 abort 전 reject</span><span class="en">Reject before abort to prevent polyfill hang</span></td>
                 </tr>
                 <tr>
-                  <td>트랜잭션 롤백</td>
-                  <td>AggregateError 전파로 커밋 차단</td>
-                  <td>롤백 시 corrupted state 비허용</td>
-                  <td>Enclosing tx가 corrupted commit 불가</td>
+                  <td><span class="ko">트랜잭션 롤백</span><span class="en">Transactional rollback</span></td>
+                  <td><span class="ko">AggregateError 전파로 커밋 차단</span><span class="en">AggregateError propagation blocks commit</span></td>
+                  <td><span class="ko">롤백 시 corrupted state 비허용, enclosing tx 커밋 불가</span><span class="en">No corrupted state on rollback; enclosing tx cannot commit</span></td>
                 </tr>
                 <tr>
-                  <td>PDA 툴스택</td>
-                  <td>일시적 푸시·풀 필요성</td>
-                  <td>Object.hasOwn로 프로토 충돌 회피</td>
-                  <td>physical code로 dead-key 폴백</td>
+                  <td><span class="ko">PDA 툴스택</span><span class="en">PDA tool stack</span></td>
+                  <td><span class="ko">일시적 푸시·풀 필요성과 프로토타입 충돌 위험</span><span class="en">Temporary push/pop needs and prototype collision risk</span></td>
+                  <td><span class="ko">Object.hasOwn로 프로토 충돌 회피, physical code로 dead-key 폴백</span><span class="en">Object.hasOwn avoids prototype collisions; physical code fallback for dead keys</span></td>
                 </tr>
                 <tr>
-                  <td>ArrayBufferView</td>
-                  <td>freeze 시 TypeError 발생</td>
-                  <td>Object.freeze 스킵, 읽기전용 랩핑</td>
-                  <td>명시적 freeze 권장 시점 제공</td>
+                  <td><span class="ko">ArrayBufferView</span><span class="en">ArrayBufferView</span></td>
+                  <td><span class="ko">freeze 시 TypeError 발생</span><span class="en">Freezing throws TypeError</span></td>
+                  <td><span class="ko">Object.freeze 스킵, 읽기전용 랩핑과 명시적 freeze 권장 시점 제공</span><span class="en">Skip Object.freeze, wrap read-only, and expose explicit freeze points</span></td>
                 </tr>
               </tbody>
             </table>
@@ -1122,12 +1120,43 @@ export function useEditorSvelteStore() {
             </span>
           </p>
 
+          <h2>
+            <span class="ko">업데이트: v0.2.0–v0.3.0</span>
+            <span class="en">Update: v0.2.0–v0.3.0</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>모듈형 내부 아키텍처.</strong> <code>src/</code>를 <code>core/</code>, <code>queue/</code>, <code>history/</code>, <code>toolset/</code>, <code>shortcuts/</code>, <code>adapters/</code>로 재구성하고 <code>HistoryManager</code>를 <code>types</code>, <code>merge</code>, <code>eviction</code>, <code>transaction</code>, <code>history-manager</code>로 분해했으며 <code>RingBuffer</code>와 <code>adapters/shared.ts</code>를 추가했습니다. <code>.</code>, <code>./react</code>, <code>./vue</code>, <code>./svelte</code> export와 <code>"sideEffects": false</code>는 100% 하위 호환됩니다.</span>
+              <span class="en"><strong>Modular internal architecture.</strong> <code>src/</code> is reorganized into <code>core/</code>, <code>queue/</code>, <code>history/</code>, <code>toolset/</code>, <code>shortcuts/</code>, and <code>adapters/</code>, decomposing <code>HistoryManager</code> into <code>types</code>, <code>merge</code>, <code>eviction</code>, <code>transaction</code>, and <code>history-manager</code>, plus <code>RingBuffer</code> and <code>adapters/shared.ts</code>. The <code>.</code>, <code>./react</code>, <code>./vue</code>, and <code>./svelte</code> exports and <code>"sideEffects": false</code> remain 100% backward compatible.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>Headless <code>EditorCore</code>.</strong> <code>EditorCoreConfig.toolset</code>이 이제 선택 사항이 되어 문서/headless 에디터가 툴을 정의하지 않고도 <code>queue + history</code>를 조합할 수 있습니다. 이는 v0.2.0의 <code>EditorCore</code> facade, <code>IndexedBinaryHeap</code>, 독립 shortcut 엔진, lazy <code>StoreEmitter</code>, <code>onEvent</code>/<code>onEvict</code> 위에 구축되었습니다.</span>
+              <span class="en"><strong>Headless <code>EditorCore</code>.</strong> <code>EditorCoreConfig.toolset</code> is now optional so document/headless editors can compose <code>queue + history</code> without defining tools, building on the v0.2.0 <code>EditorCore</code> facade, <code>IndexedBinaryHeap</code>, standalone shortcut engine, lazy <code>StoreEmitter</code>, and <code>onEvent</code>/<code>onEvict</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>Queue ↔ History <code>AbortSignal</code> 전파와 drain.</strong> <code>HistoryCommand.execute/undo/redo</code>, <code>TransactionContext</code>, <code>HistoryManager.execute()</code>, <code>HistoryManager.transaction()</code>에 선택적 <code>signal?: AbortSignal</code>을 추가하고 <code>EditorCore.executeQueued()</code>와 <code>EditorCore.transactionQueued()</code>를 통해 연결했습니다. 커밋 전에 abort하고 실행된 단계를 롤백하며, <code>PriorityCommandQueue.drain({ includeCancelled?: boolean })</code>가 추가되었습니다.</span>
+              <span class="en"><strong>Queue ↔ History <code>AbortSignal</code> propagation and drain.</strong> Added optional <code>signal?: AbortSignal</code> to <code>HistoryCommand.execute/undo/redo</code>, <code>TransactionContext</code>, <code>HistoryManager.execute()</code>, and <code>HistoryManager.transaction()</code>, wired through <code>EditorCore.executeQueued()</code> and <code>EditorCore.transactionQueued()</code>. Aborts before commit and rolls back executed steps; added <code>PriorityCommandQueue.drain({ includeCancelled?: boolean })</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong><code>EventEmitter&lt;TEvent&gt;</code>와 <code>onError</code> 주입.</strong> 재사용 가능한 <code>EventEmitter&lt;TEvent&gt;</code>를 export하고 <code>StoreEmitter</code>, <code>PriorityCommandQueue</code>, <code>HistoryManager</code>, <code>ToolsetManager</code>, <code>EditorCore</code> 전반에 주입 가능한 <code>onError?: (error: unknown) =&gt; void</code>를 추가했습니다.</span>
+              <span class="en"><strong><code>EventEmitter&lt;TEvent&gt;</code> and <code>onError</code> injection.</strong> Exported a reusable <code>EventEmitter&lt;TEvent&gt;</code> and added injectable <code>onError?: (error: unknown) =&gt; void</code> across <code>StoreEmitter</code>, <code>PriorityCommandQueue</code>, <code>HistoryManager</code>, <code>ToolsetManager</code>, and <code>EditorCore</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>스냅샷 버전 캐싱과 shortcut SSOT.</strong> <code>ToolsetManager</code>는 <code>lazy: true</code> 스냅샷 평가를 사용하며, 구조 버전 캐싱으로 스칼라만 바뀔 때 frozen <code>undoStack</code>, <code>redoStack</code>, <code>recentEvents</code>를 O(N)으로 재할당하지 않습니다. <code>StoreEmitter.dispose()</code>는 캐시된 스냅샷 참조를 지우고, <code>ToolsetManager.bindShortcuts()</code>의 중복 shortcut 로직 약 110줄은 <code>shortcuts/shortcuts.ts</code>에 위임해 제거했습니다.</span>
+              <span class="en"><strong>Snapshot version caching and shortcut SSOT.</strong> <code>ToolsetManager</code> uses <code>lazy: true</code> snapshot evaluation; structural version caching avoids O(N) re-allocations of frozen <code>undoStack</code>, <code>redoStack</code>, and <code>recentEvents</code> on scalar-only updates. <code>StoreEmitter.dispose()</code> clears cached snapshot refs, and ~110 lines of duplicated shortcut logic in <code>ToolsetManager.bindShortcuts()</code> were removed by delegating to <code>shortcuts/shortcuts.ts</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>React concurrent 안전성과 라이프사이클 수정.</strong> <code>src/adapters/react.ts</code>의 렌더 단계 ref 변경을 제거하고 커밋된 ref에서 <code>{ store, selector, isEqual, selected }</code>를 추적합니다. <code>ToolsetManager</code>는 <code>initial.onEnter()</code> 전에 <code>StoreEmitter</code>를 초기화하고, <code>dispose()</code>는 <code>try/catch</code> + <code>finally</code>로 각 <code>unbind()</code> 오류를 격리합니다. <code>getSnapshot()</code> 중 <code>flushReleased()</code>는 가드된 마이크로태스크로 지연되며, <code>PriorityCommandQueue.dispose()</code>는 취소 이벤트가 발생하는 동안에도 가시적인 <code>runningCount</code>를 보존합니다.</span>
+              <span class="en"><strong>React concurrent safety and lifecycle fixes.</strong> Removed render-phase ref mutations in <code>src/adapters/react.ts</code> and tracked <code>{ store, selector, isEqual, selected }</code> in the committed ref. <code>ToolsetManager</code> initializes <code>StoreEmitter</code> before <code>initial.onEnter()</code>; <code>dispose()</code> isolates per-<code>unbind()</code> errors with <code>try/catch</code> + <code>finally</code>. <code>flushReleased()</code> during <code>getSnapshot()</code> is deferred to a guarded microtask, and <code>PriorityCommandQueue.dispose()</code> preserves visible <code>runningCount</code> while cancellation events fire.</span>
+            </li>
+          </ul>
+
           <div class="callout">
             <span class="ko">
-              <strong>핵심 요약.</strong> editor-command-core는 zero-dependency로, 우선순위 커맨드 큐, 트랜잭션 롤백·복구, PDA 툴스택, 프레임워크 어댑터, 그리고 안전한 ArrayBufferView 스냅샷을 제공합니다. 자세한 API는 문서를 참고하세요.
+              <strong>핵심 요약.</strong> editor-command-core v0.3.0은 zero-dependency 코어에 모듈형 내부 아키텍처, headless EditorCore, AbortSignal 전파, EventEmitter/onError 주입, 스냅샷 버전 캐싱, React concurrent 안전성을 더했습니다. 우선순위 커맨드 큐, 트랜잭션 롤백·복구, PDA 툴스택, 프레임워크 어댑터, 안전한 ArrayBufferView 스냅샷을 제공하며, 자세한 API는 문서를 참고하세요.
             </span>
             <span class="en">
-              <strong>Key takeaway.</strong> editor-command-core is zero-dependency, providing a priority command queue, transactional undo/redo, a PDA toolset, framework adapters, and safe ArrayBufferView snapshots. See the docs for the full API.
+              <strong>Key takeaway.</strong> editor-command-core v0.3.0 adds a modular internal architecture, headless EditorCore, AbortSignal propagation, EventEmitter/onError injection, snapshot version caching, and React concurrent safety to a zero-dependency core. It provides a priority command queue, transactional undo/redo, a PDA toolset, framework adapters, and safe ArrayBufferView snapshots. See the docs for the full API.
             </span>
           </div>
 
@@ -1139,7 +1168,6 @@ export function useEditorSvelteStore() {
             </a>
             <div class="post-links">
               <a href="https://blueheartsworkshop.github.io/editor-command-core/" target="_blank" rel="noreferrer">Docs Site ↗</a>
-              <a href="https://blueheartsworkshop.github.io/editor-command-core/storybook/" target="_blank" rel="noreferrer">Storybook ↗</a>
               <a href="https://blueheartsworkshop.github.io/editor-command-core/demo/" target="_blank" rel="noreferrer">Live Demo ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/editor-command-core" target="_blank" rel="noreferrer">GitHub ↗</a>
               <a href="https://www.npmjs.com/package/editor-command-core" target="_blank" rel="noreferrer">npm ↗</a>
