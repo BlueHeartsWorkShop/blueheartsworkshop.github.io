@@ -39,4 +39,10 @@
   <sitemap>
     <loc>https://blueheartsworkshop.github.io/vault-mem/sitemap.xml</loc>
   </sitemap>
+  <sitemap>
+    <loc>https://blueheartsworkshop.github.io/canvas-viewport-cropper/sitemap.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://blueheartsworkshop.github.io/react-promise-modal/sitemap.xml</loc>
+  </sitemap>
 </sitemapindex>
