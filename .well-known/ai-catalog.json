@@ -1,0 +1,27 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "identifier": "https://blueheartsworkshop.github.io",
+    "displayName": "BlueHeartsWorkShop",
+    "documentationUrl": "https://blueheartsworkshop.github.io/"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:blueheartsworkshop.github.io:mcp:vault-mem",
+      "displayName": "vault-mem",
+      "type": "application/mcp-server-card+json",
+      "url": "https://blueheartsworkshop.github.io/.well-known/mcp/vault-mem.json",
+      "description": "Local-first Markdown vault and SQLite FTS5/vector hybrid memory MCP server for AI agents.",
+      "tags": [
+        "memory",
+        "obsidian",
+        "markdown",
+        "sqlite",
+        "fts5",
+        "local-first",
+        "rag",
+        "mcp"
+      ]
+    }
+  ]
+}
