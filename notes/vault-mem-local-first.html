@@ -586,8 +586,8 @@
         "headline": "A local notebook so your AI remembers yesterday's decisions",
         "inLanguage": ["ko", "en"],
         "datePublished": "2026-12-27",
-        "dateModified": "2026-12-28",
-        "version": "0.2.2",
+        "dateModified": "2026-12-30",
+        "version": "0.6.0",
         "author": { "@type": "Organization", "name": "BlueHeartsWorkShop" },
         "about": "@blueheartsworkshop/vault-mem",
         "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html"
@@ -648,7 +648,7 @@
             <span class="post-tag">AI Memory</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/vault-mem</span>
-            <span>v0.3.0 · 2026-12-29</span>
+            <span>v0.6.0 · 2026-12-30</span>
           </div>
 
           <h1>
@@ -1167,6 +1167,21 @@ out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{10,}\b/g, REDACTED);</code></pre>
             </li>
           </ul>
 
+          <h2><span class="ko">업데이트: v0.4.0–v0.6.0</span><span class="en">Update: v0.4.0–v0.6.0</span></h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>v0.4.0–v0.4.1 — 선언형 YAML 설정.</strong> <code>config.yaml</code> -&gt; <code>config.yml</code> -&gt; <code>config.json</code> 우선순위, <code>vault-mem.yaml</code> 볼트별 오버라이드(허용 목록 외 특권 설정 차단), <code>schemas/config.schema.json</code>, <code>vault-mem config path|show|migrate|init-vault|schema</code>, Rust 컴패니언 YAML 지원, 심볼릭 링크/TOCTOU 차단·1 MiB 제한·YAML alias 확장 제한·0600/0700 권한 및 시크릿 마스킹.</span>
+              <span class="en"><strong>v0.4.0–v0.4.1 — Declarative YAML configuration.</strong> <code>config.yaml</code> -&gt; <code>config.yml</code> -&gt; <code>config.json</code> precedence, per-vault overrides via <code>vault-mem.yaml</code> (blocking privileged settings outside the allowed list), <code>schemas/config.schema.json</code>, <code>vault-mem config path|show|migrate|init-vault|schema</code>, Rust companion YAML support, symlink/TOCTOU protection, 1 MiB size limit, YAML alias expansion limit, 0600/0700 permissions, and secret masking.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.5.0 — 디바이스 무관 멀티 엔드포인트 LLM 폴백.</strong> <code>llm.fallbacks[]</code> 우선순위 체인(openai-compatible·ollama 혼합, id/enabled/timeoutMs/maxInputChars/apiKeyEnv/apiKey), 공유 in-flight 도달성 프로브(60초 실패 캐시 TTL), <code>llm.cooldownMs</code> 쿨다운, 잘못된 JSON 응답 시 다음 엔드포인트 자동 진행, 모니터 UI 및 CLI 체인 상태(online/model missing/cooldown/offline), origin별 API 키 격리(<code>apiKey: ""</code>), HTTP(S) 전용 URL 및 URL 자격 증명·Bearer 토큰 마스킹.</span>
+              <span class="en"><strong>v0.5.0 — Device-agnostic multi-endpoint LLM fallback.</strong> Priority chain via <code>llm.fallbacks[]</code> (mixing openai-compatible and ollama with id/enabled/timeoutMs/maxInputChars/apiKeyEnv/apiKey), shared in-flight reachability probes (60s failure cache TTL), <code>llm.cooldownMs</code> cooldowns, automatic failover to the next endpoint on invalid JSON responses, monitor UI and CLI chain status (online/model missing/cooldown/offline), per-origin API key isolation (<code>apiKey: ""</code>), HTTP(S)-only URLs, and masking of URL credentials and Bearer tokens.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.6.0 — bounded compile 에이전트 모드.</strong> 의존성 0개 <code>runBoundedCompileLoop</code> (FTS5 읽기 전용 <code>search_wiki</code> 및 볼트 경로 검증·시크릿 마스킹·3,500자 상한 적용 <code>read_page</code>), <code>pipeline.compileMode</code> (<code>single</code>|<code>agent</code>)·<code>pipeline.compileMaxSteps</code> (1..6, 기본 3)·중복 호출 제거·<code>&lt;untrusted_source&gt;</code>/<code>&lt;vault_context&gt;</code> 이스케이프·최종 단계 pages JSON 스키마 수렴 가드레일, <code>vault-mem compile [--agent | --single] [--max-steps &lt;1..6&gt;]</code> 및 mode/toolCalls 텔레메트리.</span>
+              <span class="en"><strong>v0.6.0 — Bounded compile agent mode.</strong> Zero-dependency <code>runBoundedCompileLoop</code> (FTS5 read-only <code>search_wiki</code> and <code>read_page</code> with vault path validation, secret masking, and a 3,500-character ceiling), <code>pipeline.compileMode</code> (<code>single</code>|<code>agent</code>), <code>pipeline.compileMaxSteps</code> (1..6, default 3), duplicate call elimination, escaping of <code>&lt;untrusted_source&gt;</code>/<code>&lt;vault_context&gt;</code>, final-step pages JSON schema convergence guardrail, <code>vault-mem compile [--agent | --single] [--max-steps &lt;1..6&gt;]</code>, and mode/toolCalls telemetry.</span>
+            </li>
+          </ul>
           <h2>
             <span class="ko">마무리: 기억은 내 파일로</span>
             <span class="en">Wrapping up: keep the memory in your own files</span>

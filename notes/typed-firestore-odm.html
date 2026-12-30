@@ -586,8 +586,8 @@
         "headline": "Tired of casting Firestore docs, so I built a type-safe ODM",
         "inLanguage": ["ko", "en"],
         "datePublished": "2026-12-27",
-        "dateModified": "2026-12-28",
-        "version": "0.2.0",
+        "dateModified": "2026-12-29",
+        "version": "0.5.0",
         "author": { "@type": "Organization", "name": "BlueHeartsWorkShop" },
         "about": "@blueheartsworkshop/typed-firestore-odm",
         "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html"
@@ -648,7 +648,7 @@
             <span class="post-tag">TypeScript</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/typed-firestore-odm</span>
-            <span>v0.4.2 · 2026-12-28</span>
+            <span>v0.5.0 · 2026-12-29</span>
           </div>
 
           <h1>
@@ -673,7 +673,7 @@
 
           <div class="stat-strip">
             <div class="stat-card">
-              <strong>v0.4.2</strong>
+              <strong>v0.5.0</strong>
               <span class="ko">릴리스</span>
               <span class="en">release</span>
             </div>
@@ -1139,8 +1139,8 @@ const total = await db.users.count();</code></pre>
           </figure>
 
           <h2>
-            <span class="ko">업데이트: v0.3.0–v0.4.2</span>
-            <span class="en">Update: v0.3.0–v0.4.2</span>
+            <span class="ko">업데이트: v0.3.0–v0.5.0</span>
+            <span class="en">Update: v0.3.0–v0.5.0</span>
           </h2>
           <ul>
             <li>
@@ -1154,6 +1154,10 @@ const total = await db.users.count();</code></pre>
             <li>
               <span class="ko"><strong>v0.4.2</strong>: 경로 순회(<code>.</code>, <code>..</code>), 널 바이트(<code>\0</code>), Firestore 예약 세그먼트(<code>/^__.*__$/</code>, <code>__proto__</code> 포함) 차단, 순환 참조 스택 오버플로우 방지(<code>WeakSet</code>), <code>mergeFields</code> 필터링 및 <code>paginate()</code>/<code>stream()</code> 커서 경계 정합성 수정(556/556 단위 테스트 통과).</span>
               <span class="en"><strong>v0.4.2</strong>: blocks path traversal (<code>.</code>, <code>..</code>), null bytes (<code>\0</code>), and Firestore reserved segments (<code>/^__.*__$/</code>, including <code>__proto__</code>); prevents circular-reference stack overflow (<code>WeakSet</code>); fixes <code>mergeFields</code> filtering and <code>paginate()</code>/<code>stream()</code> cursor boundary consistency (556/556 unit tests passing).</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.5.0</strong>: YAML-First 선언형 ODM 런타임 로더 서브패스 <code>@blueheartsworkshop/typed-firestore-odm/yaml</code>(<code>defineDatabaseFromYaml</code>, <code>loadDatabaseFromFile</code>, <code>buildModelsFromYaml</code>, <code>seedDatabase</code> 등, 코어 엔트리포인트는 여전히 zero-dependency 유지), 확장 YAML 문법(<code>ref(target)</code> 관계 검증, 파라미터화 <code>$param</code> <code>scopes</code>, 이름 기반 <code>hooks</code>·<code>transforms</code> 레지스트리, 선언형 <code>seeds</code>, 다중 파일 <code>include</code>·디렉터리·<code>odm.config.yaml</code>), 확장 CLI(<code>init --config</code>, <code>generate</code>, <code>validate</code>, <code>seed --dry-run/--mode</code>), ReDoS 하드닝 및 Zod v4 <code>int</code>/<code>int32</code>/<code>uint32</code>·교차/유니온·<code>toFirestoreRestore</code> <code>Timestamp</code>↔<code>Date</code> 호환성 수정.</span>
+              <span class="en"><strong>v0.5.0</strong>: YAML-First declarative ODM runtime loader subpath <code>@blueheartsworkshop/typed-firestore-odm/yaml</code> (<code>defineDatabaseFromYaml</code>, <code>loadDatabaseFromFile</code>, <code>buildModelsFromYaml</code>, <code>seedDatabase</code>, keeping the core entrypoint zero-dependency), extended YAML syntax (<code>ref(target)</code> relation validation, parameterized <code>$param</code> <code>scopes</code>, named <code>hooks</code>/<code>transforms</code> registries, declarative <code>seeds</code>, multi-file <code>include</code>/directory/<code>odm.config.yaml</code>), expanded CLI (<code>init --config</code>, <code>generate</code>, <code>validate</code>, <code>seed --dry-run/--mode</code>), plus ReDoS hardening and fixes for Zod v4 <code>int</code>/<code>int32</code>/<code>uint32</code>, intersections/unions, and <code>toFirestoreRestore</code> <code>Timestamp</code>↔<code>Date</code> compatibility.</span>
             </li>
           </ul>
 

@@ -5,7 +5,7 @@
     <link>https://blueheartsworkshop.github.io/</link>
     <description>Bilingual engineering notes on open-source UI components and developer tools from BlueHeartsWorkShop.</description>
     <atom:link href="https://blueheartsworkshop.github.io/feed.xml" rel="self" type="application/rss+xml" />
-    <pubDate>Tue, 29 Dec 2026 02:30:00 +0000</pubDate>
+    <pubDate>Wed, 30 Dec 2026 00:05:00 +0000</pubDate>
     <item>
       <title>예약이 몰려도 카드가 안 찌그러지는 시간표 만들기 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/elastic-timetable-layout.html</link>
@@ -24,8 +24,8 @@
       <title>AI가 어제 한 결정을 기억하게 만드는 로컬 메모장 — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html</guid>
-      <description>새 대화를 열 때마다 잊어버리는 AI를 위해, 마크다운 노트를 원본으로 두고 SQLite로 찾아 주는 vault-mem 이야기를 쉽게 정리했어요. v0.2.5 Windows NTFS 락 복구와 v0.3.0 모니터 리뷰 diff·Explorer 리디자인도 담았습니다.</description>
-      <pubDate>Tue, 29 Dec 2026 02:30:00 +0000</pubDate>
+      <description>새 대화를 열 때마다 잊어버리는 AI를 위해, 마크다운 노트를 원본으로 두고 SQLite로 찾아 주는 vault-mem 이야기를 쉽게 정리했어요. v0.4.0–v0.6.0 선언형 YAML 설정, 멀티 엔드포인트 LLM 폴백, bounded compile 에이전트 모드를 담았습니다.</description>
+      <pubDate>Wed, 30 Dec 2026 00:05:00 +0000</pubDate>
     </item>
     <item>
       <title>같은 밝기라는데 노랑은 눈부시고 파랑은 어두운 이유 — OKLCH 컬러 피커 만들기 — BlueHeartsWorkShop</title>
@@ -52,8 +52,8 @@
       <title>Firestore 꺼낼 때마다 타입 캐스팅하다 지쳐서 만든 ODM — BlueHeartsWorkShop</title>
       <link>https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html</link>
       <guid isPermaLink="true">https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html</guid>
-      <description>Firestore에서 꺼낸 데이터를 as로 믿는 대신 스키마로 확인하는 typed-firestore-odm 이야기. Zod·Valibot·ArkType, Admin·Web·Memory 어댑터, 커서 페이지네이션, v0.4.2 부분 업데이트 검증·Security Rules/Fixtures 코드젠·마이그레이션·softDelete를 쉽게 풀었습니다.</description>
-      <pubDate>Tue, 29 Dec 2026 02:30:00 +0000</pubDate>
+      <description>Firestore에서 꺼낸 데이터를 as로 믿는 대신 스키마로 확인하는 typed-firestore-odm 이야기. v0.5.0 YAML-First 런타임 로더 /yaml, ref·seeds·다중 파일 CLI를 쉽게 풀었습니다.</description>
+      <pubDate>Wed, 30 Dec 2026 00:05:00 +0000</pubDate>
     </item>
     <item>
       <title>FDI와 Universal이 공존하는 치과 차트를 2D부터 3D까지 — BlueHeartsWorkShop</title>
