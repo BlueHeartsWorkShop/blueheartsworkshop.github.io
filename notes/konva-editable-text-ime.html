@@ -634,6 +634,7 @@
             <span class="post-tag">Canvas</span>
             <span>2026-12-27</span>
             <span>konva-editable-text</span>
+            <span>v0.2.0 · 2026-12-31</span>
           </div>
 
           <h1>
@@ -1026,6 +1027,17 @@ transform:
               </tbody>
             </table>
           </div>
+
+          <h2>
+            <span class="ko">업데이트: v0.2.0</span>
+            <span class="en">Update: v0.2.0</span>
+          </h2>
+          <ul>
+            <li>
+              <span class="ko"><strong>v0.2.0 — 3패키지 pnpm 모노레포 분리.</strong> 프레임워크 비의존 헤드리스 코어 <code>@blueheartsworkshop/editable-text-core</code>(<code>ImeGuard</code>, <code>HeadlessInlineOverlayEditor</code>, <code>computeOverlayLayoutFromMatrix</code>, <code>decomposeAffine2D</code>, <code>PointerEngine</code>, 히스토리·직렬화), 순수 HTML5 Canvas 2D 렌더러·히트테스터·React 바인딩(<code>./react</code>)을 제공하는 <code>@blueheartsworkshop/canvas-editable-text</code>(Konva 의존성 0개), 그리고 <code>@blueheartsworkshop/editable-text-core</code> 위에 구축한 하위 호환 어댑터 <code>konva-editable-text</code>로 분리했습니다.</span>
+              <span class="en"><strong>v0.2.0 — Split into a 3-package pnpm monorepo.</strong> Separated the repository into the zero-dependency headless core <code>@blueheartsworkshop/editable-text-core</code> (<code>ImeGuard</code>, <code>HeadlessInlineOverlayEditor</code>, <code>computeOverlayLayoutFromMatrix</code>, <code>decomposeAffine2D</code>, <code>PointerEngine</code>, history, and serialization), the pure HTML5 Canvas 2D renderer, hit-tester, and React bindings (<code>./react</code>) in <code>@blueheartsworkshop/canvas-editable-text</code> (zero Konva dependency), and the backwards-compatible Konva adapter <code>konva-editable-text</code> built on the core.</span>
+            </li>
+          </ul>
 
           <h2>
             <span class="ko">마무리</span>

@@ -1943,7 +1943,7 @@
             <span class="ko">프로젝트</span>
             <span class="en">Projects</span>
           </h2>
-          <span class="section-meta">14 repositories</span>
+          <span class="section-meta">18 repositories</span>
         </div>
 
         <div class="project-grid">
@@ -2129,18 +2129,13 @@
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">vault-mem</a>
               </h3>
-              <span class="version-pill version-pill--live">v0.6.0</span>
+              <span class="version-pill version-pill--live">v0.9.1</span>
             </header>
             <p class="card-desc">
-              <span class="ko">Markdown 볼트와 SQLite FTS5·벡터 하이브리드 검색을 결합한 로컬 우선 LLM 메모리, MCP 서버, 리뷰·Diff 모니터 UI, 선언형 YAML 설정, 멀티 엔드포인트 LLM 폴백 및 bounded compile 에이전트 모드.</span>
-              <span class="en">Local-first LLM memory, MCP server, and review/diff monitor UI combining Markdown vaults with SQLite FTS5 &amp; vector search, declarative YAML config, multi-endpoint LLM fallback, and bounded compile agent mode.</span>
+              <span class="ko">Markdown 볼트와 SQLite FTS5·벡터 하이브리드 검색을 결합한 로컬 우선 LLM 메모리, 통합 MCP 서버, React 19 + Astryx 모니터 콘솔, CLI↔MCP 패리티, 멀티 엔드포인트 LLM 폴백, bounded compile 및 대체 제안 알림.</span>
+              <span class="en">Local-first LLM memory combining Markdown vaults with SQLite FTS5 &amp; vector search, unified MCP server &amp; CLI parity, React 19 + Astryx Monitor Console, multi-endpoint LLM fallback, bounded compile mode, and pending supersede notices.</span>
             </p>
             <div class="card-meta">
-              <div class="variant-list" role="group" aria-label="vault-mem package">
-                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/vault-mem" aria-pressed="true">CLI / MCP</button>
-                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/vault-mem-core" aria-pressed="false">Core</button>
-                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/vault-mem-monitor" aria-pressed="false">Monitor</button>
-              </div>
               <div class="snippet">
                 <div class="snippet-bar">
                   <div class="pm-tabs" role="group" aria-label="Package manager">
@@ -2178,7 +2173,6 @@
               <a class="demo-link" href="https://blueheartsworkshop.github.io/vault-mem/" target="_blank" rel="noreferrer">Docs ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">GitHub ↗</a>
               <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/vault-mem" target="_blank" rel="noreferrer">npm ↗</a>
-              <a href="https://www.npmjs.com/package/@blueheartsworkshop/vault-mem-monitor" target="_blank" rel="noreferrer">Monitor ↗</a>
             </footer>
           </article>
 
@@ -2187,13 +2181,18 @@
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/konva-editable-text" target="_blank" rel="noreferrer">konva-editable-text</a>
               </h3>
-              <span class="version-pill version-pill--live">v0.1.5</span>
+              <span class="version-pill version-pill--live">v0.2.0</span>
             </header>
             <p class="card-desc">
-              <span class="ko">한글/CJK IME 조합을 유지하는 Konva 캔버스 인라인 텍스트 에디터. 터치 제스처와 Undo/Redo 내장.</span>
-              <span class="en">IME-safe inline text editor for Konva canvas with native Pointer Events touch gestures and undo/redo.</span>
+              <span class="ko">한글/CJK IME 조합 가드, 터치 제스처, Undo/Redo를 갖춘 인라인 텍스트 에디터. 헤드리스 코어·순수 Canvas 2D 렌더러·Konva 어댑터 3패키지 모노레포.</span>
+              <span class="en">IME-safe inline text editor with native Pointer Events touch gestures and undo/redo, split into a 3-package monorepo: headless core, pure Canvas 2D renderer, and Konva adapter.</span>
             </p>
             <div class="card-meta">
+              <div class="variant-list" role="group" aria-label="konva-editable-text package">
+                <button type="button" class="variant-btn" data-pkg="konva-editable-text" aria-pressed="true">Konva</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/canvas-editable-text" aria-pressed="false">Canvas 2D</button>
+                <button type="button" class="variant-btn" data-pkg="@blueheartsworkshop/editable-text-core" aria-pressed="false">Core</button>
+              </div>
               <div class="snippet">
                 <div class="snippet-bar">
                   <div class="pm-tabs" role="group" aria-label="Package manager">
@@ -2298,11 +2297,11 @@
               <h3>
                 <a href="https://github.com/BlueHeartsWorkShop/typed-firestore-odm" target="_blank" rel="noreferrer">typed-firestore-odm</a>
               </h3>
-              <span class="version-pill version-pill--live">v0.5.0</span>
+              <span class="version-pill version-pill--live">v1.2.0</span>
             </header>
             <p class="card-desc">
-              <span class="ko">defineSchema, YAML-First 런타임 로더(/yaml)·ref/seeds/다중 파일 CLI, 선언형 쿼리, Rules·Fixtures 코드젠, 마이그레이션, softDelete, 부분 업데이트 검증과 Standard Schema v1을 지원하는 타입 안전 Firestore ODM.</span>
-              <span class="en">Type-safe Firestore ODM with defineSchema, YAML-First runtime loader (/yaml) with ref/seeds/multi-file CLI, declarative queries, rules/fixtures codegen, migrations, softDelete, partial-update validation, and Standard Schema v1.</span>
+              <span class="ko">YAML-First 선언형 모델링(/yaml·/yaml/runtime·/vite), 제로 코드젠 --types-only, 실시간 onSnapshot, 벡터 검색(findNearest), relations·access·transitions·optimisticLock, React/Vue/Svelte 반응형 바인딩, CLI doctor·diff와 Standard Schema v1을 지원하는 타입 안전 Firestore ODM.</span>
+              <span class="en">Type-safe YAML-First Firestore ODM with zero-codegen --types-only/Register, /yaml/runtime &amp; /vite, realtime onSnapshot, vector search (findNearest), declarative relations/access/transitions/optimisticLock, React/Vue/Svelte bindings, CLI doctor/diff, and Standard Schema v1.</span>
             </p>
             <div class="card-meta">
               <div class="snippet">
@@ -2716,6 +2715,214 @@
               <a href="https://blueheartsworkshop.github.io/typed-query-keys/" target="_blank" rel="noreferrer">Docs ↗</a>
               <a href="https://github.com/BlueHeartsWorkShop/typed-query-keys" target="_blank" rel="noreferrer">GitHub ↗</a>
               <a data-npm-link href="https://www.npmjs.com/package/typed-query-keys" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="canvas-agent-kit">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/canvas-agent-kit" target="_blank" rel="noreferrer">canvas-agent-kit</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.0</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">6개의 구조화된 캔버스 편집 Tool과 Pi Agent·Deep Agents 듀얼 어댑터, 오프라인 Local Planner를 제공하는 제로 의존성 AI 에이전트 툴킷.</span>
+              <span class="en">Zero-dependency canvas AI agent toolkit exposing 6 structured editing tools with Pi Agent &amp; Deep Agents adapters plus an offline local planner.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-canvas-agent-kit"
+                      aria-label="Copy canvas-agent-kit install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-canvas-agent-kit" data-pkg="@blueheartsworkshop/canvas-agent-kit">npm install @blueheartsworkshop/canvas-agent-kit</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-agent-kit/blob/main/docs/api.md" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-agent-kit" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/canvas-agent-kit" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="canvas-layer-model">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/canvas-layer-model" target="_blank" rel="noreferrer">canvas-layer-model</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.0</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">image·mask·text·raster 레이어, 12종 블렌드 모드, React useSyncExternalStore 호환 LayerDocumentStore를 제공하는 불변 캔버스 문서 상태 모델.</span>
+              <span class="en">Zero-dependency immutable canvas document and layer stack state model with 12 blend modes, JSON validation, and React-ready LayerDocumentStore.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-canvas-layer-model"
+                      aria-label="Copy canvas-layer-model install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-canvas-layer-model" data-pkg="@blueheartsworkshop/canvas-layer-model">npm install @blueheartsworkshop/canvas-layer-model</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-layer-model/blob/main/docs/api.md" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-layer-model" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/canvas-layer-model" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="canvas-mask-brush">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/canvas-mask-brush" target="_blank" rel="noreferrer">canvas-mask-brush</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.0</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">@blueheartsworkshop/canvas-magic-wand와 호환되는 제로 의존성 순수 Canvas·Uint8Array 수동 마스크 브러시·지우개 스트로크 및 패치 엔진.</span>
+              <span class="en">Zero-dependency pure Canvas/Uint8Array manual mask brush and eraser stroke engine with before/after patches, compatible with @blueheartsworkshop/canvas-magic-wand.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-canvas-mask-brush"
+                      aria-label="Copy canvas-mask-brush install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-canvas-mask-brush" data-pkg="@blueheartsworkshop/canvas-mask-brush">npm install @blueheartsworkshop/canvas-mask-brush</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-mask-brush/blob/main/docs/api.md" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-mask-brush" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/canvas-mask-brush" target="_blank" rel="noreferrer">npm ↗</a>
+            </footer>
+          </article>
+
+          <article class="card" data-card="canvas-compositor">
+            <header class="card-head">
+              <h3>
+                <a href="https://github.com/BlueHeartsWorkShop/canvas-compositor" target="_blank" rel="noreferrer">canvas-compositor</a>
+              </h3>
+              <span class="version-pill version-pill--live">v0.1.0</span>
+            </header>
+            <p class="card-desc">
+              <span class="ko">HTMLCanvasElement·OffscreenCanvas 다중 레이어(이미지·텍스트·마스크) 합성과 크롭·회전·AI 인페인팅/아웃페인팅 Export 번들 생성 엔진.</span>
+              <span class="en">Zero-dependency pure Canvas 2D / OffscreenCanvas multi-layer compositor with crop/rotation transforms and AI inpainting/outpainting export bundle builder.</span>
+            </p>
+            <div class="card-meta">
+              <div class="snippet">
+                <div class="snippet-bar">
+                  <div class="pm-tabs" role="group" aria-label="Package manager">
+                    <button type="button" class="pm-btn" data-pm="npm" aria-pressed="true">npm</button>
+                    <button type="button" class="pm-btn" data-pm="pnpm" aria-pressed="false">pnpm</button>
+                    <button type="button" class="pm-btn" data-pm="yarn" aria-pressed="false">yarn</button>
+                    <button type="button" class="pm-btn" data-pm="bun" aria-pressed="false">bun</button>
+                    <button type="button" class="pm-btn" data-pm="deno" aria-pressed="false">deno</button>
+                  </div>
+                  <span class="copy-wrap">
+                    <button
+                      type="button"
+                      class="copy-btn"
+                      command="--copy"
+                      commandfor="snippet-canvas-compositor"
+                      aria-label="Copy canvas-compositor install command"
+                    >
+                      <svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                      <svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                    <span class="copy-tip" role="status"></span>
+                  </span>
+                </div>
+                <div class="snippet-body">
+                  <code id="snippet-canvas-compositor" data-pkg="@blueheartsworkshop/canvas-compositor">npm install @blueheartsworkshop/canvas-compositor</code>
+                </div>
+              </div>
+            </div>
+            <footer class="card-footer">
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-compositor/blob/main/docs/api.md" target="_blank" rel="noreferrer">Docs ↗</a>
+              <a href="https://github.com/BlueHeartsWorkShop/canvas-compositor" target="_blank" rel="noreferrer">GitHub ↗</a>
+              <a data-npm-link href="https://www.npmjs.com/package/@blueheartsworkshop/canvas-compositor" target="_blank" rel="noreferrer">npm ↗</a>
             </footer>
           </article>
         </div>

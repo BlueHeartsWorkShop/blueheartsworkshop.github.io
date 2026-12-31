@@ -586,8 +586,8 @@
         "headline": "A local notebook so your AI remembers yesterday's decisions",
         "inLanguage": ["ko", "en"],
         "datePublished": "2026-12-27",
-        "dateModified": "2026-12-30",
-        "version": "0.6.0",
+        "dateModified": "2026-12-31",
+        "version": "0.9.1",
         "author": { "@type": "Organization", "name": "BlueHeartsWorkShop" },
         "about": "@blueheartsworkshop/vault-mem",
         "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html"
@@ -648,7 +648,7 @@
             <span class="post-tag">AI Memory</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/vault-mem</span>
-            <span>v0.6.0 · 2026-12-30</span>
+            <span>v0.9.1 · 2026-12-31</span>
           </div>
 
           <h1>
@@ -1167,7 +1167,7 @@ out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{10,}\b/g, REDACTED);</code></pre>
             </li>
           </ul>
 
-          <h2><span class="ko">업데이트: v0.4.0–v0.6.0</span><span class="en">Update: v0.4.0–v0.6.0</span></h2>
+          <h2><span class="ko">업데이트: v0.4.0–v0.9.1</span><span class="en">Update: v0.4.0–v0.9.1</span></h2>
           <ul>
             <li>
               <span class="ko"><strong>v0.4.0–v0.4.1 — 선언형 YAML 설정.</strong> <code>config.yaml</code> -&gt; <code>config.yml</code> -&gt; <code>config.json</code> 우선순위, <code>vault-mem.yaml</code> 볼트별 오버라이드(허용 목록 외 특권 설정 차단), <code>schemas/config.schema.json</code>, <code>vault-mem config path|show|migrate|init-vault|schema</code>, Rust 컴패니언 YAML 지원, 심볼릭 링크/TOCTOU 차단·1 MiB 제한·YAML alias 확장 제한·0600/0700 권한 및 시크릿 마스킹.</span>
@@ -1180,6 +1180,26 @@ out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{10,}\b/g, REDACTED);</code></pre>
             <li>
               <span class="ko"><strong>v0.6.0 — bounded compile 에이전트 모드.</strong> 의존성 0개 <code>runBoundedCompileLoop</code> (FTS5 읽기 전용 <code>search_wiki</code> 및 볼트 경로 검증·시크릿 마스킹·3,500자 상한 적용 <code>read_page</code>), <code>pipeline.compileMode</code> (<code>single</code>|<code>agent</code>)·<code>pipeline.compileMaxSteps</code> (1..6, 기본 3)·중복 호출 제거·<code>&lt;untrusted_source&gt;</code>/<code>&lt;vault_context&gt;</code> 이스케이프·최종 단계 pages JSON 스키마 수렴 가드레일, <code>vault-mem compile [--agent | --single] [--max-steps &lt;1..6&gt;]</code> 및 mode/toolCalls 텔레메트리.</span>
               <span class="en"><strong>v0.6.0 — Bounded compile agent mode.</strong> Zero-dependency <code>runBoundedCompileLoop</code> (FTS5 read-only <code>search_wiki</code> and <code>read_page</code> with vault path validation, secret masking, and a 3,500-character ceiling), <code>pipeline.compileMode</code> (<code>single</code>|<code>agent</code>), <code>pipeline.compileMaxSteps</code> (1..6, default 3), duplicate call elimination, escaping of <code>&lt;untrusted_source&gt;</code>/<code>&lt;vault_context&gt;</code>, final-step pages JSON schema convergence guardrail, <code>vault-mem compile [--agent | --single] [--max-steps &lt;1..6&gt;]</code>, and mode/toolCalls telemetry.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.6.1 — 폴백 재시도·<code>.vaultmemignore</code> 가드·Mermaid 라이트박스.</strong> 폴백별 <code>maxRetries</code>와 채팅 전용 <code>enableTimeout</code>(생략 시 <code>llm.timeoutMs</code> 120,000 ms 상속)을 추가하고, bounded compile 에이전트(<code>read_page</code>)와 리뷰 경로에 <code>.vaultmemignore</code> 검사를 적용했습니다. VitePress 문서에는 Mermaid 확대/이동 라이트박스와 한/영 Monitor·Plugins 가이드를 더했습니다.</span>
+              <span class="en"><strong>v0.6.1 — Per-fallback retries, <code>.vaultmemignore</code> guard &amp; Mermaid lightbox.</strong> Added per-fallback <code>maxRetries</code> and chat-only <code>enableTimeout</code> (inheriting <code>llm.timeoutMs</code> when omitted), enforced <code>.vaultmemignore</code> in bounded compile agent (<code>read_page</code>) and review reading, and added an interactive Mermaid lightbox plus bilingual Monitor &amp; Plugins docs.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.7.0–v0.7.1 — CLI ↔ MCP 패리티·얇은 CLI 브리지·공식 MCP Registry.</strong> 공유 <code>vault-ops.ts</code>를 통해 <code>vault-mem toc|note|pages|page|restore|search --full|supersede --json</code> 등 Node CLI와 MCP 기능을 1:1로 맞추고, Rust <code>vault-mem-mcp</code>에도 3대 핵심 도구(<code>vault_search</code>/<code>vault_index</code>/<code>vault_note</code>) 패리티를 구현했습니다. Monitor UI는 <code>cli-bridge.ts</code>를 통해 <code>vault-mem</code> CLI <code>--json</code> 서브프로세스로 동작하며, v0.7.1에서는 공식 MCP Registry용 <code>server.json</code>·<code>mcpName</code> 메타데이터와 OIDC <code>publish-mcp-registry</code> 잡을 추가했습니다.</span>
+              <span class="en"><strong>v0.7.0–v0.7.1 — CLI ↔ MCP parity, thin CLI bridge &amp; Official MCP Registry.</strong> Achieved full Node CLI/MCP parity via shared <code>vault-ops.ts</code> helpers (<code>toc</code>, <code>note</code>, <code>pages</code>, <code>page</code>, <code>restore</code>, <code>search --full</code>, <code>supersede --json</code>) and 3-tool parity in Rust <code>vault-mem-mcp</code>. Monitor runs vault operations through <code>cli-bridge.ts</code> over the <code>vault-mem</code> CLI <code>--json</code> subprocess, and v0.7.1 added <code>server.json</code> / <code>mcpName</code> and OIDC <code>publish-mcp-registry</code> support.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.8.0 — 단일 <code>@blueheartsworkshop/vault-mem</code> 패키지 통합.</strong> 내부 워크스페이스 패키지(<code>-core</code>, <code>-monitor</code>)를 <code>private: true</code>로 전환해 배포를 단일 패키지로 통합하고, <code>vault-mem plugin &lt;list|path|install|uninstall&gt;</code> CLI, 이식 가능한 <code>vault-mem</code> 에이전트 스킬, 그리고 <code>registerMonitorTools(server)</code>를 통한 단일 프로세스 통합 MCP 서버를 제공합니다.</span>
+              <span class="en"><strong>v0.8.0 — Unified single <code>@blueheartsworkshop/vault-mem</code> package.</strong> Marked internal workspace packages (<code>-core</code>, <code>-monitor</code>) <code>private: true</code> to unify public distribution into one package, adding the <code>vault-mem plugin</code> CLI, bundled portable <code>vault-mem</code> agent skill, and single-process MCP registration via <code>registerMonitorTools(server)</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.9.0 — React 19 + Meta Astryx 기반 Vault Mem Console 재설계.</strong> 빌드 시점에만 <code>@astryxdesign/*</code>·StyleX를 사용해 발행 패키지의 런타임 의존성 추가 없이 UI를 <code>OverviewTab</code>·<code>ReviewsTab</code>·<code>ExplorerTab</code>·<code>SearchTab</code>·<code>ActivityTab</code> 등으로 모듈화하고, 호스트 라이트/다크 테마 브리지와 <code>420px</code>/<code>560px</code> 사이드패널 반응형 레이아웃을 완성했습니다.</span>
+              <span class="en"><strong>v0.9.0 — Redesigned Vault Mem Console with React 19 + Meta Astryx.</strong> Rebuilt the Monitor UI into modular components using build-time React 19 and Meta Astryx (zero new runtime dependencies on the published package), with light/dark host theme bridging and container-query responsive layouts down to <code>420px</code>/<code>560px</code> side panels.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.9.1 — 대기 중인 대체 제안 알림(<code>PendingSupersedeNotice</code>).</strong> <code>loadPendingSupersedeMap()</code>을 통해 Node CLI, Node MCP, Rust <code>vault-mem-mcp</code> 전 파이프라인에서 승인 전 점수를 깎지 않으면서 <code>[POSSIBLY SUPERSEDED, PENDING REVIEW -&gt; ...]</code> 및 <code>pendingSupersede</code> 메타데이터를 노출하고, Console <code>SearchTab</code>·<code>ExplorerTab</code>에 경고 배너와 <code>Open review</code> 바로가기 워크플로우를 연결했습니다.</span>
+              <span class="en"><strong>v0.9.1 — Pending supersede notices (<code>PendingSupersedeNotice</code>).</strong> Surfacing pending supersede proposals via <code>loadPendingSupersedeMap()</code> across Node CLI, Node MCP, and Rust <code>vault-mem-mcp</code> without demoting scores before approval, paired with warning banners and an <code>Open review</code> jump workflow in Console <code>SearchTab</code> and <code>ExplorerTab</code>.</span>
             </li>
           </ul>
           <h2>
@@ -1208,7 +1228,7 @@ out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{10,}\b/g, REDACTED);</code></pre>
             <div class="post-links">
               <a href="https://github.com/BlueHeartsWorkShop/vault-mem" target="_blank" rel="noreferrer">GitHub ↗</a>
               <a href="https://www.npmjs.com/package/@blueheartsworkshop/vault-mem" target="_blank" rel="noreferrer">npm ↗</a>
-              <a href="https://www.npmjs.com/package/@blueheartsworkshop/vault-mem-core" target="_blank" rel="noreferrer">npm (core) ↗</a>
+              <a href="https://blueheartsworkshop.github.io/vault-mem/" target="_blank" rel="noreferrer">Docs ↗</a>
               <a href="https://github.com/sponsors/blueheart0" target="_blank" rel="noreferrer">♥ Sponsor ↗</a>
             </div>
           </footer>

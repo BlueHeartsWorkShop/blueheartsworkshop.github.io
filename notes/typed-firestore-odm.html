@@ -586,8 +586,8 @@
         "headline": "Tired of casting Firestore docs, so I built a type-safe ODM",
         "inLanguage": ["ko", "en"],
         "datePublished": "2026-12-27",
-        "dateModified": "2026-12-29",
-        "version": "0.5.0",
+        "dateModified": "2026-12-31",
+        "version": "1.2.0",
         "author": { "@type": "Organization", "name": "BlueHeartsWorkShop" },
         "about": "@blueheartsworkshop/typed-firestore-odm",
         "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/typed-firestore-odm.html"
@@ -648,7 +648,7 @@
             <span class="post-tag">TypeScript</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/typed-firestore-odm</span>
-            <span>v0.5.0 · 2026-12-29</span>
+            <span>v1.2.0 · 2026-12-31</span>
           </div>
 
           <h1>
@@ -673,7 +673,7 @@
 
           <div class="stat-strip">
             <div class="stat-card">
-              <strong>v0.5.0</strong>
+              <strong>v1.2.0</strong>
               <span class="ko">릴리스</span>
               <span class="en">release</span>
             </div>
@@ -1139,8 +1139,8 @@ const total = await db.users.count();</code></pre>
           </figure>
 
           <h2>
-            <span class="ko">업데이트: v0.3.0–v0.5.0</span>
-            <span class="en">Update: v0.3.0–v0.5.0</span>
+            <span class="ko">업데이트: v0.3.0–v1.2.0</span>
+            <span class="en">Update: v0.3.0–v1.2.0</span>
           </h2>
           <ul>
             <li>
@@ -1158,6 +1158,34 @@ const total = await db.users.count();</code></pre>
             <li>
               <span class="ko"><strong>v0.5.0</strong>: YAML-First 선언형 ODM 런타임 로더 서브패스 <code>@blueheartsworkshop/typed-firestore-odm/yaml</code>(<code>defineDatabaseFromYaml</code>, <code>loadDatabaseFromFile</code>, <code>buildModelsFromYaml</code>, <code>seedDatabase</code> 등, 코어 엔트리포인트는 여전히 zero-dependency 유지), 확장 YAML 문법(<code>ref(target)</code> 관계 검증, 파라미터화 <code>$param</code> <code>scopes</code>, 이름 기반 <code>hooks</code>·<code>transforms</code> 레지스트리, 선언형 <code>seeds</code>, 다중 파일 <code>include</code>·디렉터리·<code>odm.config.yaml</code>), 확장 CLI(<code>init --config</code>, <code>generate</code>, <code>validate</code>, <code>seed --dry-run/--mode</code>), ReDoS 하드닝 및 Zod v4 <code>int</code>/<code>int32</code>/<code>uint32</code>·교차/유니온·<code>toFirestoreRestore</code> <code>Timestamp</code>↔<code>Date</code> 호환성 수정.</span>
               <span class="en"><strong>v0.5.0</strong>: YAML-First declarative ODM runtime loader subpath <code>@blueheartsworkshop/typed-firestore-odm/yaml</code> (<code>defineDatabaseFromYaml</code>, <code>loadDatabaseFromFile</code>, <code>buildModelsFromYaml</code>, <code>seedDatabase</code>, keeping the core entrypoint zero-dependency), extended YAML syntax (<code>ref(target)</code> relation validation, parameterized <code>$param</code> <code>scopes</code>, named <code>hooks</code>/<code>transforms</code> registries, declarative <code>seeds</code>, multi-file <code>include</code>/directory/<code>odm.config.yaml</code>), expanded CLI (<code>init --config</code>, <code>generate</code>, <code>validate</code>, <code>seed --dry-run/--mode</code>), plus ReDoS hardening and fixes for Zod v4 <code>int</code>/<code>int32</code>/<code>uint32</code>, intersections/unions, and <code>toFirestoreRestore</code> <code>Timestamp</code>↔<code>Date</code> compatibility.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.6.0</strong>: 제로 코드젠 정적 타이핑(<code>--types-only</code>, <code>Register</code>/<code>RegisteredModels</code> 모듈 보강, <code>generateTypeDeclarations</code>), 브라우저·Edge용 순수 런타임 서브패스 <code>@blueheartsworkshop/typed-firestore-odm/yaml/runtime</code>(<code>node:fs</code>·YAML 파서 미번들), Vite/Rollup 플러그인 <code>@blueheartsworkshop/typed-firestore-odm/vite</code>(<code>typedFirestoreYaml()</code>), 5종 아티팩트 브라우저 YAML Playground.</span>
+              <span class="en"><strong>v0.6.0</strong>: zero-codegen static typing (<code>--types-only</code>, <code>Register</code>/<code>RegisteredModels</code> module augmentation, <code>generateTypeDeclarations</code>), browser/Edge pure runtime subpath <code>@blueheartsworkshop/typed-firestore-odm/yaml/runtime</code> (zero <code>node:fs</code> or YAML parser code), Vite/Rollup plugin <code>@blueheartsworkshop/typed-firestore-odm/vite</code> (<code>typedFirestoreYaml()</code>), and 5-artifact browser YAML Playground.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.7.0</strong>: Admin·Web·Memory 어댑터 전반의 실시간 구독 <code>onSnapshot</code>(<code>SnapshotChange</code> diff, <code>softDelete</code>·마이그레이션·<code>onError</code> 지원), 선언형 스키마 Diff·마이그레이션 플래너(<code>diffModelsConfig</code>, <code>typed-firestore-odm diff</code>), Live Sandbox·Schema Diff가 추가된 7탭 Playground.</span>
+              <span class="en"><strong>v0.7.0</strong>: realtime subscriptions <code>onSnapshot</code> across Admin, Web, and Memory adapters (<code>SnapshotChange</code> diffs, <code>softDelete</code>, migrations, and <code>onError</code> handling), declarative Schema Diff &amp; Migration Planner (<code>diffModelsConfig</code>, <code>typed-firestore-odm diff</code>), and 7-tab Playground with Live Sandbox &amp; Schema Diff.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.8.0</strong>: 벡터 검색(<code>vectorValue</code> 센티널, <code>findNearest</code>의 <code>EUCLIDEAN</code>/<code>COSINE</code>/<code>DOT_PRODUCT</code> 거리 척도 및 Admin·Memory 어댑터 지원)과 참조 카운팅 기반 반응형 스냅샷 스토어(<code>createDocumentStore</code>, <code>createQueryStore</code>).</span>
+              <span class="en"><strong>v0.8.0</strong>: vector search (<code>vectorValue</code> sentinel, <code>findNearest</code> with <code>EUCLIDEAN</code>/<code>COSINE</code>/<code>DOT_PRODUCT</code> on Admin &amp; Memory adapters) and ref-counted reactive snapshot stores (<code>createDocumentStore</code>, <code>createQueryStore</code>).</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.9.0</strong>: YAML <code>vector(N)</code> 축약형 및 <code>QuerySpec.nearest</code>, 런타임 <code>relations</code>·배치 <code>include</code>, 선언형 <code>roles:</code>/<code>access:</code> 및 <code>--rules-test</code> Vitest 스캐폴드, 상태 머신 <code>transitions</code>·낙관적 락 <code>optimisticLock</code>(<code>_rev</code>), 쓰기 시 <code>derive</code>·읽기 시 <code>computed</code>·복합 키 <code>key</code>(<code>docByKey</code>), <code>--json-schema</code>·<code>--openapi</code>·<code>introspect</code> CLI.</span>
+              <span class="en"><strong>v0.9.0</strong>: YAML <code>vector(N)</code> shorthand &amp; <code>QuerySpec.nearest</code>, runtime <code>relations</code> &amp; batched <code>include</code>, declarative <code>roles:</code>/<code>access:</code> + <code>--rules-test</code> Vitest scaffolds, state machine <code>transitions</code> &amp; <code>optimisticLock</code> (<code>_rev</code>), write-time <code>derive</code> / read-time <code>computed</code> / composite <code>key</code> (<code>docByKey</code>), plus <code>--json-schema</code>, <code>--openapi</code>, and <code>introspect</code> CLI.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v1.0.0</strong>: 9개 엔트리포인트(<code>core</code>, <code>admin</code>, <code>web</code>, <code>memory</code>, <code>zod</code>, <code>yaml</code>, <code>yaml/runtime</code>, <code>vite</code>, <code>codegen</code>) 정식 GA(SemVer 안정성 선언), <code>Document.get({ include })</code> 도트 경로 관계 해소 수정, 선언형 모듈 전체 Stryker 뮤테이션 점수 82%+ 달성.</span>
+              <span class="en"><strong>v1.0.0</strong>: General Availability (GA) SemVer stability across all 9 entrypoints (<code>core</code>, <code>admin</code>, <code>web</code>, <code>memory</code>, <code>zod</code>, <code>yaml</code>, <code>yaml/runtime</code>, <code>vite</code>, <code>codegen</code>), dot-path relation fix in <code>Document.get({ include })</code>, and &gt;82% Stryker mutation scores across declarative modules.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v1.1.0</strong>: 프레임워크 반응형 바인딩(<code>./react</code> <code>useDocument</code>/<code>useQuery</code>, <code>./vue</code> <code>shallowRef</code> 컴포저블, <code>./svelte</code> 제로 런타임 readable 스토어), CLI <code>doctor</code> 진단(<code>typed-firestore-odm doctor</code>, <code>diagnoseModelsYaml</code>), <code>firestore.rules.test.ts</code>·<code>schema.json</code>·<code>openapi.json</code>이 추가된 10탭 Live Playground.</span>
+              <span class="en"><strong>v1.1.0</strong>: framework reactive bindings (<code>./react</code> <code>useDocument</code>/<code>useQuery</code>, <code>./vue</code> composables, <code>./svelte</code> zero-runtime-import readable stores), CLI <code>doctor</code> command (<code>diagnoseModelsYaml</code>), and 10-tab Live Playground adding <code>firestore.rules.test.ts</code>, <code>schema.json</code>, and <code>openapi.json</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v1.2.0</strong>: 결정론적 <code>TypedQuery.toKey()</code> 및 React <code>documentKey()</code>/<code>queryKey()</code> 스토어 메모이제이션, Vue/Svelte SSR 가드(<code>isVueSsr()</code>, <code>ssr: true</code>), 엄격한 <code>doctor</code> 복합 인덱스 방향·부등호 및 <code>invalid-vector-config</code>(1..2048 차원) 검증.</span>
+              <span class="en"><strong>v1.2.0</strong>: deterministic <code>TypedQuery.toKey()</code> and React <code>documentKey()</code>/<code>queryKey()</code> store memoization, Vue/Svelte SSR guards (<code>isVueSsr()</code>, <code>ssr: true</code>), and strict <code>doctor</code> composite index &amp; <code>invalid-vector-config</code> (1..2048 dimensions) validation.</span>
             </li>
           </ul>
 
