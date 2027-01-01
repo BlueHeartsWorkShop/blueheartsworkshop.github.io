@@ -586,8 +586,8 @@
         "headline": "A local notebook so your AI remembers yesterday's decisions",
         "inLanguage": ["ko", "en"],
         "datePublished": "2026-12-27",
-        "dateModified": "2026-12-31",
-        "version": "0.9.1",
+        "dateModified": "2027-01-02",
+        "version": "0.10.0",
         "author": { "@type": "Organization", "name": "BlueHeartsWorkShop" },
         "about": "@blueheartsworkshop/vault-mem",
         "mainEntityOfPage": "https://blueheartsworkshop.github.io/notes/vault-mem-local-first.html"
@@ -648,7 +648,7 @@
             <span class="post-tag">AI Memory</span>
             <span>2026-12-27</span>
             <span>@blueheartsworkshop/vault-mem</span>
-            <span>v0.9.1 · 2026-12-31</span>
+            <span>v0.10.0 · 2027-01-02</span>
           </div>
 
           <h1>
@@ -1167,7 +1167,7 @@ out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{10,}\b/g, REDACTED);</code></pre>
             </li>
           </ul>
 
-          <h2><span class="ko">업데이트: v0.4.0–v0.9.1</span><span class="en">Update: v0.4.0–v0.9.1</span></h2>
+          <h2><span class="ko">업데이트: v0.4.0–v0.10.0</span><span class="en">Update: v0.4.0–v0.10.0</span></h2>
           <ul>
             <li>
               <span class="ko"><strong>v0.4.0–v0.4.1 — 선언형 YAML 설정.</strong> <code>config.yaml</code> -&gt; <code>config.yml</code> -&gt; <code>config.json</code> 우선순위, <code>vault-mem.yaml</code> 볼트별 오버라이드(허용 목록 외 특권 설정 차단), <code>schemas/config.schema.json</code>, <code>vault-mem config path|show|migrate|init-vault|schema</code>, Rust 컴패니언 YAML 지원, 심볼릭 링크/TOCTOU 차단·1 MiB 제한·YAML alias 확장 제한·0600/0700 권한 및 시크릿 마스킹.</span>
@@ -1200,6 +1200,22 @@ out = out.replace(/\bgithub_pat_[A-Za-z0-9_]{10,}\b/g, REDACTED);</code></pre>
             <li>
               <span class="ko"><strong>v0.9.1 — 대기 중인 대체 제안 알림(<code>PendingSupersedeNotice</code>).</strong> <code>loadPendingSupersedeMap()</code>을 통해 Node CLI, Node MCP, Rust <code>vault-mem-mcp</code> 전 파이프라인에서 승인 전 점수를 깎지 않으면서 <code>[POSSIBLY SUPERSEDED, PENDING REVIEW -&gt; ...]</code> 및 <code>pendingSupersede</code> 메타데이터를 노출하고, Console <code>SearchTab</code>·<code>ExplorerTab</code>에 경고 배너와 <code>Open review</code> 바로가기 워크플로우를 연결했습니다.</span>
               <span class="en"><strong>v0.9.1 — Pending supersede notices (<code>PendingSupersedeNotice</code>).</strong> Surfacing pending supersede proposals via <code>loadPendingSupersedeMap()</code> across Node CLI, Node MCP, and Rust <code>vault-mem-mcp</code> without demoting scores before approval, paired with warning banners and an <code>Open review</code> jump workflow in Console <code>SearchTab</code> and <code>ExplorerTab</code>.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.10.0 — 범위 검색 필터와 프로젝트 부스트.</strong> <code>--project</code>·<code>--category</code>·<code>--tag</code>·<code>--since &lt;YYYY-MM-DD&gt;</code>로 검색 범위를 좁히고, 현재 git 루트에 맞는 프로젝트 노트를 자동으로 올려 줍니다(<code>search.projectBoost</code>, <code>--no-project-boost</code>). TS·Rust의 CLI와 MCP, Monitor Search Inspector에서 모두 쓸 수 있어요. <code>search --compact</code>는 결과당 약 50토큰짜리 짧은 스니펫만 돌려줍니다.</span>
+              <span class="en"><strong>v0.10.0 — Scoped search filters &amp; project boost.</strong> Narrow searches with <code>--project</code>, <code>--category</code>, <code>--tag</code>, and <code>--since &lt;YYYY-MM-DD&gt;</code>, with an automatic boost for the current git root's project (<code>search.projectBoost</code>, <code>--no-project-boost</code>) across the TS and Rust CLI/MCP and the Monitor Search Inspector. <code>search --compact</code> returns short index snippets of about 50 tokens per result.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.10.0 — 위키링크 그래프와 페이지 타임라인.</strong> SQLite <code>links</code> 테이블이 위키링크와 <code>superseded_by</code> 참조를 추적해 <code>page --links</code>와 Monitor Explorer에서 백링크를 보여 줍니다. <code>vault-mem timeline &lt;wiki/path.md&gt;</code>(<code>vault_timeline</code>)은 git <code>--follow</code> 기록, 대체 계보, 날짜 메타데이터, 연결된 링크를 한 번에 정리해요.</span>
+              <span class="en"><strong>v0.10.0 — Wikilink graph &amp; page timeline.</strong> A SQLite <code>links</code> table tracks wikilinks and <code>superseded_by</code> references, surfacing backlinks in <code>page --links</code> and the Monitor Explorer. <code>vault-mem timeline &lt;wiki/path.md&gt;</code> (<code>vault_timeline</code>) combines git <code>--follow</code> history, supersede lineage, date metadata, and connected links.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.10.0 — 유효 기간과 최신성 감쇠.</strong> <code>valid_until</code>·<code>review_after</code>·<code>verified_at</code>을 기록하고, <code>lint</code>가 오래된 노트를 리뷰 대기열에 올려 Monitor Reviews에서 확인할 수 있게 합니다. 카테고리별 <code>search.recencyDecay</code>는 직접 켜야 동작해요.</span>
+              <span class="en"><strong>v0.10.0 — Temporal validity &amp; recency decay.</strong> Tracks <code>valid_until</code>, <code>review_after</code>, and <code>verified_at</code>, and <code>lint</code> queues stale notes for verification in Monitor Reviews. Category-aware <code>search.recencyDecay</code> is opt-in.</span>
+            </li>
+            <li>
+              <span class="ko"><strong>v0.10.0 — 오프로드와 지식 공백 추적.</strong> <code>vault-mem offload &lt;file&gt;</code>은 마크다운 파일의 내용을 시크릿을 가린 뒤 볼트로 옮기고 원본에는 포인터를 남깁니다. dry-run diff와 <code>--restore &lt;backup-file&gt;</code> 복원도 지원해요. <code>vault-mem gaps</code>와 Monitor Overview 카드는 지식 공백을 보여 주고, 선택 기능인 <code>search.rerank</code>(<code>llm</code>/<code>http</code>)는 실패하면 기존 검색 결과로 돌아갑니다.</span>
+              <span class="en"><strong>v0.10.0 — Offload &amp; knowledge gap tracking.</strong> <code>vault-mem offload &lt;file&gt;</code> moves Markdown content into the vault with secrets redacted and leaves a pointer behind, with a dry-run diff preview and <code>--restore &lt;backup-file&gt;</code>. <code>vault-mem gaps</code> and a Monitor Overview card surface knowledge gaps, and the opt-in <code>search.rerank</code> (<code>llm</code>/<code>http</code>) falls back to the original results on failure.</span>
             </li>
           </ul>
           <h2>
